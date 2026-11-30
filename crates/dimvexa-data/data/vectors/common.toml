@@ -1032,3 +1032,27 @@ from = "cable_ft"
 to = "m"
 expect = "219.456"
 source = "Hand derivation: 720 ft * 0.3048 m/ft = 219.456 m (international foot, 1959 agreement); 120 fathoms * 1.8288 m"
+
+[[vector]]
+unit = "ppmw"
+value = "1"
+from = "ppmw"
+to = "%"
+expect = "1/10000"
+source = "Hand derivation: 10^-6 / 10^-2 (one percent) = 10^-4 = 1/10000 %"
+
+[[vector]]
+unit = "ppmv"
+value = "1"
+from = "ppmv"
+to = "%"
+expect = "1/10000"
+source = "Hand derivation: 10^-6 / 10^-2 (one percent) = 10^-4 = 1/10000 %"
+
+[[vector]]
+unit = "ppmmol"
+value = "1"
+from = "ppmmol"
+to = "%"
+expect = "1/10000"
+source = "Hand derivation: 10^-6 / 10^-2 (one percent) = 10^-4 = 1/10000 %"

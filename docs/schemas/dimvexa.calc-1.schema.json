@@ -96,7 +96,7 @@
             },
             "kind": {
               "type": "string",
-              "description": "The quantity kind of the unit: plain, absolute_temperature, temperature_difference, angle or cycle."
+              "description": "The quantity kind of the unit: plain, absolute_temperature, temperature_difference, angle, cycle, mass_fraction, volume_fraction or mole_fraction."
             }
           }
         },

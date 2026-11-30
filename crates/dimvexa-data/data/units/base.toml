@@ -684,3 +684,33 @@ prefixes = "si"
 namespace = "si"
 source = "BIPM SI Brochure, 9th ed. (2019), ch. 4, Table 8 (dalton = unified atomic mass unit); CODATA 2018 recommended value of the atomic mass constant m_u = 1.660 539 066 60(50) x 10^-27 kg (Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021))"
 note = "1 Da = m_u = 1.66053906660e-27 kg (CODATA 2018 pinned, standard uncertainty 5.0e-37 kg); a measured value, so a later CODATA edition changes it; stored as 16605390666 x 10^-37 (ADR-018)"
+
+[[unit]]
+id = "%"
+name = "Percent"
+aliases = []
+dim = [0, 0, 0, 0, 0, 0, 0]
+kind = "plain"
+shape = "linear"
+factor = "1/100"
+offset = "0/1"
+exactness = "defined"
+prefixes = "none"
+namespace = "si"
+source = "BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the symbol % stands for the number 0.01)"
+note = "percent = 0.01, a plain dimensionless number; it converts to ppmw, ppmv and ppmmol, which carry a composition kind"
+
+[[unit]]
+id = "permille"
+name = "Per mille"
+aliases = []
+dim = [0, 0, 0, 0, 0, 0, 0]
+kind = "plain"
+shape = "linear"
+factor = "1/1000"
+offset = "0/1"
+exactness = "defined"
+prefixes = "none"
+namespace = "si"
+source = "BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: per mille is the number 0.001)"
+note = "per mille = 0.001, a plain dimensionless number written out because the per mille sign is not an ASCII symbol"

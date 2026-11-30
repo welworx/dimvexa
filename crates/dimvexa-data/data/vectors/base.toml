@@ -451,3 +451,19 @@ from = "Da"
 to = "kg"
 expect = "8302695333/5000000000000000000000000000000000000"
 source = "CODATA 2018 recommended values (Tiesinga et al., Rev. Mod. Phys. 93, 025010 (2021)), atomic mass constant m_u = 1.660 539 066 60(50) x 10^-27 kg; BIPM SI Brochure, 9th ed. (2019), ch. 4, Table 8 (1 Da = m_u)"
+
+[[vector]]
+unit = "%"
+value = "1"
+from = "%"
+to = "1"
+expect = "1/100"
+source = "Hand derivation: 1 % = 1/100 = 0.01 of the unit one (percent is one hundredth)"
+
+[[vector]]
+unit = "permille"
+value = "1"
+from = "permille"
+to = "%"
+expect = "1/10"
+source = "Hand derivation: 1 per mille = 1/1000; 1/1000 divided by 1/100 (one percent) = 1/10 %"

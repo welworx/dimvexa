@@ -70,9 +70,9 @@ note = "mechanical (745.7 W), metric (735.5 W), electrical (746 W) and boiler ho
 
 [[ambiguous]]
 symbol = "ppm"
-candidates = []
-planned = ["ppmw", "ppmv", "ppmmol"]
-note = "parts per million by mass, by volume or by amount of substance are different quantities (composition kinds arrive in M2)"
+candidates = ["ppmw", "ppmv", "ppmmol"]
+planned = []
+note = "parts per million by mass, by volume or by amount of substance are different quantities and do not convert into each other without composition data"
 
 [[ambiguous]]
 symbol = "yr"

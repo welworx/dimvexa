@@ -319,6 +319,9 @@ pub fn check_units_schema(v: &V) {
                 "temperature_difference",
                 "angle",
                 "cycle",
+                "mass_fraction",
+                "volume_fraction",
+                "mole_fraction",
             ]
             .contains(&u.get("quantity_kind").unwrap().as_str())
         );

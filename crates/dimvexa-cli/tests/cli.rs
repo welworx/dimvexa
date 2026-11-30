@@ -4775,3 +4775,35 @@ fn calc_temperature_points_negate_abs_and_sum_with_a_target_scale() {
     assert!(r.stderr.starts_with("error[refused]"), "{}", r.stderr);
     assert!(r.stderr.contains(".to(degC)"), "{}", r.stderr);
 }
+
+#[test]
+fn percent_and_the_ppm_family_convert_and_keep_the_compositions_apart() {
+    let r = dimvexa(&["5", "%", "ppmw"]);
+    assert_eq!((r.code, r.stdout.trim()), (0, "50000 ppmw"));
+    let r = dimvexa(&["250", "ppmv", "%"]);
+    assert_eq!((r.code, r.stdout.trim()), (0, "0.025 %"));
+    assert_eq!(dimvexa(&["3", "permille", "%"]).stdout.trim(), "0.3 %");
+    assert_eq!(dimvexa(&["1", "ppmw", "mg/kg"]).stdout.trim(), "1 mg/kg");
+    // a mass, a volume and a mole fraction never convert into each other (ADR-001)
+    for (from, to) in [("ppmw", "ppmv"), ("ppmv", "ppmmol"), ("ppmmol", "ppmw")] {
+        let r = dimvexa(&["1", from, to]);
+        assert_eq!(r.code, 1, "{from} to {to}");
+        assert!(r.stderr.contains("error[kind_mismatch]"), "{}", r.stderr);
+    }
+    // the bare name stays ambiguous and its candidates now exist
+    let r = dimvexa(&["1", "ppm", "%"]);
+    assert_eq!(r.code, 1);
+    assert!(
+        r.stderr.contains("use ppmw or ppmv or ppmmol,"),
+        "{}",
+        r.stderr
+    );
+    assert!(!r.stderr.contains("planned"));
+}
+
+#[test]
+fn known_limitation_kl_37_a_mole_fraction_converts_to_a_mass_ratio_unit() {
+    // pinned so a fix is noticed: this should one day be a kind_mismatch
+    let r = dimvexa(&["2", "ppmmol", "mg/kg"]);
+    assert_eq!((r.code, r.stdout.trim()), (0, "2 mg/kg"));
+}

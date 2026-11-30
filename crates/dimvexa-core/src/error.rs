@@ -263,6 +263,14 @@ impl fmt::Display for Error {
                          as 1/s and apply 2 pi yourself)"
                     )?;
                 }
+                if from.is_composition() && to.is_composition() {
+                    write!(
+                        f,
+                        " (a mass, a volume and a mole fraction are different quantities; converting \
+                         between them needs molar masses or densities, which the library does not \
+                         guess: convert to a plain unit such as % and apply your composition data)"
+                    )?;
+                }
                 if !suggestions.is_empty() {
                     write!(
                         f,

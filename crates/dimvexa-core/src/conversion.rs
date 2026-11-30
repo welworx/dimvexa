@@ -191,8 +191,23 @@ impl Conversion {
                 suggestions: Vec::new(),
             });
         }
-        // An angular unit converts to a plain one (`deg` to `1`, `rad/s` to `1/s`).
-        if from.kind() != to.kind() && !from.kind().is_angular() && !to.kind().is_angular() {
+        if from.kind().is_composition() && to.kind().is_composition() && from.kind() != to.kind() {
+            // ADR-001: a mass, volume or mole fraction needs composition data (molar masses,
+            // densities) to become another one, so the library refuses instead of guessing.
+            return Err(Error::KindMismatch {
+                from: from.kind(),
+                to: to.kind(),
+                operation: "conversion",
+                suggestions: Vec::new(),
+            });
+        }
+        // An angular or composition unit converts to a plain one (`deg` to `1`, `ppmw` to `%`).
+        if from.kind() != to.kind()
+            && !from.kind().is_angular()
+            && !to.kind().is_angular()
+            && !from.kind().is_composition()
+            && !to.kind().is_composition()
+        {
             // A point and an interval cannot be converted into each other. Recommend the
             // delta unit of whichever side is the temperature point.
             let mut suggestions: Vec<String> = Vec::new();

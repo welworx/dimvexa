@@ -1818,3 +1818,48 @@ prefixes = "none"
 namespace = "std"
 source = "NIST Handbook 44 (2024), Appendix C (Gunter's or Surveyors Chain Units: 1 cable's length = 720 feet = 120 fathoms)"
 note = "US cable's length = 720 ft = 120 fathom_ft = 219.456 m (international foot, since the survey foot was retired in 2023); the UK Admiralty cable is 608 ft and cable_int is 185.2 m"
+
+[[unit]]
+id = "ppmw"
+name = "Part per million by mass"
+aliases = []
+dim = [0, 0, 0, 0, 0, 0, 0]
+kind = "mass_fraction"
+shape = "linear"
+factor = "1/1000000"
+offset = "0/1"
+exactness = "defined"
+prefixes = "none"
+namespace = "std"
+source = "ISO 80000-1:2022, Annex A (the number 10^-6, with the quantity stated: here a fraction by mass)"
+note = "one part per million by mass = 10^-6 as a number; the kind mass_fraction keeps it from converting to the other composition kinds, which needs composition data (ADR-001)"
+
+[[unit]]
+id = "ppmv"
+name = "Part per million by volume"
+aliases = []
+dim = [0, 0, 0, 0, 0, 0, 0]
+kind = "volume_fraction"
+shape = "linear"
+factor = "1/1000000"
+offset = "0/1"
+exactness = "defined"
+prefixes = "none"
+namespace = "std"
+source = "ISO 80000-1:2022, Annex A (the number 10^-6, with the quantity stated: here a fraction by volume)"
+note = "one part per million by volume = 10^-6 as a number; the kind volume_fraction keeps it from converting to the other composition kinds, which needs composition data (ADR-001)"
+
+[[unit]]
+id = "ppmmol"
+name = "Part per million by amount of substance"
+aliases = []
+dim = [0, 0, 0, 0, 0, 0, 0]
+kind = "mole_fraction"
+shape = "linear"
+factor = "1/1000000"
+offset = "0/1"
+exactness = "defined"
+prefixes = "none"
+namespace = "std"
+source = "ISO 80000-1:2022, Annex A (the number 10^-6, with the quantity stated: here a fraction by amount of substance)"
+note = "one part per million by amount of substance = 10^-6 as a number; the kind mole_fraction keeps it from converting to the other composition kinds, which needs composition data (ADR-001)"

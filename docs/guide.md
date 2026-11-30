@@ -62,7 +62,7 @@ prefixes, so `km`, `mg` and `kPa` work). A test keeps it in sync with `dimvexa u
 | absorbed_dose | `Gy`, `Sv` |
 | illuminance | `lx` |
 | catalytic_activity | `kat` |
-| angle | `rad`, `deg`, `arcmin`, `arcsec`, `grad` |
+| dimensionless | `rad`, `deg`, `arcmin`, `arcsec`, `%`, `permille`, `grad`, `ppmw`, `ppmv`, `ppmmol` |
 | acceleration | `g_n` |
 | speed | `kn` |
 | dynamic_viscosity | `P` |
@@ -90,7 +90,7 @@ Not in the table on purpose:
   or `yr_common`; `a` is also the are, write `ar`), `month` and `mo` (no fixed length), `acre` (`acre_int` or `acre_us_survey`), `qt`, `cup`, `tbsp`, `tsp`, `oz`, `gal`,
   `ton` and more. `dimvexa units` lists them all.
 * **Angles** have limitations of their own: see [Angles and pi](#angles-and-pi).
-* **Not yet:** `rev` and `rpm`, information (`bit`, `B`), percent and ppm, logarithmic units
+* **Not yet:** `rev` and `rpm`, information (`bit`, `B`), logarithmic units
   (`dB`, `Np`), the parsec, and months (see [a unit of your own](#example-a-unit-of-your-own)). Open a *Unit
   request* issue.
 

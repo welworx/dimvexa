@@ -35,9 +35,30 @@ pub enum Kind {
     /// A count of cycles (`Hz`). It converts to `1/s` and `Bq`, but not to an angle per time
     /// (ADR-020).
     Cycle,
+    /// A mass fraction (`ppmw`, `ppbw`, ...): mass of a component per mass of the mixture. It
+    /// converts to a plain number (`ppmw` to `%` or `mg/kg`), but not to another composition
+    /// kind: that needs composition data (ADR-001).
+    MassFraction,
+    /// A volume fraction (`ppmv`, ...): volume of a component per volume of the mixture. See
+    /// [`Kind::MassFraction`].
+    VolumeFraction,
+    /// A mole fraction (`ppmmol`, ...): amount of substance of a component per amount of the
+    /// mixture. See [`Kind::MassFraction`].
+    MoleFraction,
 }
 
 impl Kind {
+    /// True for [`Kind::MassFraction`], [`Kind::VolumeFraction`] and [`Kind::MoleFraction`].
+    /// Two different composition kinds never convert into each other (ADR-001), but each one
+    /// converts to a plain dimensionless unit (`%`, `1`).
+    #[must_use]
+    pub const fn is_composition(self) -> bool {
+        matches!(
+            self,
+            Self::MassFraction | Self::VolumeFraction | Self::MoleFraction
+        )
+    }
+
     /// True for [`Kind::Angle`] and [`Kind::Cycle`] (ADR-020). Their power is tracked through
     /// compound units, so `rad/s` is an angle per time and `rad/rad` is
     /// plain, but a unit of this kind still converts to a plain one (`deg` to `1`, `Hz` to `1/s`).
@@ -55,6 +76,9 @@ impl Kind {
             Self::TemperatureDifference => "temperature_difference",
             Self::Angle => "angle",
             Self::Cycle => "cycle",
+            Self::MassFraction => "mass_fraction",
+            Self::VolumeFraction => "volume_fraction",
+            Self::MoleFraction => "mole_fraction",
         }
     }
 
@@ -67,6 +91,9 @@ impl Kind {
             "temperature_difference" => Some(Self::TemperatureDifference),
             "angle" => Some(Self::Angle),
             "cycle" => Some(Self::Cycle),
+            "mass_fraction" => Some(Self::MassFraction),
+            "volume_fraction" => Some(Self::VolumeFraction),
+            "mole_fraction" => Some(Self::MoleFraction),
             _ => None,
         }
     }
@@ -208,12 +235,15 @@ impl fmt::Display for Exactness {
 mod tests {
     use super::*;
 
-    const ALL: [Kind; 5] = [
+    const ALL: [Kind; 8] = [
         Kind::Plain,
         Kind::AbsoluteTemperature,
         Kind::TemperatureDifference,
         Kind::Angle,
         Kind::Cycle,
+        Kind::MassFraction,
+        Kind::VolumeFraction,
+        Kind::MoleFraction,
     ];
 
     #[test]
