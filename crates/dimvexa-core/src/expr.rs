@@ -79,7 +79,7 @@ enum Tok {
 /// True if `c` may start or continue a unit symbol.
 #[must_use]
 pub fn is_symbol_char(c: char) -> bool {
-    c.is_alphabetic() || c == '_' || c == '\u{b0}' || c == '%'
+    c.is_alphabetic() || c == '_' || c == '\u{b0}' || c == '%' || c == '\u{2030}'
 }
 
 /// True for a superscript digit (`²`, `³`, ...). The lexer keeps one attached to a name, so

@@ -117,8 +117,9 @@ Da	Da	Dalton	plain	measured	current	si	-	BIPM SI Brochure, 9th ed. (2019), ch. 4
 
 ## dimensionless
 %	%	Percent	plain	defined	current	none	-	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the symbol % stands for the number 0.01)
-permille	permille	Per mille	plain	defined	current	none	-	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: per mille is the number 0.001)
+permille	‰	Per mille	plain	defined	current	none	‰	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: per mille is the number 0.001)
 ratio	ratio	Ratio	plain	defined	current	none	-	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the unit one, symbol 1, is not written)
+ppm	ppm	Part per million	plain	defined	current	none	-	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the number 10^-6, written ppm, is a number only and does not say what is measured)
 
 ## pressure
 bar	bar	Bar	plain	defined	current	si	-	NIST SP 811 (2008), Appendix B (bar = 100 kPa)
@@ -334,7 +335,6 @@ Btu	Btu_IT, Btu_th	-	same as BTU
 btu	Btu_IT, Btu_th	-	same as BTU
 mile	mi, mi_us_survey	mi_nautical_uk	international mile, US survey mile and nautical miles differ
 hp	hp_mech, hp_metric	hp_electric, hp_boiler	mechanical (745.7 W), metric (735.5 W), electrical (746 W) and boiler horsepower differ
-ppm	ppmw, ppmv, ppmmol	-	parts per million by mass, by volume or by amount of substance are different quantities and do not convert into each other without composition data
 yr	yr_julian, yr_common	-	Julian year (365.25 d), common year (365 d), tropical and sidereal years differ; a calendar year has 365 or 366 days
 year	yr_julian, yr_common	-	same as yr
 acre	acre_int, acre_us_survey	-	international acre (4046.8564224 m^2) and US survey acre (about 4046.8726 m^2) differ by about 2 ppm

@@ -16,7 +16,7 @@ The library is standalone: it has no dependency on any consumer project and noth
 
 1. **Exact by default.** Every factor is a rational, which may carry a power of ten and a power of pi next to it (ADR-018, so `deg` is exactly `1/180 pi`). Each definition records whether it is exact by definition or measured.
 2. **Fast at runtime.** Parse and compose once. A pre-parsed conversion is one multiply-add, with no allocation.
-3. **No silent ambiguity.** `ton`, `oz`, `pt`, bare `ppm` and bare `gal` are errors unless a config resolves them (`--config us-customary`, ADR-014).
+3. **No silent ambiguity.** `ton`, `oz`, `pt` and bare `gal` are errors unless a config resolves them (`--config us-customary`, ADR-014).
 4. **Kinds, not just dimensions.** Absolute vs delta temperature, angle vs cycle (ADR-020), mass vs mole fraction are distinct.
 5. **Context is explicit.** Conversions that need density, molar mass or an equation of state are refused unless the caller supplies the context.
 6. **Data-driven.** Units and scales are data. Extending the library should not require writing Rust.
@@ -34,7 +34,7 @@ Each unit has a `Kind` on top of its dimension.
 |---|---|---|
 | Temperature | `AbsTemperature`, `TempDifference` | abs − abs = diff; abs + diff = abs; abs + abs is an error. Temperature inside compound units (kJ/(kg·K)) is always the difference kind |
 | Pressure | none (`Pa`, `bar` and `psi` are plain) | a plain pressure unit does not say whether it is absolute, gauge or a difference. dimvexa ships no gauge units (ADR-023): the caller states the ambient pressure with a config unit that has an `offset` (ADR-022) |
-| Composition | `MassFraction`, `MoleFraction`, `VolumeFraction`, concentrations | not convertible to each other without composition data. Bare `ppm` is rejected; use `ppmw`, `ppmv`, `ppmmol` |
+| Composition | `MassFraction`, `MoleFraction`, `VolumeFraction`, concentrations | not convertible to each other without composition data. Bare `ppm` is the plain number 10^-6 (ADR-032); `ppmw`, `ppmv`, `ppmmol` carry the kind |
 | Angle and cycle | `Angle`, `Cycle` | angle stays dimensionless (ADR-007). `rad/s` and `Hz` do not convert (they differ by 2 pi per cycle, ADR-020); each converts to a plain `1/s` |
 
 ### 3.3 Conversion shapes
@@ -156,7 +156,7 @@ dimvexa/
 
 - **Rust API:** docs.rs from rustdoc. Doc examples are compiled and run as tests.
 - **Python API and user guide:** Sphinx on Read the Docs, with type stubs for autodoc and per-version docs.
-- **Concepts pages:** absolute vs delta temperature, gauge vs absolute pressure, mass vs mole fractions, why bare `ppm` is rejected, exact vs fast mode.
+- **Concepts pages:** absolute vs delta temperature, gauge vs absolute pressure, mass vs mole fractions, why bare `ppm` is only a number, exact vs fast mode.
 - **Unit reference:** generated from the unit tables (symbol, aliases, dimension, kind, exact factor, namespace, source), so it cannot drift.
 - **Pack guide:** what each pack contains and how to choose.
 - **Plugin guide:** adding namespaced units and scales through data.

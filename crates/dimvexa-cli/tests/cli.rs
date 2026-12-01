@@ -277,7 +277,7 @@ fn error_snapshots() {
         vec!["convert", "20", "degC", "delta_degC"],
         vec!["convert", "5", "K", "delta_degF", "--json"],
         vec!["convert", "1", "degC/s", "K/s", "--json"],
-        vec!["convert", "1", "ppm", "1"],
+        vec!["convert", "1", "cwt", "1"],
         vec!["convert", "1", "m"],
     ] {
         let r = dimvexa(&args);
@@ -4790,15 +4790,10 @@ fn percent_and_the_ppm_family_convert_and_keep_the_compositions_apart() {
         assert_eq!(r.code, 1, "{from} to {to}");
         assert!(r.stderr.contains("error[kind_mismatch]"), "{}", r.stderr);
     }
-    // the bare name stays ambiguous and its candidates now exist
-    let r = dimvexa(&["1", "ppm", "%"]);
-    assert_eq!(r.code, 1);
-    assert!(
-        r.stderr.contains("use ppmw or ppmv or ppmmol,"),
-        "{}",
-        r.stderr
-    );
-    assert!(!r.stderr.contains("planned"));
+    // bare ppm is the plain number 10^-6 (ADR-032) and the per mille sign works
+    assert_eq!(dimvexa(&["1", "ppm", "%"]).stdout.trim(), "0.0001 %");
+    assert_eq!(dimvexa(&["1", "ppm", "ppmw"]).stdout.trim(), "1 ppmw");
+    assert_eq!(dimvexa(&["1", "\u{2030}", "ppm"]).stdout.trim(), "1000 ppm");
 }
 
 #[test]

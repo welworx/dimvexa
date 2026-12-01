@@ -181,7 +181,7 @@ CI runs `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
 Runs in CI and fails on:
 - missing `source`, `exactness`, `dimension` or test vector,
 - duplicate symbols or aliases within a namespace,
-- ambiguous bare symbols without a config mapping (`ton`, `gal`, `oz`, `pt`, `cal`, `BTU`, `mile`, bare `ppm`),
+- ambiguous bare symbols without a config mapping (`ton`, `gal`, `oz`, `pt`, `cal`, `BTU`, `mile`),
 - non-reduced rationals, zero or negative factors where not allowed,
 - a unit whose factor does not reproduce its definition chain (for example `psi` must derive exactly from `lb`, `in` and `g_n`),
 - a unit table whose hash differs from the recorded one without a version bump.
@@ -203,7 +203,7 @@ Full model: `unit-system-design.md`. The points below are decisions the first im
 - **ADR-003, `no_std`.** Decide whether the core is `no_std` + `alloc`. Helps WASM size and embedded users. Cost: restrictions on dependencies.
 - **ADR-004, number representation.** Candidates: `i128` rational with checked arithmetic (fast, may overflow on exotic compound units); big rational behind an `exact` feature (slow, always exact); decimal. Proposed: `i128` rational in the core with checked ops, an `exact` feature with big integers for audits and for compounding at load time, and a collapsed `f64` multiply-add for the fast path. Prototype in M0 and measure overflow on the planned table.
 - **ADR-005, formula scales (owner decision needed).** Baumé, API gravity, Brix, Plato, Oechsle, Klosterneuburger KMW and similar are defined by published formulas or tables, not by a single factor. These are scale definitions, not physics, but they are not pure rationals either. Options: (a) exclude from the core, (b) ship in an optional `scales` pack where each scale carries its published definition and an explicit exactness label, (c) tabulated values only. Recommendation: (b), with the formulas treated as exact-by-definition only when the standard defines them that way, and the decision recorded per scale. The base package stays purely rational.
-- **ADR-006, ambiguity.** Bare `ton`, `gal`, `oz`, `pt`, `cal`, `BTU`, `mile`, `ppm` are errors. Configs (shipped: `us`, `imperial`, `metric-trade`, `year-julian`, `year-civil`; ADR-014) map bare symbols to explicit variants. Variants are always available under their explicit names.
+- **ADR-006, ambiguity.** Bare `ton`, `gal`, `oz`, `pt`, `cal`, `BTU`, `mile` are errors (`ppm` is a plain number since ADR-032). Configs (shipped: `us`, `imperial`, `metric-trade`, `year-julian`, `year-civil`; ADR-014) map bare symbols to explicit variants. Variants are always available under their explicit names.
 - **ADR-007, angle.** Plane angle is dimensionless by default (SI convention), unlike UCUM.
 - **ADR-008, namespaces.** Core owns `si:` and `std:`. Plugin or user packs register their own namespace and cannot shadow core symbols.
 

@@ -703,7 +703,8 @@ note = "percent = 0.01, a plain dimensionless number; it converts to ppmw, ppmv 
 [[unit]]
 id = "permille"
 name = "Per mille"
-aliases = []
+symbol = "‰"
+aliases = ["‰"]
 dim = [0, 0, 0, 0, 0, 0, 0]
 kind = "plain"
 shape = "linear"
@@ -713,7 +714,7 @@ exactness = "defined"
 prefixes = "none"
 namespace = "si"
 source = "BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: per mille is the number 0.001)"
-note = "per mille = 0.001, a plain dimensionless number written out because the per mille sign is not an ASCII symbol"
+note = "per mille = 0.001, a plain dimensionless number; the per mille sign is an alias of the ASCII id"
 
 [[unit]]
 id = "ratio"
@@ -729,3 +730,18 @@ prefixes = "none"
 namespace = "si"
 source = "BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the unit one, symbol 1, is not written)"
 note = "a plain dimensionless number, the unit one written out so that a ratio reads as a unit: 0.9 ratio = 90 %; it is not an angle or a composition"
+
+[[unit]]
+id = "ppm"
+name = "Part per million"
+aliases = []
+dim = [0, 0, 0, 0, 0, 0, 0]
+kind = "plain"
+shape = "linear"
+factor = "1/1000000"
+offset = "0/1"
+exactness = "defined"
+prefixes = "none"
+namespace = "si"
+source = "BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the number 10^-6, written ppm, is a number only and does not say what is measured)"
+note = "ppm as a plain number, 10^-6, like %; it does not say whether it is by mass, volume or amount of substance, so it converts to every composition unit (ppmw, ppmv, ppmmol) and to mg/kg alike (ADR-032); use the explicit units when the quantity matters"

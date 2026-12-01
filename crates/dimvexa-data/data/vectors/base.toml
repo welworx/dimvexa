@@ -475,3 +475,19 @@ from = "ratio"
 to = "%"
 expect = "90"
 source = "Hand derivation: 9/10 of the unit one divided by 1/100 (one percent) = 90 %"
+
+[[vector]]
+unit = "ppm"
+value = "1"
+from = "ppm"
+to = "%"
+expect = "1/10000"
+source = "Hand derivation: 10^-6 divided by 10^-2 (one percent) = 10^-4 = 1/10000 %"
+
+[[vector]]
+unit = "permille"
+value = "1"
+from = "‰"
+to = "ppm"
+expect = "1000"
+source = "Hand derivation: 10^-3 divided by 10^-6 = 1000 ppm; the sign ‰ is the symbol of per mille"
