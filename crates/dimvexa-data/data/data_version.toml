@@ -2,5 +2,5 @@
 # Version and hash of data/units/*.toml and data/constants/*.toml. `cargo xtask validate-data` fails if the hash no
 # longer matches the files; `cargo xtask update-data-hash` bumps the version and rewrites it.
 [[data]]
-version = 36
-hash = "fnv1a64:6d622a49686c16d5"
+version = 37
+hash = "fnv1a64:05c118097fa5aadc"

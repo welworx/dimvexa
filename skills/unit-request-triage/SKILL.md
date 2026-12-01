@@ -11,7 +11,7 @@ The issue form is `.github/ISSUE_TEMPLATE/unit_request.yml`. Decide in this orde
    empirical correlation (ADR-001), e.g. mass to volume of a gas, API or Brix to density.
    Explain the reason; offer the pure-definition part if one exists.
 2. **Refuse the bare symbol** if it is ambiguous (ADR-006: `ton`, `gal`, `oz`, `pt`, `cal`,
-   `BTU`, `mile`, `hp`, `ppm`). Propose explicit symbols instead and ask which one is meant.
+   `BTU`, `mile`, `hp`; `ppm` is the plain number 10^-6 since ADR-032). Propose explicit symbols instead and ask which one is meant.
 3. **needs-source** if there is no primary source (BIPM, NIST, standard, statute) or the factor
    comes only from GNU units, rink or a forum. Label `needs-source`; never copy from GPL data.
 4. **Accept** when there is a primary source, an exact definition and an unambiguous symbol.

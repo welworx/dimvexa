@@ -1,6 +1,6 @@
 # ADR-006: Ambiguous symbols are errors unless a profile resolves them
 
-Status: Accepted
+Status: Accepted (amended by ADR-032: bare `ppm` is no longer ambiguous)
 
 ## Context
 

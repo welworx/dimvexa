@@ -713,7 +713,7 @@ offset = "0/1"
 exactness = "defined"
 prefixes = "none"
 namespace = "si"
-source = "BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: per mille is the number 0.001)"
+source = "ISO 80000-1:2022, Annex A (the per mille sign, 1 permille = 10^-3, with the percent sign % = 10^-2)"
 note = "per mille = 0.001, a plain dimensionless number; the per mille sign is an alias of the ASCII id"
 
 [[unit]]

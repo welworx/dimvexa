@@ -156,7 +156,7 @@ fn scan_number(chars: &[char], start: usize) -> usize {
 
 /// A character that can start a unit symbol.
 fn starts_unit(c: char) -> bool {
-    c.is_alphabetic() || c == '_' || c == '°'
+    c.is_alphabetic() || c == '_' || c == '°' || c == '%' || c == '\u{2030}'
 }
 
 /// Whether `.to(` starts at `dot`: the conversion `value.to(UNIT)`.
@@ -209,7 +209,7 @@ fn scan_unit(chars: &[char], start: usize) -> usize {
         let following = chars.get(next(j)).copied();
         let atom = |n: Option<char>| n.is_some_and(|n| starts_unit(n) || n == '(');
         let take = match c {
-            c if c.is_alphanumeric() || c == '_' || c == '°' => true,
+            c if c.is_alphanumeric() || starts_unit(c) => true,
             '(' => {
                 depth = next(depth);
                 true

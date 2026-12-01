@@ -197,6 +197,10 @@
     "arcsec",
     "eV",
     "Da",
+    "%",
+    "permille",
+    "ratio",
+    "ppm",
     "bar",
     "atm",
     "g_n",
@@ -316,7 +320,10 @@
     "bbl_beer_us",
     "section_us_survey",
     "township_us_survey",
-    "cable_ft"
+    "cable_ft",
+    "ppmw",
+    "ppmv",
+    "ppmmol"
    ]
   }
  ],

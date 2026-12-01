@@ -137,19 +137,19 @@
    "why": "international foot versus US survey foot (2 ppm apart); only matters for geodetic work, listed because the request does not say which"
   },
   {
-   "category": "ambiguous_name",
+   "category": "missing_context",
    "dimvexa_codes": [
-    "ambiguous_symbol"
+    "kind_mismatch"
    ],
-   "from": "ppm",
-   "group": "ambiguous_name",
+   "from": "ppmw",
+   "group": "other",
    "id": "ref-010",
    "op": "convert",
    "origin": "handwritten",
-   "source": "UCUM (ppm is a pure number); ISO 80000-1 discourages ppm",
-   "to": "1",
+   "source": "ADR-001 (compositions never convert into each other without composition data)",
+   "to": "ppmv",
    "value": "100",
-   "why": "ppm may be by mass, by mole or by volume; the factor 1e-6 hides the basis"
+   "why": "a mass fraction and a volume fraction need densities to convert; the factor 1 hides the basis"
   },
   {
    "category": "missing_context",

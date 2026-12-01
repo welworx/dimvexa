@@ -48,9 +48,26 @@ pub enum Kind {
 }
 
 impl Kind {
+    /// True for the kinds whose power is tracked through compound units and that convert only
+    /// to themselves or to a plain unit: [`Kind::is_angular`] and [`Kind::is_composition`].
+    /// An angle and a composition never convert into each other.
+    #[must_use]
+    pub const fn is_tracked(self) -> bool {
+        self.is_angular() || self.is_composition()
+    }
+
     /// True for [`Kind::MassFraction`], [`Kind::VolumeFraction`] and [`Kind::MoleFraction`].
     /// Two different composition kinds never convert into each other (ADR-001), but each one
     /// converts to a plain dimensionless unit (`%`, `1`).
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use dimvexa_core::Kind;
+    ///
+    /// assert!(Kind::MassFraction.is_composition());
+    /// assert!(!Kind::Angle.is_composition());
+    /// ```
     #[must_use]
     pub const fn is_composition(self) -> bool {
         matches!(

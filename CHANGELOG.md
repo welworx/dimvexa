@@ -7,8 +7,11 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ## [Unreleased]
 
+### Changed
+- The `dimvexa units` group of the dimensionless units is now `dimensionless` (it was `angle`, and also holds percent, per mille, `ratio` and the ppm units); `dimvexa units angle` is no longer a group, and the `group` value of those units in `dimvexa.units/5` changes with it.
+
 ### Added
-- **Percent, per mille and the ppm family.** `ratio` is the plain number one written as a unit (`0.9 ratio` is `90 %`). `%` and `permille` are plain dimensionless units (0.01 and 0.001). `ppmw`, `ppmv` and `ppmmol` (parts per million by mass, by volume and by amount of substance) carry the new quantity kinds `mass_fraction`, `volume_fraction` and `mole_fraction`: each converts to a plain number (`250 ppmw` to `%`, `5 %` to `ppmv`) but never to another composition kind (`kind_mismatch`, ADR-001). Bare `ppm` is the plain number 10^-6 like `%` (ADR-032, amends ADR-006; it was an `ambiguous_symbol`), and `‰` is a symbol of `permille`. `%` is accepted as a unit symbol character. `dimvexa units` lists the dimensionless units in the group `dimensionless` (was `angle`). The JSON `quantity_kind` enum gains the three kinds within `dimvexa.units/5`, `dimvexa.convert/3` and `dimvexa.calc/1`. Data version 36.
+- **Percent, per mille and the ppm family.** `ratio` is the plain number one written as a unit (`0.9 ratio` is `90 %`). `%` and `permille` are plain dimensionless units (0.01 and 0.001). `ppmw`, `ppmv` and `ppmmol` (parts per million by mass, by volume and by amount of substance) carry the new quantity kinds `mass_fraction`, `volume_fraction` and `mole_fraction`: each converts to a plain number (`250 ppmw` to `%`, `5 %` to `ppmv`) but never to another composition kind (`kind_mismatch`, ADR-001). Bare `ppm` is the plain number 10^-6 like `%` (ADR-032, amends ADR-006; it was an `ambiguous_symbol`), and `‰` is a symbol of `permille`. `%` is accepted as a unit symbol character. `%` and `‰` also work inside `dimvexa calc` expressions. The JSON `quantity_kind` enum gains the three kinds within `dimvexa.units/5`, `dimvexa.convert/3` and `dimvexa.calc/1`. Data version 37.
 
 ## [0.11.1] - 2026-11-19
 

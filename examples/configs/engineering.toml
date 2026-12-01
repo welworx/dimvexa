@@ -11,7 +11,7 @@
 #   * rev is 360 deg and rpm is 6 deg/s: the angle kind, so `rpm` converts to `rad/s` and
 #     `rev/min`, and is refused against `Hz` (ADR-020). The factor is 360 and not 2 pi because
 #     a config factor is a plain fraction; `deg` is exactly pi/180 rad (ADR-018).
-#   * ppm, psia, Nm3, scfm and other names that need a reference state are not here.
+#   * psia, Nm3, scfm and other names that need a reference state are not here.
 #
 # The units below are composites of units dimvexa ships, so the factor is 1 (or a plain
 # number) and the dimension comes from the base.

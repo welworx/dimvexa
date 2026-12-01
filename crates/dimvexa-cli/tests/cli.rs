@@ -4802,3 +4802,41 @@ fn known_limitation_kl_37_a_mole_fraction_converts_to_a_mass_ratio_unit() {
     let r = dimvexa(&["2", "ppmmol", "mg/kg"]);
     assert_eq!((r.code, r.stdout.trim()), (0, "2 mg/kg"));
 }
+
+#[test]
+fn composition_kinds_stay_apart_in_compounds_powers_and_against_angles() {
+    // the kind is tracked through a compound unit and a power, like an angle (ADR-001)
+    for (from, to) in [
+        ("ppmw/h", "ppmv/h"),
+        ("ppmw^2", "ppmv^2"),
+        ("ppmw*m", "ppmmol*m"),
+        ("ppmw", "deg"),
+        ("deg", "ppmw"),
+        ("ppmw", "Hz*s"),
+    ] {
+        let r = dimvexa(&["1", from, to]);
+        assert_eq!(r.code, 1, "{from} to {to}");
+        assert!(r.stderr.contains("error[kind_mismatch]"), "{}", r.stderr);
+    }
+    assert_eq!(dimvexa(&["1", "ppmw*m", "m*ppmw"]).code, 0);
+    assert_eq!(dimvexa(&["1", "ppmw/h", "ppmw/s"]).code, 0);
+    for expr in ["5 ppmw*m + 3 ppmv*m", "5 ppmw + 3 deg"] {
+        let r = dimvexa(&["calc", expr]);
+        assert_eq!(r.code, 1, "{expr}");
+        assert!(r.stderr.contains("error[kind_mismatch]"), "{}", r.stderr);
+    }
+}
+
+#[test]
+fn calc_accepts_percent_and_per_mille_as_units() {
+    assert_eq!(dimvexa(&["calc", "50 %"]).stdout.trim(), "50 %");
+    assert_eq!(
+        dimvexa(&["calc", "10 \u{2030}"]).stdout.trim(),
+        "10 \u{2030}"
+    );
+    assert_eq!(dimvexa(&["calc", "5 % * 2"]).stdout.trim(), "10 %");
+    assert_eq!(
+        dimvexa(&["calc", "5 %.to(ppmw)"]).stdout.trim(),
+        "50000 ppmw"
+    );
+}

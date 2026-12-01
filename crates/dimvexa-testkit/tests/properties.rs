@@ -443,15 +443,12 @@ fn dimension_mismatches_are_always_errors() {
         let (ea, eb) = (reg.parse(a).unwrap(), reg.parse(b).unwrap());
         let r = Conversion::between(&ea, &eb);
         let (ka, kb) = (ea.kind(), eb.kind());
-        // ADR-020: an angle or a cycle converts to a plain unit, not to the other of the two.
-        let angular_to_plain = (ka.is_angular() || kb.is_angular())
+        // ADR-020, ADR-001: an angle, a cycle or a composition converts to a plain unit, not to
+        // another tracked kind.
+        let tracked_to_plain = (ka.is_tracked() || kb.is_tracked())
             && ka != kb
-            && !(ka.is_angular() && kb.is_angular());
-        // ADR-001: a composition kind converts to a plain unit, not to another composition kind.
-        let composition_to_plain = (ka.is_composition() || kb.is_composition())
-            && ka != kb
-            && !(ka.is_composition() && kb.is_composition());
-        if ea.dim() == eb.dim() && (ka == kb || angular_to_plain || composition_to_plain) {
+            && !(ka.is_tracked() && kb.is_tracked());
+        if ea.dim() == eb.dim() && (ka == kb || tracked_to_plain) {
             assert!(r.is_ok(), "{a} -> {b}");
         } else if ea.dim() != eb.dim() {
             assert_eq!(r.unwrap_err().code(), "dimension_mismatch", "{a} -> {b}");

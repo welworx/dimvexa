@@ -19,7 +19,7 @@ Files: `crates/dimvexa-data/data/units/*.toml` (units, `ambiguous.toml` for reje
    write the derivation chain in `note`. Mark `exactness` as `defined` or `measured` (a measured
    value is the exact rational of the published decimal). Enforced by `cargo xtask validate-data`.
 4. **Explicit symbols.** A name with several meanings (`ton`, `gal`, `oz`, `pt`, `cal`, `BTU`,
-   `mile`, `hp`, bare `ppm`) never becomes a symbol: add explicit variants (`ton_long`,
+   `mile`, `hp`) never becomes a symbol: add explicit variants (`ton_long`,
    `gal_us`) and list the bare name in `ambiguous.toml` (ADR-006). Pick `namespace` as in
    ADR-008 (`si` for SI, `std` for the rest).
 5. **Temperature points** have a matching `delta_` unit (same factor, no offset, kind

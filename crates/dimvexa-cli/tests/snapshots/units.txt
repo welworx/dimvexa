@@ -117,7 +117,7 @@ Da	Da	Dalton	plain	measured	current	si	-	BIPM SI Brochure, 9th ed. (2019), ch. 4
 
 ## dimensionless
 %	%	Percent	plain	defined	current	none	-	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the symbol % stands for the number 0.01)
-permille	‰	Per mille	plain	defined	current	none	‰	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: per mille is the number 0.001)
+permille	‰	Per mille	plain	defined	current	none	‰	ISO 80000-1:2022, Annex A (the per mille sign, 1 permille = 10^-3, with the percent sign % = 10^-2)
 ratio	ratio	Ratio	plain	defined	current	none	-	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the unit one, symbol 1, is not written)
 ppm	ppm	Part per million	plain	defined	current	none	-	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the number 10^-6, written ppm, is a number only and does not say what is measured)
 

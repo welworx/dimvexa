@@ -111,7 +111,7 @@ the `source` and `note` in `crates/dimvexa-data/data/units/common.toml` and the 
 | Unit | Claim to verify | Where it is cited | What to look at |
 |---|---|---|---|
 | `bbl` | 42 US gallons per petroleum barrel, 1.589 873 E-01 m^3 | `source` of `bbl` and its vector | NIST SP 811 (2008), Appendix B.8, entry "barrel [for petroleum, 42 gallons (U.S.)]"; confirm the exact wording and the printed value. |
-| `%`, `permille`, `ppmw`, `ppmv`, `ppmmol` | percent as the number 0.01 (BIPM SI Brochure, 9th ed., section 5.4.7), per mille as 0.001, and ppm as 10^-6 (ISO 80000-1:2022, Annex A) | `source` of these units in `base.toml` and `common.toml` | Confirm the section numbers and wording of both citations; the factors are definitions and need no check. |
+| `%`, `ratio`, `ppm`, `permille`, `ppmw`, `ppmv`, `ppmmol` | percent, ppm and the unit one as in BIPM SI Brochure, 9th ed., section 5.4.7; per mille and the named ppm units as ISO 80000-1:2022, Annex A (which discourages attaching the quantity to a unit symbol, so the named ppmw, ppmv and ppmmol rest on the number 10^-6 only) | `source` of these units in `base.toml` and `common.toml` | Confirm the section numbers and wording of both citations; the factors are definitions and need no check. |
 
 Not shipped, so nothing to check yet: the US liquid barrel (31.5 gal, said to be in NIST
 Handbook 44) and the US dry barrel (7 056 in^3). Check them when they are added.

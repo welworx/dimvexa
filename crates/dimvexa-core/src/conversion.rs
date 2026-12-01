@@ -180,10 +180,12 @@ impl Conversion {
                 to: to.dim(),
             });
         }
-        if from.kind().is_angular() && to.kind().is_angular() && from.kind() != to.kind() {
+        if from.kind().is_tracked() && to.kind().is_tracked() && from.kind() != to.kind() {
             // ADR-020: an angle per time and a cycle rate (`rad/s` and `Hz`) have the same
-            // dimension but differ by 2 pi per cycle. Which one the caller means is not for the
-            // library to guess; an angle or a cycle still converts to a plain number.
+            // dimension but differ by 2 pi per cycle. ADR-001: a mass, volume and mole fraction
+            // need composition data to become each other. An angle and a composition have
+            // nothing to do with each other. Which one the caller means is not for the library
+            // to guess; each of them still converts to a plain number.
             return Err(Error::KindMismatch {
                 from: from.kind(),
                 to: to.kind(),
@@ -191,23 +193,8 @@ impl Conversion {
                 suggestions: Vec::new(),
             });
         }
-        if from.kind().is_composition() && to.kind().is_composition() && from.kind() != to.kind() {
-            // ADR-001: a mass, volume or mole fraction needs composition data (molar masses,
-            // densities) to become another one, so the library refuses instead of guessing.
-            return Err(Error::KindMismatch {
-                from: from.kind(),
-                to: to.kind(),
-                operation: "conversion",
-                suggestions: Vec::new(),
-            });
-        }
-        // An angular or composition unit converts to a plain one (`deg` to `1`, `ppmw` to `%`).
-        if from.kind() != to.kind()
-            && !from.kind().is_angular()
-            && !to.kind().is_angular()
-            && !from.kind().is_composition()
-            && !to.kind().is_composition()
-        {
+        // A tracked unit converts to a plain one (`deg` to `1`, `ppmw` to `%`).
+        if from.kind() != to.kind() && !from.kind().is_tracked() && !to.kind().is_tracked() {
             // A point and an interval cannot be converted into each other. Recommend the
             // delta unit of whichever side is the temperature point.
             let mut suggestions: Vec<String> = Vec::new();

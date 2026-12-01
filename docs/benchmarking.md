@@ -61,7 +61,7 @@ library only, offline, deterministic; `--check` verifies the committed files).
   ind-039 to ind-041 are single facts that also appear in the mathjs and pint test suites. The astropy suite is not
   used, and the UCUM licence text has not been checked (see `docs/benchmarks/comparison/honest-assessment.md`).
 * `must_refuse.json`: requests that must be refused or flagged: ambiguous names (`ton`, `gal`,
-  `oz`, `pt`, `cal`, `Btu`, `hp`, `mile`, `foot`, bare `ppm`), missing context (`Nm3` to `m3`,
+  `oz`, `pt`, `cal`, `Btu`, `hp`, `mile`, `foot`), missing context (`Nm3` to `m3`,
   gauge to absolute pressure, mass fraction to mole fraction, water head), temperature kind
   errors (adding two absolute temperatures) and plain dimension mismatches. Any error counts as
   a refusal; the reason is compared only for Dimvexa.
