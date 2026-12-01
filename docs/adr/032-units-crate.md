@@ -1,6 +1,6 @@
 # ADR-032: Typed unit enums live in a separate crate, `dimvexa-units`
 
-Status: Proposed (decisions 1 to 7 confirmed by the owner in conversation, 2026-12-01; the ADR is not yet Accepted)
+Status: Proposed (decisions 1 to 7 and OPEN 2 and 3 confirmed by the owner in conversation, 2026-12-01; the ADR is not yet Accepted)
 
 Relates to [ADR-014](014-one-config-mechanism.md) (the core stays conversion-only), [ADR-017](017-id-and-symbol.md)
 (unit id and symbol) and [ADR-027](027-calc-crate.md) (the pattern of an opt-in crate on top of the core).
@@ -42,12 +42,17 @@ None of them is changed.
    truth: a unit added there appears in its enum without a code change, and the build fails if
    two ids of one group give the same variant name. The dimension-to-group mapping is a table in
    `build.rs`; a test compares it with `group_name` of the CLI so the two cannot drift.
-4. **One variant per unit; a prefix is not a variant** (owner). `Power::W` is the only watt
-   variant. `kW` is `Power::W` with the SI prefix kilo, written
-   `Power::W.prefixed(Prefix::KILO)`, which returns `Result<Prefixed<Power>>` and fails for a
-   unit whose table entry has no prefixes (`Power::HpMech`). Conversion methods take
-   `Prefixed<T>`, and a plain `T` converts into one with no prefix. A few constants cover the
-   common cases (`KG`, `KW`, `KWH`, `MW`). There is no method per prefix (owner).
+4. **One variant per unit; a prefix is not a variant, and every SI prefix is supported**
+   (owner). `Power::W` is the only watt variant. `kW` is `Power::W` with the SI prefix kilo,
+   `Power::W.prefixed(prefix)`, which returns `Result<Prefixed<Power>>` and fails for a unit
+   whose table entry has no prefixes (`Power::HpMech`). The `Prefix` values are the core's
+   (`SI_PREFIXES`); the crate adds a lookup by symbol, so any prefix works the same way. A
+   plain `T` converts into `Prefixed<T>` with no prefix, and conversion methods take
+   `Prefixed<T>`. `FromStr` on `Prefixed<T>` reads the registry symbol, so `"kg".parse()` gives
+   kilo and `Mass::G`. There are no per-prefix methods and no hand-picked constants such as
+   `KG` or `KW` (owner, OPEN 3): a Rust constant must be upper case (`non_upper_case_globals` is
+   denied by the workspace lints), so `kg` cannot be a constant, and a short list of them would
+   be an arbitrary subset of the prefixes.
 5. **Temperature points and differences are two types** (owner): `Temperature` (`K`, `degC`,
    `degF`, `degR`) and `TemperatureDifference` (`delta_K`, `delta_degC`, ...). A point never
    converts into a difference, as in the core (the README promise).
@@ -76,11 +81,11 @@ None of them is changed.
   `dimvexa-calc`, added to `.github/workflows/release.yml`, the package job of
   `.github/workflows/ci.yml` and `scripts/check-versions.sh`. Publishing itself is the owner's
   step.
-* **OPEN 2: re-export from the `dimvexa` facade.** Recommended: no. Conversion-only users then
-  compile nothing extra, and the facade (a hot-path file for `cargo xtask bench-impact`) does
-  not change.
-* **OPEN 3: names of the prefix constants.** Recommended: only `KG`, `KW`, `MW`, `KWH`, `MWH`
-  at first; add more on request, as the unit tables grow by request.
+* **OPEN 2: re-export from the `dimvexa` facade.** Decided no (owner, 2026-12-01): opt-in, so
+  conversion-only users compile nothing extra and the facade (a hot-path file for
+  `cargo xtask bench-impact`) does not change.
+* **OPEN 3: prefix constants.** Decided: none (owner, 2026-12-01). Prefixes are supported
+  through `prefixed` and `FromStr` (decision 4).
 
 ## Consequences
 
