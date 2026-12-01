@@ -118,6 +118,7 @@ Da	Da	Dalton	plain	measured	current	si	-	BIPM SI Brochure, 9th ed. (2019), ch. 4
 ## dimensionless
 %	%	Percent	plain	defined	current	none	-	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the symbol % stands for the number 0.01)
 permille	permille	Per mille	plain	defined	current	none	-	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: per mille is the number 0.001)
+ratio	ratio	Ratio	plain	defined	current	none	-	BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the unit one, symbol 1, is not written)
 
 ## pressure
 bar	bar	Bar	plain	defined	current	si	-	NIST SP 811 (2008), Appendix B (bar = 100 kPa)

@@ -714,3 +714,18 @@ prefixes = "none"
 namespace = "si"
 source = "BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: per mille is the number 0.001)"
 note = "per mille = 0.001, a plain dimensionless number written out because the per mille sign is not an ASCII symbol"
+
+[[unit]]
+id = "ratio"
+name = "Ratio"
+aliases = []
+dim = [0, 0, 0, 0, 0, 0, 0]
+kind = "plain"
+shape = "linear"
+factor = "1/1"
+offset = "0/1"
+exactness = "defined"
+prefixes = "none"
+namespace = "si"
+source = "BIPM SI Brochure, 9th ed. (2019), ch. 5, section 5.4.7 (units for quantities of dimension one: the unit one, symbol 1, is not written)"
+note = "a plain dimensionless number, the unit one written out so that a ratio reads as a unit: 0.9 ratio = 90 %; it is not an angle or a composition"
