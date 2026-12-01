@@ -7,6 +7,8 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-01
+
 ### Changed
 - The `dimvexa units` group of the dimensionless units is now `dimensionless` (it was `angle`, and also holds percent, per mille, `ratio` and `ppm`); `dimvexa units angle` is no longer a group, and the `group` value of those units in `dimvexa.units/5` changes with it.
 - **Bare `ppm` is no longer an `ambiguous_symbol`: it is the plain number 10^-6, like `%` (ADR-032, amends ADR-006).** The basis of a fraction (mass, volume, amount of substance) belongs to the name of the quantity, not to a unit symbol (SI Brochure, ISO 80000-1), so there are no `ppmw`, `ppmv` or `ppmmol` units. The names `%`, `‰`, `permille`, `ratio` and `ppm` are now taken: a config that maps or defines one of them fails to load (`invalid_definition`).
