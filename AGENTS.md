@@ -115,6 +115,7 @@ committed.
 | `crates/dimvexa-config` | user config files (ADR-009): `Config`, `apply`; the core only offers `Registry::add_alias` and the helpers `name_is_free`, `prefix_clash` |
 | `crates/dimvexa` | facade crate (re-exports core + data) |
 | `crates/dimvexa-calc` | exact calculation with core quantities (ADR-027): `Calc` add, sub, weighted_mean, pow, scale, eq, cmp, to_unit; temperature states and rises; beta; the core stays conversion-only; not re-exported by the facade |
+| `crates/dimvexa-units` | typed unit enums (ADR-032): `Power`, `Energy`, `Mass`, ... one enum per unit group, generated from the tables by `build.rs`; `Prefixed<T>` for a prefix; no conversion logic of its own; `ton_refrigeration` is left out (KL-37); not re-exported by the facade |
 | `crates/dimvexa-cli` | `dimvexa convert`, `calc`, `units`, `configs`, `constants`, `update` (self-update, ADR-015); no conversion logic of its own; one module per concern in `src/` (`args`, `help`, `json`, `color`, `load`, `convert`, `calc`, `units`, `configs`, `constants`, `update`); snapshots in `tests/snapshots` |
 | `crates/dimvexa-testkit` | test helpers; differential, exact-path, property, overflow and zero-allocation tests |
 | `xtask` | `ci`, `check-docs`, `validate-data`, `update-data-hash`, `bench-check`, `bench-impact`, `bench-release`, `bench-matrix` |
