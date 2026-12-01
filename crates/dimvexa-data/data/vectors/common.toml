@@ -1032,27 +1032,3 @@ from = "cable_ft"
 to = "m"
 expect = "219.456"
 source = "Hand derivation: 720 ft * 0.3048 m/ft = 219.456 m (international foot, 1959 agreement); 120 fathoms * 1.8288 m"
-
-[[vector]]
-unit = "ppmw"
-value = "1"
-from = "ppmw"
-to = "mg/kg"
-expect = "1"
-source = "Hand derivation from the SI prefixes (BIPM SI Brochure, 9th ed. (2019), ch. 3, Table 7): 1 mg/kg = 10^-3 g / 10^3 g = 10^-6, so 1 ppmw = 1 mg/kg"
-
-[[vector]]
-unit = "ppmv"
-value = "1"
-from = "ppmv"
-to = "1"
-expect = "1/1000000"
-source = "Hand derivation: one part per million is one in 1000000, the number 1/1000000"
-
-[[vector]]
-unit = "ppmmol"
-value = "1"
-from = "ppmmol"
-to = "1"
-expect = "1/1000000"
-source = "Hand derivation: one part per million is one in 1000000, the number 1/1000000"

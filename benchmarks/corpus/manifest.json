@@ -1,21 +1,21 @@
 {
- "corpus_id": "7197eea01e451f2f",
+ "corpus_id": "f6bba253b2a0c529",
  "counts": {
   "coverage_lists": 8,
-  "coverage_units": 286,
+  "coverage_units": 283,
   "dimvexa_vectors_cross_checked_by_oracle": 66,
   "dimvexa_vectors_skipped_irrational": 2,
-  "must_convert": 310,
+  "must_convert": 307,
   "must_convert_approximate": 3,
   "must_convert_independent": 40,
   "must_refuse": 30
  },
- "dimvexa_data_hash": "fnv1a64:05c118097fa5aadc",
- "dimvexa_data_version": 37,
+ "dimvexa_data_hash": "fnv1a64:c47595d4b25323ae",
+ "dimvexa_data_version": 38,
  "files": {
-  "coverage.json": "855589b811dcc6f705bab5b562c5bb05ba6221a083094cf0e0fb2f37b65a3a6e",
-  "must_convert.json": "ec6a8ec709de5fdeaad0abeb8e05dfb68e47f4cff42f4577a94c36b98bb5eee2",
-  "must_refuse.json": "802d46266bfaff66223f9869a2032e9258b52339be548ba782f268689b25c18c",
+  "coverage.json": "705bb32c8c1af058e06f79d09fddf7e4a67ea76c167901e46816fa961a1f1726",
+  "must_convert.json": "d62b84aecd6e635d3c0afb60a4ec10ddae39d681a973c0353c05f3fd349bb58c",
+  "must_refuse.json": "c76ca343685ad268bedfb394fe7a92a1d5ae4700081127305e593fa34f2a4de5",
   "perf.json": "704e7b31b05011a7fa086f664933800d184dfb07df9ee511451017781e1e777c"
  },
  "generator_version": 2,

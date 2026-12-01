@@ -117,9 +117,6 @@ fn unit_def(t: &toml_lite::Table) -> Res<String> {
         "temperature_difference" => "Kind::TemperatureDifference",
         "angle" => "Kind::Angle",
         "cycle" => "Kind::Cycle",
-        "mass_fraction" => "Kind::MassFraction",
-        "volume_fraction" => "Kind::VolumeFraction",
-        "mole_fraction" => "Kind::MoleFraction",
         other => return Err(ctx(format!("unknown kind '{other}'"))),
     };
     let shape = match t.str("shape").map_err(ctx)? {

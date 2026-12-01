@@ -62,7 +62,7 @@ prefixes, so `km`, `mg` and `kPa` work). A test keeps it in sync with `dimvexa u
 | absorbed_dose | `Gy`, `Sv` |
 | illuminance | `lx` |
 | catalytic_activity | `kat` |
-| dimensionless | `rad`, `deg`, `arcmin`, `arcsec`, `%`, `permille`, `ratio`, `ppm`, `grad`, `ppmw`, `ppmv`, `ppmmol` |
+| dimensionless | `rad`, `deg`, `arcmin`, `arcsec`, `%`, `permille`, `ratio`, `ppm`, `grad` |
 | acceleration | `g_n` |
 | speed | `kn` |
 | dynamic_viscosity | `P` |

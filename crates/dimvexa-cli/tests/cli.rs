@@ -4777,54 +4777,22 @@ fn calc_temperature_points_negate_abs_and_sum_with_a_target_scale() {
 }
 
 #[test]
-fn percent_and_the_ppm_family_convert_and_keep_the_compositions_apart() {
-    let r = dimvexa(&["5", "%", "ppmw"]);
-    assert_eq!((r.code, r.stdout.trim()), (0, "50000 ppmw"));
-    let r = dimvexa(&["250", "ppmv", "%"]);
-    assert_eq!((r.code, r.stdout.trim()), (0, "0.025 %"));
+fn percent_per_mille_ratio_and_ppm_are_plain_numbers() {
+    assert_eq!(dimvexa(&["5", "%", "ppm"]).stdout.trim(), "50000 ppm");
     assert_eq!(dimvexa(&["3", "permille", "%"]).stdout.trim(), "0.3 %");
-    assert_eq!(dimvexa(&["1", "ppmw", "mg/kg"]).stdout.trim(), "1 mg/kg");
-    // a mass, a volume and a mole fraction never convert into each other (ADR-001)
-    for (from, to) in [("ppmw", "ppmv"), ("ppmv", "ppmmol"), ("ppmmol", "ppmw")] {
-        let r = dimvexa(&["1", from, to]);
-        assert_eq!(r.code, 1, "{from} to {to}");
-        assert!(r.stderr.contains("error[kind_mismatch]"), "{}", r.stderr);
-    }
-    // bare ppm is the plain number 10^-6 (ADR-032) and the per mille sign works
+    assert_eq!(dimvexa(&["0.9", "ratio", "%"]).stdout.trim(), "90 %");
     assert_eq!(dimvexa(&["1", "ppm", "%"]).stdout.trim(), "0.0001 %");
-    assert_eq!(dimvexa(&["1", "ppm", "ppmw"]).stdout.trim(), "1 ppmw");
+    assert_eq!(dimvexa(&["1", "ppm", "mg/kg"]).stdout.trim(), "1 mg/kg");
     assert_eq!(dimvexa(&["1", "\u{2030}", "ppm"]).stdout.trim(), "1000 ppm");
-}
-
-#[test]
-fn known_limitation_kl_37_a_mole_fraction_converts_to_a_mass_ratio_unit() {
-    // pinned so a fix is noticed: this should one day be a kind_mismatch
-    let r = dimvexa(&["2", "ppmmol", "mg/kg"]);
-    assert_eq!((r.code, r.stdout.trim()), (0, "2 mg/kg"));
-}
-
-#[test]
-fn composition_kinds_stay_apart_in_compounds_powers_and_against_angles() {
-    // the kind is tracked through a compound unit and a power, like an angle (ADR-001)
-    for (from, to) in [
-        ("ppmw/h", "ppmv/h"),
-        ("ppmw^2", "ppmv^2"),
-        ("ppmw*m", "ppmmol*m"),
-        ("ppmw", "deg"),
-        ("deg", "ppmw"),
-        ("ppmw", "Hz*s"),
-    ] {
-        let r = dimvexa(&["1", from, to]);
-        assert_eq!(r.code, 1, "{from} to {to}");
-        assert!(r.stderr.contains("error[kind_mismatch]"), "{}", r.stderr);
+    // the basis (mass, volume, mole) is not part of a unit symbol (ADR-032)
+    for name in ["ppmw", "ppmv", "ppmmol"] {
+        assert_eq!(dimvexa(&["1", name, "%"]).code, 1, "{name}");
     }
-    assert_eq!(dimvexa(&["1", "ppmw*m", "m*ppmw"]).code, 0);
-    assert_eq!(dimvexa(&["1", "ppmw/h", "ppmw/s"]).code, 0);
-    for expr in ["5 ppmw*m + 3 ppmv*m", "5 ppmw + 3 deg"] {
-        let r = dimvexa(&["calc", expr]);
-        assert_eq!(r.code, 1, "{expr}");
-        assert!(r.stderr.contains("error[kind_mismatch]"), "{}", r.stderr);
-    }
+    // a number glued to % is not a power
+    let r = dimvexa(&["1", "%2", "1"]);
+    assert_eq!(r.code, 1);
+    assert!(r.stderr.contains("not a power"), "{}", r.stderr);
+    assert_eq!(dimvexa(&["1", "%^2", "1"]).stdout.trim(), "0.0001 1");
 }
 
 #[test]
@@ -4835,8 +4803,11 @@ fn calc_accepts_percent_and_per_mille_as_units() {
         "10 \u{2030}"
     );
     assert_eq!(dimvexa(&["calc", "5 % * 2"]).stdout.trim(), "10 %");
-    assert_eq!(
-        dimvexa(&["calc", "5 %.to(ppmw)"]).stdout.trim(),
-        "50000 ppmw"
-    );
+    assert_eq!(dimvexa(&["calc", "5 %.to(ppm)"]).stdout.trim(), "50000 ppm");
+    assert_eq!(dimvexa(&["calc", "5 ppm.to(%)"]).stdout.trim(), "0.0005 %");
+    assert_eq!(dimvexa(&["calc", "10 \u{2030}.to(%)"]).stdout.trim(), "1 %");
+    // there is no modulo: a number glued to % is an error, never a power
+    for expr in ["10%3", "2 %3 + 1"] {
+        assert_eq!(dimvexa(&["calc", expr]).code, 1, "{expr}");
+    }
 }

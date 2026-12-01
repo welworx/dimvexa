@@ -122,7 +122,7 @@ impl Unit {
         };
         if !is_valid_symbol(symbol) {
             return Err(bad(
-                "symbol must be non-empty and contain only letters, '_' or the degree sign",
+                "symbol must be non-empty and contain only letters, '_', the degree sign, '%' or the per mille sign",
             ));
         }
         if factor.signum() <= 0 {
@@ -443,7 +443,7 @@ impl UnitExpr {
             expr,
             dim,
             kind,
-            kind_exp: if kind.is_tracked() { 1 } else { 0 },
+            kind_exp: if kind.is_angular() { 1 } else { 0 },
             factor,
             offset,
             exactness,
@@ -528,25 +528,17 @@ impl UnitExpr {
 
     /// Kind and power of a product (`sign` 1) or quotient (`sign` -1). An angular kind survives
     /// (`rad/s` is still an angle per time) and its power is tracked, so `rad/rad` is plain;
-    /// two different tracked kinds (angular or composition) in one expression are refused.
+    /// two different angular kinds in one expression are refused.
     fn composed_kind(&self, other: &Self, sign: i32) -> Result<(Kind, i32)> {
         let overflow = || Error::Overflow {
             operation: "kind power",
         };
         let other_exp = other.kind_exp.checked_mul(sign).ok_or_else(overflow)?;
-        match (self.kind.is_tracked(), other.kind.is_tracked()) {
+        match (self.kind.is_angular(), other.kind.is_angular()) {
             (true, true) if self.kind != other.kind => Err(Error::Refused {
                 reason: format!(
-                    "'{}' ({}) and '{}' ({}) each carry {} and cannot be combined",
-                    self.expr,
-                    self.kind,
-                    other.expr,
-                    other.kind,
-                    if self.kind.is_angular() && other.kind.is_angular() {
-                        "a different angular kind (angle and cycle)"
-                    } else {
-                        "a different kind (angle, cycle or a composition)"
-                    }
+                    "'{}' ({}) and '{}' ({}) each carry a different angular kind (angle and cycle) and cannot be combined",
+                    self.expr, self.kind, other.expr, other.kind
                 ),
                 suggestions: Vec::new(),
             }),
@@ -676,7 +668,7 @@ impl UnitExpr {
             operation: "kind power",
         })?;
         // A power of 0 cancels the kind: `(rad)^0` is the plain number 1.
-        let keeps_kind = self.kind.is_tracked() && kind_exp != 0;
+        let keeps_kind = self.kind.is_angular() && kind_exp != 0;
         Ok(Self {
             expr: Expr::Pow(Box::new(self.expr.clone()), exp),
             dim: self.dim.checked_scale(exp)?,

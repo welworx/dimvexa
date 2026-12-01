@@ -2428,45 +2428,6 @@
    "value": "1"
   },
   {
-   "category": "dimvexa_vector",
-   "expect_exact": "1/1",
-   "expect_f64": "1.0",
-   "expect_f64_bits": "3ff0000000000000",
-   "from": "ppmw",
-   "id": "dv-common-129",
-   "oracle_checked": false,
-   "origin": "dimvexa-vector",
-   "source": "Hand derivation from the SI prefixes (BIPM SI Brochure, 9th ed. (2019), ch. 3, Table 7): 1 mg/kg = 10^-3 g / 10^3 g = 10^-6, so 1 ppmw = 1 mg/kg",
-   "to": "mg/kg",
-   "value": "1"
-  },
-  {
-   "category": "dimvexa_vector",
-   "expect_exact": "1/1000000",
-   "expect_f64": "1e-06",
-   "expect_f64_bits": "3eb0c6f7a0b5ed8d",
-   "from": "ppmv",
-   "id": "dv-common-130",
-   "oracle_checked": false,
-   "origin": "dimvexa-vector",
-   "source": "Hand derivation: one part per million is one in 1000000, the number 1/1000000",
-   "to": "1",
-   "value": "1"
-  },
-  {
-   "category": "dimvexa_vector",
-   "expect_exact": "1/1000000",
-   "expect_f64": "1e-06",
-   "expect_f64_bits": "3eb0c6f7a0b5ed8d",
-   "from": "ppmmol",
-   "id": "dv-common-131",
-   "oracle_checked": false,
-   "origin": "dimvexa-vector",
-   "source": "Hand derivation: one part per million is one in 1000000, the number 1/1000000",
-   "to": "1",
-   "value": "1"
-  },
-  {
    "category": "si",
    "expect_exact": "1000/1",
    "expect_f64": "1000.0",

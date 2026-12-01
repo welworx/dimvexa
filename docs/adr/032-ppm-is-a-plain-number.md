@@ -1,4 +1,4 @@
-# ADR-032: Bare `ppm` is the plain number 10^-6, like `%`
+# ADR-032: Bare `ppm` is the plain number 10^-6, like `%`; no ppmw, ppmv or ppmmol
 
 Status: Proposed (owner to confirm)
 
@@ -10,21 +10,26 @@ not a percent by volume) but is accepted as the number 0.01. Rejecting `ppm` whi
 was inconsistent for users, who write `ppm` as a number most of the time (BIPM SI Brochure, 9th
 ed., section 5.4.7).
 
+A first version of this change added `ppmw`, `ppmv` and `ppmmol` with composition kinds, so that a
+mass fraction would never convert to a volume fraction. It was dropped: the SI Brochure, NIST
+SP 811 and ISO 80000-1 say that information about the quantity does not belong in a unit symbol,
+the unit is `ppm`, and with plain `ppm` accepted the guard was easy to bypass (`ppmw` to `ppm`
+to `ppmv`). It also made the kinds leak into compound units, sums and powers.
+
 ## Decision
 
-* `ppm` is a plain dimensionless unit with the factor 10^-6, exactly like `%` and `permille`.
-* It converts to every plain unit and to each composition unit (`ppmw`, `ppmv`, `ppmmol`), as
-  `%` does. The composition units still never convert into each other (ADR-001, KL-37).
-* `ppm` leaves `ambiguous.toml`. The explicit units stay for the case where the quantity matters.
+* `ppm` is a plain dimensionless unit with the factor 10^-6, exactly like `%`, `permille` and
+  `ratio`. It leaves `ambiguous.toml`.
+* There are no `ppmw`, `ppmv` or `ppmmol` units and no composition kinds. Mass, volume and mole
+  fractions stay a matter for the caller (ADR-001: no conversion between them without data).
 * `permille` also has the sign `‰` (U+2030) as its symbol and alias, as `deg` has `°`.
+* `%` and `‰` are unit symbol characters, in `convert` and in `dimvexa calc`. A number
+  directly after one of them is a parse error (`10%3`, `%2`), never a power; `%^2` is the power.
 
 ## Consequences
 
-The parser accepts `%` and `‰` as unit symbol characters, in `convert` and in `dimvexa calc`.
-The benchmark must-refuse case ref-010 (`100 ppm` to `1`) no longer applies to Dimvexa and was
-replaced by `ppmw` to `ppmv`. A config can no longer map bare `ppm` to a composition unit
-(`ppm` already means a unit); the explicit units are the way to say which.
-
-`1 ppm` to `ppmw`, `%`, `mg/kg` and `ratio` works. Nothing stops `ppm` from being read as a
-mole fraction and then converted to `ppmw`: the number is the same, the meaning is the user's.
-The error that said "use ppmw or ppmv or ppmmol" is gone. ADR-006 is amended for `ppm` only.
+`1 ppm` converts to `%`, `mg/kg`, `ratio` and `1`. Nothing says whether it was by mass, volume
+or amount of substance: the number is the same and the meaning is the user's. A config that maps
+or defines `ppm`, `ratio`, `permille` or `%` no longer loads. The benchmark must-refuse case
+ref-010 (`100 ppm` to `1`) became an ambiguous name that stays refused (`cup`). ADR-006 is
+amended for `ppm` only.

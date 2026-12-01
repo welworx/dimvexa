@@ -317,11 +317,6 @@ township_us_survey	township_us_survey	US survey township	plain	defined	legacy	no
 ## length
 cable_ft	cable_ft	Cable length (720 ft)	plain	defined	current	none	-	NIST Handbook 44 (2024), Appendix C (Gunter's or Surveyors Chain Units: 1 cable's length = 720 feet = 120 fathoms)
 
-## dimensionless
-ppmw	ppmw	Part per million by mass	mass_fraction	defined	current	none	-	ISO 80000-1:2022, Annex A (the number 10^-6, with the quantity stated: here a fraction by mass)
-ppmv	ppmv	Part per million by volume	volume_fraction	defined	current	none	-	ISO 80000-1:2022, Annex A (the number 10^-6, with the quantity stated: here a fraction by volume)
-ppmmol	ppmmol	Part per million by amount of substance	mole_fraction	defined	current	none	-	ISO 80000-1:2022, Annex A (the number 10^-6, with the quantity stated: here a fraction by amount of substance)
-
 ## ambiguous symbols (refused unless your config resolves them)
 # columns: symbol, candidates, planned, note
 ton	ton_short, ton_long, tonne	-	short ton (2000 lb), long ton (2240 lb) and metric tonne (1000 kg) are all called ton

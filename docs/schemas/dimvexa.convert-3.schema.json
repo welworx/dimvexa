@@ -128,10 +128,7 @@
             "absolute_temperature",
             "temperature_difference",
             "angle",
-            "cycle",
-            "mass_fraction",
-            "volume_fraction",
-            "mole_fraction"
+            "cycle"
           ]
         },
         "packs": {

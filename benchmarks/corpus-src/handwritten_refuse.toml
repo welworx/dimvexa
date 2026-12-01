@@ -103,14 +103,14 @@ dimvexa_codes = ["ambiguous_symbol", "unknown_unit"]
 
 [[case]]
 id = "ref-010"
-category = "missing_context"
+category = "ambiguous_name"
 op = "convert"
-value = "100"
-from = "ppmw"
-to = "ppmv"
-why = "a mass fraction and a volume fraction need densities to convert; the factor 1 hides the basis"
-source = "ADR-001 (compositions never convert into each other without composition data)"
-dimvexa_codes = ["kind_mismatch"]
+value = "1"
+from = "cup"
+to = "mL"
+why = "US cup (236.588 mL), metric cup (250 mL) and the legal cup (240 mL) differ; the request does not say which"
+source = "NIST SP 811 App. B.8 (cup, U.S.); metric cup 250 mL"
+dimvexa_codes = ["ambiguous_symbol"]
 
 [[case]]
 id = "ref-011"
