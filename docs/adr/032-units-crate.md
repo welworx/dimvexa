@@ -1,6 +1,6 @@
 # ADR-032: Typed unit enums live in a separate crate, `dimvexa-units`
 
-Status: Proposed (decisions 1 to 7 and OPEN 2 and 3 confirmed by the owner in conversation, 2026-12-01; the ADR is not yet Accepted)
+Status: Accepted (owner decision in conversation, 2026-12-01; OPEN 1, publishing, stays the owner's step)
 
 Relates to [ADR-014](014-one-config-mechanism.md) (the core stays conversion-only), [ADR-017](017-id-and-symbol.md)
 (unit id and symbol) and [ADR-027](027-calc-crate.md) (the pattern of an opt-in crate on top of the core).
@@ -61,18 +61,25 @@ None of them is changed.
    list with this one entry, and the exclusion is recorded in
    [known-limitations.md](../known-limitations.md) (KL-37). The list is the only way a table
    unit stays out of its enum, and a test fails if an excluded id is not in the tables.
-7. **Methods on every enum** from one generated impl: `ALL`, `id`, `symbol`, `name`, `Display`,
-   `FromStr` (the registry's loud errors: unknown and ambiguous symbols are errors, and bare
-   `ton` stays refused), `convert(to, value) -> f64` (infallible: both sides are one group, so
-   the dimension cannot differ), `convert_exact(to, Ratio) -> Result<Ratio>` and
-   `conversion(to) -> Result<Conversion>`. `convert` is the fast path and keeps the documented
-   bounds (linear at most 1 ulp, affine at most 2 ulp); overflow to infinity is documented, not
-   an error. The exact path returns `Result` and never panics (rule 1 and rule 4).
+7. **Methods on every enum** from one generated impl: `ALL`, `GROUP`, `id`, `symbol`, `name`,
+   `prefix_mode`, `prefixed`, `Display`, `FromStr` (the registry's loud errors: unknown and
+   ambiguous symbols are errors, and bare `ton` stays refused), `convert(to, value)`,
+   `convert_exact(to, Ratio)` and `conversion(to)`. `convert` is the fast path and keeps the
+   documented bounds (linear at most 1 ulp, affine at most 2 ulp); overflow to infinity is
+   documented, not an error. **Amended at implementation:** `convert` returns
+   `Result<f64>`, not `f64`. The dimension cannot differ (both sides are one group), but the
+   exact factor between two prefixed units can overflow `i128` in principle, and a conversion
+   that cannot be built must be an error, never a guessed number (rule 4). The exact path never
+   panics (rule 1).
 8. **Groups that mix quantities of one dimension stay one enum**, as the tables do:
    `Frequency` holds `Hz` and `Bq`, `AbsorbedDose` holds `Gy` and `Sv`, `LuminousIntensity`
    holds `cd` and `lm`. They convert into each other here exactly as they do in the core. This
    is documented on the crate, not changed.
-9. **Not in this ADR:** a quantity type with a value (`Power::KW.of(5.0)`), operators, bindings
+9. **The crate says what `Power` is.** The crate-level documentation states that `Power` is a
+   unit type and not a quantity, and that a type with a value would get another name (for
+   example `Quantity<Power>`), so `Power` never changes meaning. Variant names follow the
+   registry ids (`Power::W`, `Energy::KWh` is not a variant: it is `Energy::Wh` with kilo).
+10. **Not in this ADR:** a quantity type with a value (`Power::KW.of(5.0)`), operators, bindings
    (Python, WebAssembly and Excel see no change) and a facade re-export. They need their own ADR.
 
 ### Open sub-decisions (recommended default first; not implemented before the owner confirms)

@@ -1,0 +1,264 @@
+// SPDX-License-Identifier: MIT OR Apache-2.0
+//! ADR-032: the generated enums agree with the unit table, convert like the core and fail
+//! loudly. Helpers outside `#[test]` functions use `unwrap`, as the tests do.
+#![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
+
+use std::collections::BTreeSet;
+use std::fmt::Debug;
+use std::str::FromStr;
+
+use dimvexa_units::{
+    EXCLUDED, Energy, Error, GROUPS, Length, Mass, Power, Prefixed, Ratio, Temperature,
+    TemperatureDifference, UnitType, find_prefix,
+};
+
+/// Calls `$f::<T>()` for every unit enum of the crate. A new group in `build.rs` makes the
+/// count test below fail until it is listed here.
+macro_rules! for_every_group {
+    ($f:ident) => {
+        $f::<dimvexa_units::Length>();
+        $f::<dimvexa_units::Mass>();
+        $f::<dimvexa_units::Time>();
+        $f::<dimvexa_units::ElectricCurrent>();
+        $f::<dimvexa_units::Temperature>();
+        $f::<dimvexa_units::TemperatureDifference>();
+        $f::<dimvexa_units::AmountOfSubstance>();
+        $f::<dimvexa_units::LuminousIntensity>();
+        $f::<dimvexa_units::Angle>();
+        $f::<dimvexa_units::Illuminance>();
+        $f::<dimvexa_units::CatalyticActivity>();
+        $f::<dimvexa_units::AbsorbedDose>();
+        $f::<dimvexa_units::Area>();
+        $f::<dimvexa_units::Volume>();
+        $f::<dimvexa_units::Speed>();
+        $f::<dimvexa_units::Acceleration>();
+        $f::<dimvexa_units::Frequency>();
+        $f::<dimvexa_units::Force>();
+        $f::<dimvexa_units::Pressure>();
+        $f::<dimvexa_units::DynamicViscosity>();
+        $f::<dimvexa_units::KinematicViscosity>();
+        $f::<dimvexa_units::Energy>();
+        $f::<dimvexa_units::Power>();
+        $f::<dimvexa_units::ElectricCharge>();
+        $f::<dimvexa_units::Voltage>();
+        $f::<dimvexa_units::Resistance>();
+        $f::<dimvexa_units::Capacitance>();
+        $f::<dimvexa_units::Conductance>();
+        $f::<dimvexa_units::MagneticFlux>();
+        $f::<dimvexa_units::MagneticFluxDensity>();
+        $f::<dimvexa_units::Inductance>();
+    };
+}
+
+#[test]
+fn every_table_unit_has_exactly_one_variant_or_is_excluded() {
+    let mut seen = BTreeSet::new();
+    for group in GROUPS {
+        for id in group.ids {
+            assert!(seen.insert(*id), "{id} is in two groups");
+        }
+    }
+    for id in EXCLUDED {
+        assert!(seen.insert(*id), "{id} is excluded and also a variant");
+    }
+    let table: BTreeSet<&str> = dimvexa_data::UNITS.iter().map(|u| u.id).collect();
+    assert_eq!(
+        seen, table,
+        "the enums and the exclusion list must cover the table exactly"
+    );
+}
+
+#[test]
+fn the_exclusion_list_is_ton_refrigeration_only() {
+    // KL-37: changing this list changes `docs/known-limitations.md`.
+    assert_eq!(EXCLUDED, &["ton_refrigeration"]);
+}
+
+thread_local! { static COUNT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
+
+fn counted<T: UnitType>() {
+    assert!(!T::ALL.is_empty(), "{} has no unit", T::GROUP);
+    COUNT.with(|c| c.set(c.get().saturating_add(1)));
+}
+
+#[test]
+fn the_macro_lists_every_group() {
+    COUNT.with(|c| c.set(0));
+    for_every_group!(counted);
+    assert_eq!(COUNT.with(std::cell::Cell::get), GROUPS.len());
+}
+
+fn agrees_with_the_table<T: UnitType + Debug + FromStr<Err = Error>>() {
+    let reg = dimvexa_data::registry().unwrap();
+    let info = GROUPS.iter().find(|g| g.group == T::GROUP).unwrap();
+    let ids: Vec<&str> = T::ALL.iter().map(|u| u.id()).collect();
+    assert_eq!(ids, info.ids, "{} ALL and GROUPS differ", T::GROUP);
+    let first = reg.get(ids.first().unwrap()).unwrap();
+    for unit in T::ALL {
+        let table = reg.get(unit.id()).unwrap();
+        assert_eq!(table.dim(), first.dim(), "{unit:?}: dimension");
+        assert_eq!(
+            table.kind().name() == "temperature_difference",
+            first.kind().name() == "temperature_difference",
+            "{unit:?}: temperature point or difference"
+        );
+        assert_eq!(table.prefixes(), unit.prefix_mode(), "{unit:?}: prefixes");
+        assert_eq!(table.symbol(), unit.symbol(), "{unit:?}: symbol");
+        assert_eq!(table.name(), unit.name(), "{unit:?}: name");
+        assert_eq!(T::from_id(unit.id()), Some(*unit));
+        let printed = format!("{}", Prefixed::from(*unit));
+        assert_eq!(printed.parse::<T>().unwrap(), *unit, "{printed} reads back");
+    }
+}
+
+#[test]
+fn every_variant_agrees_with_its_table_entry() {
+    for_every_group!(agrees_with_the_table);
+}
+
+fn converts_inside_the_group<T: UnitType + Debug>() {
+    let first = *T::ALL.first().unwrap();
+    for unit in T::ALL {
+        let there = Prefixed::from(first).conversion(*unit).unwrap();
+        let back = Prefixed::from(*unit).conversion(first).unwrap();
+        let x = there.apply(1.0);
+        assert!(x.is_finite(), "{first:?} to {unit:?}");
+        let round = back.apply(x);
+        assert!(
+            (round - 1.0).abs() < 1e-9,
+            "{first:?} to {unit:?} and back: {round}"
+        );
+    }
+}
+
+#[test]
+fn every_unit_of_a_group_converts_to_every_other() {
+    for_every_group!(converts_inside_the_group);
+}
+
+fn every_prefix_is_accepted_or_refused_loudly<T: UnitType + Debug>() {
+    let first = Prefixed::from(*T::ALL.first().unwrap());
+    for unit in T::ALL {
+        for prefix in dimvexa_core::all_prefixes() {
+            match Prefixed::new(*unit, prefix) {
+                Ok(p) => {
+                    assert!(unit.prefix_mode().accepts(prefix.family));
+                    // Overflow is the one allowed failure of a conversion; anything else is a bug.
+                    match p.conversion(first) {
+                        Ok(_) | Err(Error::Overflow { .. } | Error::Unrepresentable { .. }) => {}
+                        Err(e) => panic!("{p} to {first}: {e}"),
+                    }
+                }
+                Err(Error::Refused { .. }) => {}
+                Err(e) => panic!("{unit:?} with {}: {e}", prefix.symbol),
+            }
+        }
+    }
+}
+
+#[test]
+fn every_prefix_is_accepted_or_refused_with_the_refused_code() {
+    for_every_group!(every_prefix_is_accepted_or_refused_loudly);
+}
+
+#[test]
+fn a_prefix_on_a_unit_that_takes_none_is_refused() {
+    let kilo = find_prefix("k").unwrap();
+    let err = Power::HpMech.prefixed(kilo).unwrap_err();
+    assert_eq!(err.code(), "refused");
+    assert!(err.to_string().contains("hp_mech"), "{err}");
+    // A binary prefix on a unit with SI prefixes only.
+    let kibi = find_prefix("Ki").unwrap();
+    assert_eq!(Power::W.prefixed(kibi).unwrap_err().code(), "refused");
+}
+
+#[test]
+fn a_spelling_that_is_another_unit_is_refused() {
+    // "min" is the minute, not milli-inch.
+    let milli = find_prefix("m").unwrap();
+    assert!(Length::In.prefixed(milli).is_err());
+}
+
+#[test]
+fn energy_power_and_mass_convert_like_the_core() {
+    let kilo = find_prefix("k").unwrap();
+    let kwh = Energy::Wh.prefixed(kilo).unwrap();
+    assert_eq!(kwh.convert(Energy::J, 1.0).unwrap(), 3_600_000.0);
+    assert_eq!(kwh.to_string(), "kWh");
+    let exact = kwh.convert_exact(Energy::J, Ratio::ONE).unwrap();
+    assert_eq!(exact, Ratio::from_int(3_600_000));
+    let kw = Power::W.prefixed(kilo).unwrap();
+    assert_eq!(kw.convert(Power::W, 1.1).unwrap(), 1100.0);
+    let kg = Mass::G.prefixed(kilo).unwrap();
+    assert_eq!(kg.to_string(), "kg");
+    let pounds = kg.convert(Mass::Lb, 1.0).unwrap();
+    assert!((pounds - 2.204_622_621_848_776).abs() < 1e-12, "{pounds}");
+}
+
+#[test]
+fn a_temperature_point_applies_the_offset_and_a_difference_does_not() {
+    let k = Temperature::DegC.convert(Temperature::K, 25.0).unwrap();
+    assert!((k - 298.15).abs() < 1e-9, "{k}");
+    let f = Temperature::DegC.convert(Temperature::DegF, 100.0).unwrap();
+    assert!((f - 212.0).abs() < 1e-9, "{f}");
+    let rise = TemperatureDifference::DeltaDegC
+        .convert(TemperatureDifference::DeltaK, 5.0)
+        .unwrap();
+    assert!((rise - 5.0).abs() < 1e-12, "{rise}");
+    assert!(
+        !Temperature::ALL
+            .iter()
+            .any(|t| t.id().starts_with("delta_"))
+    );
+    assert!(
+        TemperatureDifference::ALL
+            .iter()
+            .all(|t| t.id().starts_with("delta_"))
+    );
+}
+
+#[test]
+fn parsing_follows_the_registry_and_fails_loudly() {
+    let kilo = find_prefix("k").unwrap();
+    assert_eq!("degC".parse::<Temperature>().unwrap(), Temperature::DegC);
+    assert_eq!(
+        "kW".parse::<Prefixed<Power>>().unwrap(),
+        Power::W.prefixed(kilo).unwrap()
+    );
+    assert_eq!(
+        "W".parse::<Prefixed<Power>>().unwrap(),
+        Prefixed::from(Power::W)
+    );
+    assert_eq!(
+        "kg".parse::<Prefixed<Mass>>().unwrap(),
+        Mass::G.prefixed(kilo).unwrap()
+    );
+    // A bare "ton" is ambiguous in the core and stays so.
+    assert_eq!(
+        "ton".parse::<Mass>().unwrap_err().code(),
+        "ambiguous_symbol"
+    );
+    assert_eq!("tonne".parse::<Mass>().unwrap(), Mass::Tonne);
+    assert_eq!("nope".parse::<Mass>().unwrap_err().code(), "unknown_unit");
+    // A unit of another group, and a prefixed name where a plain unit is wanted.
+    assert_eq!("W".parse::<Energy>().unwrap_err().code(), "refused");
+    assert_eq!("kW".parse::<Power>().unwrap_err().code(), "refused");
+    assert_eq!(
+        "kW".parse::<Prefixed<Energy>>().unwrap_err().code(),
+        "refused"
+    );
+}
+
+#[test]
+fn ton_refrigeration_is_left_out_of_power() {
+    // KL-37.
+    assert!(
+        dimvexa_data::registry()
+            .unwrap()
+            .get("ton_refrigeration")
+            .is_some()
+    );
+    let err = "ton_refrigeration".parse::<Power>().unwrap_err();
+    assert_eq!(err.code(), "refused");
+    assert!(Power::ALL.iter().all(|p| p.id() != "ton_refrigeration"));
+}

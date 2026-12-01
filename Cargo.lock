@@ -29,6 +29,7 @@ dependencies = [
  "dimvexa-config",
  "dimvexa-core",
  "dimvexa-data",
+ "dimvexa-units",
 ]
 
 [[package]]
@@ -56,6 +57,15 @@ dependencies = [
  "dimvexa",
  "dimvexa-calc",
  "dimvexa-config",
+ "dimvexa-core",
+ "dimvexa-data",
+ "dimvexa-units",
+]
+
+[[package]]
+name = "dimvexa-units"
+version = "0.11.1"
+dependencies = [
  "dimvexa-core",
  "dimvexa-data",
 ]

@@ -7,6 +7,9 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ## [Unreleased]
 
+### Added
+- `dimvexa-units` (ADR-032, beta): typed unit enums, one per unit group (`Power`, `Energy`, `Mass`, `Temperature`, `TemperatureDifference`, ...), generated from the unit tables, so a new table unit becomes a variant without a code change. `Power` is a unit type, not a quantity. A prefix is not a variant: `Power::W.prefixed(prefix)` gives `kW`, and a unit that takes no prefixes refuses one. Conversions are the core's (`convert`, `convert_exact`, `conversion`). `ton_refrigeration` has no variant (KL-37). Not re-exported by the `dimvexa` facade.
+
 ## [0.11.1] - 2026-11-19
 
 ### Changed

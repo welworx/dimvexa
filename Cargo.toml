@@ -5,6 +5,7 @@ members = [
     "crates/dimvexa-data",
     "crates/dimvexa-config",
     "crates/dimvexa-calc",
+    "crates/dimvexa-units",
     "crates/dimvexa",
     "crates/dimvexa-testkit",
     "crates/dimvexa-cli",
@@ -15,6 +16,7 @@ default-members = [
     "crates/dimvexa-data",
     "crates/dimvexa-config",
     "crates/dimvexa-calc",
+    "crates/dimvexa-units",
     "crates/dimvexa",
     "crates/dimvexa-testkit",
     "crates/dimvexa-cli",
@@ -43,6 +45,7 @@ dimvexa-core = { version = "0.11.1", path = "crates/dimvexa-core" }
 dimvexa-data = { version = "0.11.1", path = "crates/dimvexa-data" }
 dimvexa-config = { version = "0.11.1", path = "crates/dimvexa-config" }
 dimvexa-calc = { version = "0.11.1", path = "crates/dimvexa-calc" }
+dimvexa-units = { version = "0.11.1", path = "crates/dimvexa-units" }
 dimvexa = { version = "0.11.1", path = "crates/dimvexa" }
 dimvexa-testkit = { version = "0.11.1", path = "crates/dimvexa-testkit" }
 
