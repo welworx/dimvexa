@@ -559,7 +559,7 @@ The API below is a provisional sketch to show the intent, not a final design.
 |---|---|
 | base | SI base and derived units, SI prefixes, binary prefixes, dimensionless units, time units, percent and per-mille, temperature kinds (points: K, degC, degF, degR; differences: delta_K, delta_degC, delta_degF, delta_degR) |
 | `common` | The optional pack of everyday conversions: energy (kWh, MJ, BTU variants, kcal, therm), power (kW, hp variants), volume (L, US and imperial gal, cup, fl oz), mass (lb, oz variants, tonne, US ton, long ton), length (in, ft, yd, mi, nmi), pressure (bar, psi, atm, mmHg, torr), speed, area, fuel economy. Ambiguous names only through configs |
-| `process` | kmol/h, lbmol/h, cP, cSt, W/(m K), kJ/(kg K), Btu/(lb degF), bbl/d, ppm variants, mol%, wt% |
+| `process` | kmol/h, lbmol/h, cP, cSt, W/(m K), kJ/(kg K), Btu/(lb degF), bbl/d, mol%, wt% (wt% and mol% need a basis, so they stay a config) |
 | `imperial` | Full US customary, imperial, survey units, avoirdupois, troy, apothecary |
 
 `science`, `engineering`, `scales`, `historical`, `ucum` follow in later milestones. The Tier 1 list (about 150 to 300 units) will come from the inventory research that is scheduled; until then, seed M0 with about 50 units chosen from the table above.

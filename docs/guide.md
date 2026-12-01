@@ -89,6 +89,12 @@ Not in the table on purpose:
 * **Ambiguous names** are refused with the explicit choices: `yr`, `year` and `a` (use `yr_julian`
   or `yr_common`; `a` is also the are, write `ar`), `month` and `mo` (no fixed length), `acre` (`acre_int` or `acre_us_survey`), `qt`, `cup`, `tbsp`, `tsp`, `oz`, `gal`,
   `ton` and more. `dimvexa units` lists them all.
+* **Percent, per mille, ppm and ratio** are plain numbers: `%` (0.01), `permille` or `‰` (0.001),
+  `ppm` (10^-6) and `ratio` (1). `dimvexa convert 0.9 ratio %` prints `90 %` and
+  `dimvexa calc "5 ppm.to(%)"` prints `0.0005 %`; a number glued to `%` is an error (`%^2` is the
+  power). Whether a fraction is by mass, by volume or by amount of substance is the name of the
+  quantity, not part of a unit, so there is no `ppmw`, `ppmv` or `wt%` and no conversion between
+  those bases (ADR-032, ADR-001).
 * **Angles** have limitations of their own: see [Angles and pi](#angles-and-pi).
 * **Not yet:** `rev` and `rpm`, information (`bit`, `B`), logarithmic units
   (`dB`, `Np`), the parsec, and months (see [a unit of your own](#example-a-unit-of-your-own)). Open a *Unit
