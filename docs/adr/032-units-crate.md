@@ -1,0 +1,97 @@
+# ADR-032: Typed unit enums live in a separate crate, `dimvexa-units`
+
+Status: Proposed (decisions 1 to 7 confirmed by the owner in conversation, 2026-12-01; the ADR is not yet Accepted)
+
+Relates to [ADR-014](014-one-config-mechanism.md) (the core stays conversion-only), [ADR-017](017-id-and-symbol.md)
+(unit id and symbol) and [ADR-027](027-calc-crate.md) (the pattern of an opt-in crate on top of the core).
+None of them is changed.
+
+## Context
+
+* A Rust application that uses Dimvexa (the first user is OpenCheers) wants to say "this field
+  is a power" or "this is an energy" in its types, and to pick a unit from a closed list, instead
+  of passing a symbol string such as `"kWh"` that is only checked at run time.
+* Everything needed is public already: `UnitDef` tables in `dimvexa-data` (`UNITS`),
+  `Registry::conversion` and `Conversion::apply`. The tables give each unit its dimension, kind
+  and prefix mode. The group of a unit ("power", "energy", ...) is derived from the dimension in
+  `group_name` in `crates/dimvexa-cli/src/units.rs`; it is presentation only and the core has no
+  group.
+* The shipped tables have 165 units in 30 dimensions (groups). 39 units take SI prefixes, 126 do
+  not. No two units of one group collide after CamelCase conversion of their ids.
+* A hand-written enum per group would duplicate the tables and drift from them. The core must
+  not learn about groups or enums: it is string and registry driven, and the bindings are thin
+  wrappers with no conversion logic.
+
+## Decision
+
+1. **A new workspace crate `dimvexa-units`**, std-only like the rest of the workspace. It
+   depends on `dimvexa-core` and `dimvexa-data`, inherits the workspace lints and MSRV 1.85, and
+   is not re-exported by the `dimvexa` facade (opt-in, as `dimvexa-calc`). It contains no
+   conversion logic and no factor of its own: it names units and calls the registry.
+2. **One enum per group, named without "Unit"** (owner): `Power`, `Energy`, `Length`, `Mass`,
+   and so on. `Power` is the unit type, so `Power::W` is the watt, not a quantity of watts. The
+   30 groups of the table are all covered (`Length`, `Mass`, `Time`, `ElectricCurrent`,
+   `Temperature`, `AmountOfSubstance`, `LuminousIntensity`, `Frequency`, `Force`, `Pressure`,
+   `Energy`, `Power`, `ElectricCharge`, `Voltage`, `Resistance`, `Capacitance`, `Conductance`,
+   `MagneticFlux`, `MagneticFluxDensity`, `Inductance`, `Volume`, `Area`, `AbsorbedDose`,
+   `Illuminance`, `CatalyticActivity`, `Angle`, `Acceleration`, `Speed`, `DynamicViscosity`,
+   `KinematicViscosity`), plus `TemperatureDifference` (decision 5).
+3. **Variants are generated from the tables, not written by hand.** A `build.rs` uses
+   `dimvexa-data` as a build-dependency and reads `UNITS`; the variant name is the CamelCase of
+   the unit id (`cal_th` is `CalTh`, `degC` is `DegC`). The tables stay the only source of
+   truth: a unit added there appears in its enum without a code change, and the build fails if
+   two ids of one group give the same variant name. The dimension-to-group mapping is a table in
+   `build.rs`; a test compares it with `group_name` of the CLI so the two cannot drift.
+4. **One variant per unit; a prefix is not a variant** (owner). `Power::W` is the only watt
+   variant. `kW` is `Power::W` with the SI prefix kilo, written
+   `Power::W.prefixed(Prefix::KILO)`, which returns `Result<Prefixed<Power>>` and fails for a
+   unit whose table entry has no prefixes (`Power::HpMech`). Conversion methods take
+   `Prefixed<T>`, and a plain `T` converts into one with no prefix. A few constants cover the
+   common cases (`KG`, `KW`, `KWH`, `MW`). There is no method per prefix (owner).
+5. **Temperature points and differences are two types** (owner): `Temperature` (`K`, `degC`,
+   `degF`, `degR`) and `TemperatureDifference` (`delta_K`, `delta_degC`, ...). A point never
+   converts into a difference, as in the core (the README promise).
+6. **Excluded: `ton_refrigeration`** (owner). It is a power in the tables but is easily read as
+   a mass ton, and the owner does not need it. `build.rs` has an explicit, commented exclusion
+   list with this one entry, and the exclusion is recorded in
+   [known-limitations.md](../known-limitations.md) (KL-37). The list is the only way a table
+   unit stays out of its enum, and a test fails if an excluded id is not in the tables.
+7. **Methods on every enum** from one generated impl: `ALL`, `id`, `symbol`, `name`, `Display`,
+   `FromStr` (the registry's loud errors: unknown and ambiguous symbols are errors, and bare
+   `ton` stays refused), `convert(to, value) -> f64` (infallible: both sides are one group, so
+   the dimension cannot differ), `convert_exact(to, Ratio) -> Result<Ratio>` and
+   `conversion(to) -> Result<Conversion>`. `convert` is the fast path and keeps the documented
+   bounds (linear at most 1 ulp, affine at most 2 ulp); overflow to infinity is documented, not
+   an error. The exact path returns `Result` and never panics (rule 1 and rule 4).
+8. **Groups that mix quantities of one dimension stay one enum**, as the tables do:
+   `Frequency` holds `Hz` and `Bq`, `AbsorbedDose` holds `Gy` and `Sv`, `LuminousIntensity`
+   holds `cd` and `lm`. They convert into each other here exactly as they do in the core. This
+   is documented on the crate, not changed.
+9. **Not in this ADR:** a quantity type with a value (`Power::KW.of(5.0)`), operators, bindings
+   (Python, WebAssembly and Excel see no change) and a facade re-export. They need their own ADR.
+
+### Open sub-decisions (recommended default first; not implemented before the owner confirms)
+
+* **OPEN 1: publish `dimvexa-units` on crates.io.** Recommended: yes, marked beta like
+  `dimvexa-calc`, added to `.github/workflows/release.yml`, the package job of
+  `.github/workflows/ci.yml` and `scripts/check-versions.sh`. Publishing itself is the owner's
+  step.
+* **OPEN 2: re-export from the `dimvexa` facade.** Recommended: no. Conversion-only users then
+  compile nothing extra, and the facade (a hot-path file for `cargo xtask bench-impact`) does
+  not change.
+* **OPEN 3: names of the prefix constants.** Recommended: only `KG`, `KW`, `MW`, `KWH`, `MWH`
+  at first; add more on request, as the unit tables grow by request.
+
+## Consequences
+
+* OpenCheers gets closed, typed unit lists with no string parsing at the call site, and the
+  tables remain the only place a factor or a source is written.
+* The core, the CLI, the JSON schemas, the bindings and the conversion fast path do not change.
+  The workspace manifest and lock file change, so `cargo xtask bench-impact` runs once for the
+  change and is expected to skip.
+* Public API surface grows by 31 enums, generated: a new unit in the tables becomes a new public
+  variant. While the crate is 0.x that is allowed, but a renamed or removed unit id is a
+  breaking change of this crate too (`api-change` skill).
+* The build script adds compile time (one pass over 165 units, small) and a build-dependency
+  on `dimvexa-data` that the other crates already have.
+* `ton_refrigeration` is reachable through the core and the CLI but not through `Power`.
