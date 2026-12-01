@@ -79,4 +79,9 @@ workflow is untested. If trusted publishing cannot be set up there, store a
   the registry settings before relying on it for a new package.
 * crates.io `dimvexa-calc` 0.10.0 was published by hand on 2026-11-16 (the first version of a
   new crate); its trusted publisher is set up (owner, 2026-11-16).
+* crates.io `dimvexa-units` 0.11.1 was published by hand on 2026-12-01 (the first version of a
+  new crate, ADR-032), from the branch before the merge; the files of the published package
+  match the branch. Its trusted publisher still has to be added (repository `welworx/dimvexa`,
+  workflow `release.yml`, environment `release`) before a release can publish it through the
+  workflow. The next release publishes `dimvexa-units` at the new workspace version.
 * The Python and npm packages do not wait for each other, only for crates.io.

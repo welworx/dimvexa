@@ -1,6 +1,6 @@
 # ADR-032: Typed unit enums live in a separate crate, `dimvexa-units`
 
-Status: Accepted (owner decision in conversation, 2026-12-01; OPEN 1, publishing, stays the owner's step)
+Status: Accepted (owner decision in conversation, 2026-12-01)
 
 Relates to [ADR-014](014-one-config-mechanism.md) (the core stays conversion-only), [ADR-017](017-id-and-symbol.md)
 (unit id and symbol) and [ADR-027](027-calc-crate.md) (the pattern of an opt-in crate on top of the core).
@@ -84,10 +84,10 @@ None of them is changed.
 
 ### Open sub-decisions (recommended default first; not implemented before the owner confirms)
 
-* **OPEN 1: publish `dimvexa-units` on crates.io.** Recommended: yes, marked beta like
-  `dimvexa-calc`, added to `.github/workflows/release.yml`, the package job of
-  `.github/workflows/ci.yml` and `scripts/check-versions.sh`. Publishing itself is the owner's
-  step.
+* **OPEN 1: publish `dimvexa-units` on crates.io.** Decided yes (owner, 2026-12-01): it is in
+  `.github/workflows/release.yml` (before `dimvexa-cli`), the package job of
+  `.github/workflows/ci.yml` and `scripts/check-versions.sh`. Version 0.11.1 was published by
+  hand on 2026-12-01, marked beta like `dimvexa-calc`.
 * **OPEN 2: re-export from the `dimvexa` facade.** Decided no (owner, 2026-12-01): opt-in, so
   conversion-only users compile nothing extra and the facade (a hot-path file for
   `cargo xtask bench-impact`) does not change.
