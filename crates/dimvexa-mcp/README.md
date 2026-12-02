@@ -1,0 +1,25 @@
+<p align="center"><img src="https://raw.githubusercontent.com/welworx/dimvexa/main/docs/brand/icon-256.png" alt="Dimvexa" width="96" height="96"></p>
+
+# dimvexa-mcp
+
+**Beta.** An [MCP](https://modelcontextprotocol.io) server for [dimvexa](../../README.md):
+exact, cited unit conversion for LLM clients, and the same loud failures. Design and limits:
+[ADR-034](../../docs/adr/034-mcp-server.md).
+
+* **Read-only.** No tool reads or writes a file, edits the unit tables or updates the binary.
+* **Config per call.** `profiles` (shipped configs by name), `density` and `config` (TOML text)
+  apply to one call and are dropped; nothing is stored and no path is accepted.
+* **Shaped for a model.** `detail` is `result` (one line, with a marker when an assumption
+  was used), `compact` (default, schema `dimvexa.mcp-convert/1`) or `full` (`dimvexa.convert/3`).
+* **No dependency** outside the workspace; the JSON reader is strict and capped.
+
+```rust
+let request = r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"convert","arguments":{"value":"5","from":"gal_us","to":"L","detail":"result"}}}"#;
+let reply = dimvexa_mcp::handle_line(request).unwrap_or_default();
+assert!(reply.contains("18.92705892 L"));
+```
+
+`serve(reader, writer)` runs the protocol over any `BufRead` and `Write`. The `dimvexa mcp`
+subcommand that wires it to standard input and output is not in this version (ADR-034, OPEN 1).
+
+Licensed under MIT OR Apache-2.0.

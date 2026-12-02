@@ -399,3 +399,73 @@ fn a_decimal_exponent_is_kept_up_to_the_cap_and_refused_beyond_it() {
         assert_eq!(s.parse::<Ratio>().unwrap_err().code(), "overflow", "{s}");
     }
 }
+
+/// ADR-034: the MCP server takes text from an LLM. Every hostile input, as a value, a unit and
+/// a config, gets a one-line reply: a result with a stable code, or an invalid-params error for
+/// an argument that breaks a cap. Never a panic, never a hang.
+#[test]
+fn the_mcp_convert_tool_never_panics() {
+    fn escape(s: &str) -> String {
+        use std::fmt::Write as _;
+        let mut out = String::new();
+        for c in s.chars() {
+            match c {
+                '"' => out.push_str("\\\""),
+                '\\' => out.push_str("\\\\"),
+                c if u32::from(c) < 0x20 => {
+                    let _ = write!(out, "\\u{:04x}", u32::from(c));
+                }
+                c => out.push(c),
+            }
+        }
+        out
+    }
+    fn call(args: &str) -> String {
+        let line = format!(
+            r#"{{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{{"name":"convert","arguments":{args}}}}}"#
+        );
+        dimvexa_mcp::handle_line(&line).unwrap_or_default()
+    }
+    let (mut results, mut errors) = (0_usize, 0_usize);
+    eprintln!("seed {}", seed());
+    for (i, text) in inputs().iter().enumerate() {
+        eprintln!("case {i}: {text:?}");
+        let t = escape(text);
+        for args in [
+            format!(r#"{{"value":"{t}","from":"m","to":"km"}}"#),
+            format!(r#"{{"value":"1","from":"{t}","to":"{t}"}}"#),
+            format!(r#"{{"value":"1","from":"m","to":"km","config":"{t}","density":"{t}"}}"#),
+        ] {
+            let reply = call(&args);
+            assert!(
+                reply.starts_with(r#"{"jsonrpc":"2.0","id":1,"#),
+                "case {i} ({text:?}): {reply}"
+            );
+            assert!(
+                !reply.contains(['\n', '\r']),
+                "case {i} ({text:?}): {reply:?}"
+            );
+            if reply.contains(r#""isError":true"#) {
+                errors += 1;
+                let marker = r#"\"code\":\""#;
+                let at = reply.find(marker).map(|p| p + marker.len());
+                let code = at
+                    .and_then(|p| reply.get(p..))
+                    .and_then(|rest| rest.split(r#"\""#).next())
+                    .unwrap_or_default();
+                assert!(
+                    Error::ALL_CODES.contains(&code) || code == "usage",
+                    "case {i} ({text:?}): code {code:?} is not stable"
+                );
+            } else if reply.contains(r#""isError":false"#) {
+                results += 1;
+            } else {
+                assert!(reply.contains("-32602"), "case {i} ({text:?}): {reply}");
+            }
+        }
+    }
+    assert!(
+        results >= 10 && errors >= 1000,
+        "reached {results} results and {errors} errors; the test went quiet"
+    );
+}

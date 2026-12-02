@@ -1,0 +1,27 @@
+[package]
+name = "dimvexa-mcp"
+description = "MCP server for dimvexa: exact, cited unit conversion for LLM clients, read-only, config per call. Exact factors. Loud failures. Zero guessing."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+readme = "README.md"
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+# Not published until the `dimvexa mcp` subcommand and the release wiring exist (ADR-034, OPEN 1).
+publish = false
+
+[dependencies]
+dimvexa = { workspace = true }
+dimvexa-calc = { workspace = true }
+dimvexa-config = { workspace = true }
+
+[dev-dependencies]
+dimvexa-cli = { path = "../dimvexa-cli" }
+
+[lints]
+workspace = true

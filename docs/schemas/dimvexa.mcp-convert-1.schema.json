@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dimvexa.com/schemas/dimvexa.mcp-convert-1.schema.json",
+  "title": "dimvexa.mcp-convert/1",
+  "description": "The compact result of the MCP tool `convert` (ADR-034). `detail: full` returns dimvexa.convert/3 instead; `detail: result` returns one line of text, not JSON.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["schema", "ok", "result", "exact", "exactness", "sources", "assumptions", "data_version"],
+      "properties": {
+        "schema": { "const": "dimvexa.mcp-convert/1" },
+        "ok": { "const": true },
+        "result": { "type": "string", "description": "The value and the unit, for example `18.92705892 L`. The decimal is the exact value to 15 digits, never an f64 read back." },
+        "exact": { "type": "string", "description": "The exact value as a fraction, for example `473176473/25000000`." },
+        "exactness": { "enum": ["defined", "measured"], "description": "`measured` when a measured unit or a caller-supplied number is involved." },
+        "sources": { "type": "array", "items": { "type": "string" }, "description": "The primary sources of the factors." },
+        "assumptions": { "type": "array", "items": { "type": "string" }, "description": "What the caller must tell the user: configs applied (origin and hash), a density with its conditions and source, entries a later config replaced, a rounded decimal. Empty for a plain conversion." },
+        "data_version": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": ["schema", "ok", "error"],
+      "properties": {
+        "schema": { "const": "dimvexa.mcp-convert/1" },
+        "ok": { "const": false },
+        "error": {
+          "type": "object",
+          "required": ["code", "message"],
+          "properties": {
+            "code": { "type": "string", "description": "A stable code of Error::ALL_CODES, or `usage` (a profile or a density that does not exist)." },
+            "message": { "type": "string" },
+            "candidates": { "type": "array", "items": { "type": "string" }, "description": "Unit ids to choose from for an ambiguous symbol." },
+            "suggestions": { "type": "array", "items": { "type": "string" }, "description": "Close matches, or the names that would have been valid." },
+            "hint": { "type": "string", "description": "Free text for the model: what to do next. May change between releases; not part of the contract." }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}
