@@ -114,7 +114,7 @@ mod tests {
                 );
             }
         }
-        for sym in ["ton", "gal", "oz", "pt", "cal", "BTU", "mile", "ppm", "hp"] {
+        for sym in ["ton", "gal", "oz", "pt", "cal", "BTU", "mile", "hp"] {
             assert!(AMBIGUOUS.iter().any(|a| a.symbol == sym), "{sym}");
         }
     }

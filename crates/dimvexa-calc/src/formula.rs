@@ -156,7 +156,17 @@ fn scan_number(chars: &[char], start: usize) -> usize {
 
 /// A character that can start a unit symbol.
 fn starts_unit(c: char) -> bool {
-    c.is_alphabetic() || c == '_' || c == '°'
+    c.is_alphabetic() || c == '_' || c == '°' || c == '%' || c == '\u{2030}'
+}
+
+/// Whether `c` continues a unit symbol or name after `prev`. A digit never follows `%` or
+/// `\u{2030}` directly: `10%3` is not the power `%^3` (there is no modulo, and a silent wrong
+/// number is worse than an error).
+fn continues_unit(prev: Option<char>, c: char) -> bool {
+    if c.is_ascii_digit() && matches!(prev, Some('%' | '\u{2030}')) {
+        return false;
+    }
+    c.is_alphanumeric() || starts_unit(c)
 }
 
 /// Whether `.to(` starts at `dot`: the conversion `value.to(UNIT)`.
@@ -209,7 +219,7 @@ fn scan_unit(chars: &[char], start: usize) -> usize {
         let following = chars.get(next(j)).copied();
         let atom = |n: Option<char>| n.is_some_and(|n| starts_unit(n) || n == '(');
         let take = match c {
-            c if c.is_alphanumeric() || c == '_' || c == '°' => true,
+            c if continues_unit(j.checked_sub(1).and_then(|k| chars.get(k)).copied(), c) => true,
             '(' => {
                 depth = next(depth);
                 true
@@ -370,11 +380,12 @@ fn lex(input: &str) -> Result<Vec<(usize, Tok)>> {
             } else {
                 out.push((start, Tok::Num(number)));
             }
-        } else if c.is_alphabetic() || c == '_' || c == '°' {
-            while chars
-                .get(i)
-                .is_some_and(|d| d.is_alphanumeric() || *d == '_' || *d == '°')
-            {
+        } else if starts_unit(c) {
+            while let Some(&d) = chars.get(i) {
+                let prev = chars.get(i.saturating_sub(1)).copied();
+                if !continues_unit(prev, d) {
+                    break;
+                }
                 i = next(i);
             }
             out.push((start, Tok::Id(text(&chars, start, i))));

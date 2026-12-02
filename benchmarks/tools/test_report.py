@@ -85,7 +85,7 @@ class Corpus(unittest.TestCase):
     def test_refuse_list_names_the_required_cases(self):
         cases = json.loads((BENCH / "corpus" / "must_refuse.json").read_text())["cases"]
         text = json.dumps(cases)
-        for needle in ('"ton"', '"gal"', '"oz"', '"pt"', '"cal"', '"Btu"', '"hp"', '"mile"', '"ppm"', '"Nm3"', "wt%"):
+        for needle in ('"ton"', '"gal"', '"oz"', '"pt"', '"cal"', '"Btu"', '"hp"', '"mile"', '"cup"', '"Nm3"', "wt%"):
             self.assertIn(needle, text)
         self.assertTrue(any(c["op"] == "add" for c in cases))
 

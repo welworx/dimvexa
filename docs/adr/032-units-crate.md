@@ -34,7 +34,7 @@ None of them is changed.
    `Temperature`, `AmountOfSubstance`, `LuminousIntensity`, `Frequency`, `Force`, `Pressure`,
    `Energy`, `Power`, `ElectricCharge`, `Voltage`, `Resistance`, `Capacitance`, `Conductance`,
    `MagneticFlux`, `MagneticFluxDensity`, `Inductance`, `Volume`, `Area`, `AbsorbedDose`,
-   `Illuminance`, `CatalyticActivity`, `Angle`, `Acceleration`, `Speed`, `DynamicViscosity`,
+   `Illuminance`, `CatalyticActivity`, `Dimensionless` (was `Angle`; ADR-033), `Acceleration`, `Speed`, `DynamicViscosity`,
    `KinematicViscosity`), plus `TemperatureDifference` (decision 5).
 3. **Variants are generated from the tables, not written by hand.** A `build.rs` uses
    `dimvexa-data` as a build-dependency and reads `UNITS`; the variant name is the CamelCase of

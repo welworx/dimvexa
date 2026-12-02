@@ -277,7 +277,7 @@ fn error_snapshots() {
         vec!["convert", "20", "degC", "delta_degC"],
         vec!["convert", "5", "K", "delta_degF", "--json"],
         vec!["convert", "1", "degC/s", "K/s", "--json"],
-        vec!["convert", "1", "ppm", "1"],
+        vec!["convert", "1", "cwt", "1"],
         vec!["convert", "1", "m"],
     ] {
         let r = dimvexa(&args);
@@ -4809,4 +4809,40 @@ fn calc_temperature_points_negate_abs_and_sum_with_a_target_scale() {
     assert_eq!(r.code, 1);
     assert!(r.stderr.starts_with("error[refused]"), "{}", r.stderr);
     assert!(r.stderr.contains(".to(degC)"), "{}", r.stderr);
+}
+
+#[test]
+fn percent_per_mille_ratio_and_ppm_are_plain_numbers() {
+    assert_eq!(dimvexa(&["5", "%", "ppm"]).stdout.trim(), "50000 ppm");
+    assert_eq!(dimvexa(&["3", "permille", "%"]).stdout.trim(), "0.3 %");
+    assert_eq!(dimvexa(&["0.9", "ratio", "%"]).stdout.trim(), "90 %");
+    assert_eq!(dimvexa(&["1", "ppm", "%"]).stdout.trim(), "0.0001 %");
+    assert_eq!(dimvexa(&["1", "ppm", "mg/kg"]).stdout.trim(), "1 mg/kg");
+    assert_eq!(dimvexa(&["1", "\u{2030}", "ppm"]).stdout.trim(), "1000 ppm");
+    // the basis (mass, volume, mole) is not part of a unit symbol (ADR-033)
+    for name in ["ppmw", "ppmv", "ppmmol"] {
+        assert_eq!(dimvexa(&["1", name, "%"]).code, 1, "{name}");
+    }
+    // a number glued to % is not a power
+    let r = dimvexa(&["1", "%2", "1"]);
+    assert_eq!(r.code, 1);
+    assert!(r.stderr.contains("not a power"), "{}", r.stderr);
+    assert_eq!(dimvexa(&["1", "%^2", "1"]).stdout.trim(), "0.0001 1");
+}
+
+#[test]
+fn calc_accepts_percent_and_per_mille_as_units() {
+    assert_eq!(dimvexa(&["calc", "50 %"]).stdout.trim(), "50 %");
+    assert_eq!(
+        dimvexa(&["calc", "10 \u{2030}"]).stdout.trim(),
+        "10 \u{2030}"
+    );
+    assert_eq!(dimvexa(&["calc", "5 % * 2"]).stdout.trim(), "10 %");
+    assert_eq!(dimvexa(&["calc", "5 %.to(ppm)"]).stdout.trim(), "50000 ppm");
+    assert_eq!(dimvexa(&["calc", "5 ppm.to(%)"]).stdout.trim(), "0.0005 %");
+    assert_eq!(dimvexa(&["calc", "10 \u{2030}.to(%)"]).stdout.trim(), "1 %");
+    // there is no modulo: a number glued to % is an error, never a power
+    for expr in ["10%3", "2 %3 + 1"] {
+        assert_eq!(dimvexa(&["calc", expr]).code, 1, "{expr}");
+    }
 }

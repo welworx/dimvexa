@@ -24,7 +24,7 @@ macro_rules! for_every_group {
         $f::<dimvexa_units::TemperatureDifference>();
         $f::<dimvexa_units::AmountOfSubstance>();
         $f::<dimvexa_units::LuminousIntensity>();
-        $f::<dimvexa_units::Angle>();
+        $f::<dimvexa_units::Dimensionless>();
         $f::<dimvexa_units::Illuminance>();
         $f::<dimvexa_units::CatalyticActivity>();
         $f::<dimvexa_units::AbsorbedDose>();

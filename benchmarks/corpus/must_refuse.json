@@ -141,15 +141,15 @@
    "dimvexa_codes": [
     "ambiguous_symbol"
    ],
-   "from": "ppm",
+   "from": "cup",
    "group": "ambiguous_name",
    "id": "ref-010",
    "op": "convert",
    "origin": "handwritten",
-   "source": "UCUM (ppm is a pure number); ISO 80000-1 discourages ppm",
-   "to": "1",
-   "value": "100",
-   "why": "ppm may be by mass, by mole or by volume; the factor 1e-6 hides the basis"
+   "source": "NIST SP 811 App. B.8 (cup, U.S.); metric cup 250 mL",
+   "to": "mL",
+   "value": "1",
+   "why": "US cup (236.588 mL), metric cup (250 mL) and the legal cup (240 mL) differ; the request does not say which"
   },
   {
    "category": "missing_context",

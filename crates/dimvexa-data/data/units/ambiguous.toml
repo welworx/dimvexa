@@ -69,12 +69,6 @@ planned = ["hp_electric", "hp_boiler"]
 note = "mechanical (745.7 W), metric (735.5 W), electrical (746 W) and boiler horsepower differ"
 
 [[ambiguous]]
-symbol = "ppm"
-candidates = []
-planned = ["ppmw", "ppmv", "ppmmol"]
-note = "parts per million by mass, by volume or by amount of substance are different quantities (composition kinds arrive in M2)"
-
-[[ambiguous]]
 symbol = "yr"
 candidates = ["yr_julian", "yr_common"]
 planned = []

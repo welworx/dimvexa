@@ -122,7 +122,7 @@ impl Unit {
         };
         if !is_valid_symbol(symbol) {
             return Err(bad(
-                "symbol must be non-empty and contain only letters, '_' or the degree sign",
+                "symbol must be non-empty and contain only letters, '_', the degree sign, '%' or the per mille sign",
             ));
         }
         if factor.signum() <= 0 {

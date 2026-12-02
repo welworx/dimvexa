@@ -105,11 +105,11 @@ dimvexa_codes = ["ambiguous_symbol", "unknown_unit"]
 id = "ref-010"
 category = "ambiguous_name"
 op = "convert"
-value = "100"
-from = "ppm"
-to = "1"
-why = "ppm may be by mass, by mole or by volume; the factor 1e-6 hides the basis"
-source = "UCUM (ppm is a pure number); ISO 80000-1 discourages ppm"
+value = "1"
+from = "cup"
+to = "mL"
+why = "US cup (236.588 mL), metric cup (250 mL) and the legal cup (240 mL) differ; the request does not say which"
+source = "NIST SP 811 App. B.8 (cup, U.S.); metric cup 250 mL"
 dimvexa_codes = ["ambiguous_symbol"]
 
 [[case]]

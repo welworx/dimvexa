@@ -79,7 +79,7 @@ enum Tok {
 /// True if `c` may start or continue a unit symbol.
 #[must_use]
 pub fn is_symbol_char(c: char) -> bool {
-    c.is_alphabetic() || c == '_' || c == '\u{b0}'
+    c.is_alphabetic() || c == '_' || c == '\u{b0}' || c == '%' || c == '\u{2030}'
 }
 
 /// True for a superscript digit (`²`, `³`, ...). The lexer keeps one attached to a name, so
@@ -139,6 +139,13 @@ fn lex(input: &str) -> Result<Vec<(usize, Tok)>> {
             let signed =
                 matches!(at(i), Some('+' | '-')) && at(next(i)).is_some_and(|d| d.is_ascii_digit());
             if at(i).is_some_and(|d| d.is_ascii_digit()) || signed {
+                if matches!(chars.get(i.saturating_sub(1)), Some(&(_, '%' | '\u{2030}'))) {
+                    return Err(parse_err(
+                        input,
+                        i,
+                        "a number directly after % or the per mille sign is not a power; write ^ for a power",
+                    ));
+                }
                 let pos = i;
                 let n = lex_int(input, &chars, &mut i)?;
                 out.push((pos, Tok::Int(n)));

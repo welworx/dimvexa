@@ -10,8 +10,7 @@ use crate::chains;
 use crate::toml_lite::{self, Table};
 
 /// Bare symbols that must be declared ambiguous and must never name a unit.
-pub const REQUIRED_AMBIGUOUS: &[&str] =
-    &["ton", "gal", "oz", "pt", "cal", "BTU", "mile", "ppm", "hp"];
+pub const REQUIRED_AMBIGUOUS: &[&str] = &["ton", "gal", "oz", "pt", "cal", "BTU", "mile", "hp"];
 
 /// One parsed unit row (only what the checks need).
 pub struct Row {

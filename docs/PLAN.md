@@ -181,7 +181,7 @@ CI runs `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
 Runs in CI and fails on:
 - missing `source`, `exactness`, `dimension` or test vector,
 - duplicate symbols or aliases within a namespace,
-- ambiguous bare symbols without a config mapping (`ton`, `gal`, `oz`, `pt`, `cal`, `BTU`, `mile`, bare `ppm`),
+- ambiguous bare symbols without a config mapping (`ton`, `gal`, `oz`, `pt`, `cal`, `BTU`, `mile`),
 - non-reduced rationals, zero or negative factors where not allowed,
 - a unit whose factor does not reproduce its definition chain (for example `psi` must derive exactly from `lb`, `in` and `g_n`),
 - a unit table whose hash differs from the recorded one without a version bump.
@@ -203,7 +203,7 @@ Full model: `unit-system-design.md`. The points below are decisions the first im
 - **ADR-003, `no_std`.** Decide whether the core is `no_std` + `alloc`. Helps WASM size and embedded users. Cost: restrictions on dependencies.
 - **ADR-004, number representation.** Candidates: `i128` rational with checked arithmetic (fast, may overflow on exotic compound units); big rational behind an `exact` feature (slow, always exact); decimal. Proposed: `i128` rational in the core with checked ops, an `exact` feature with big integers for audits and for compounding at load time, and a collapsed `f64` multiply-add for the fast path. Prototype in M0 and measure overflow on the planned table.
 - **ADR-005, formula scales (owner decision needed).** Baumé, API gravity, Brix, Plato, Oechsle, Klosterneuburger KMW and similar are defined by published formulas or tables, not by a single factor. These are scale definitions, not physics, but they are not pure rationals either. Options: (a) exclude from the core, (b) ship in an optional `scales` pack where each scale carries its published definition and an explicit exactness label, (c) tabulated values only. Recommendation: (b), with the formulas treated as exact-by-definition only when the standard defines them that way, and the decision recorded per scale. The base package stays purely rational.
-- **ADR-006, ambiguity.** Bare `ton`, `gal`, `oz`, `pt`, `cal`, `BTU`, `mile`, `ppm` are errors. Configs (shipped: `us`, `imperial`, `metric-trade`, `year-julian`, `year-civil`; ADR-014) map bare symbols to explicit variants. Variants are always available under their explicit names.
+- **ADR-006, ambiguity.** Bare `ton`, `gal`, `oz`, `pt`, `cal`, `BTU`, `mile` are errors (`ppm` is a plain number since ADR-033). Configs (shipped: `us`, `imperial`, `metric-trade`, `year-julian`, `year-civil`; ADR-014) map bare symbols to explicit variants. Variants are always available under their explicit names.
 - **ADR-007, angle.** Plane angle is dimensionless by default (SI convention), unlike UCUM.
 - **ADR-008, namespaces.** Core owns `si:` and `std:`. Plugin or user packs register their own namespace and cannot shadow core symbols.
 
@@ -559,7 +559,7 @@ The API below is a provisional sketch to show the intent, not a final design.
 |---|---|
 | base | SI base and derived units, SI prefixes, binary prefixes, dimensionless units, time units, percent and per-mille, temperature kinds (points: K, degC, degF, degR; differences: delta_K, delta_degC, delta_degF, delta_degR) |
 | `common` | The optional pack of everyday conversions: energy (kWh, MJ, BTU variants, kcal, therm), power (kW, hp variants), volume (L, US and imperial gal, cup, fl oz), mass (lb, oz variants, tonne, US ton, long ton), length (in, ft, yd, mi, nmi), pressure (bar, psi, atm, mmHg, torr), speed, area, fuel economy. Ambiguous names only through configs |
-| `process` | kmol/h, lbmol/h, cP, cSt, W/(m K), kJ/(kg K), Btu/(lb degF), bbl/d, ppm variants, mol%, wt% |
+| `process` | kmol/h, lbmol/h, cP, cSt, W/(m K), kJ/(kg K), Btu/(lb degF), bbl/d, mol%, wt% (wt% and mol% need a basis, so they stay a config) |
 | `imperial` | Full US customary, imperial, survey units, avoirdupois, troy, apothecary |
 
 `science`, `engineering`, `scales`, `historical`, `ucum` follow in later milestones. The Tier 1 list (about 150 to 300 units) will come from the inventory research that is scheduled; until then, seed M0 with about 50 units chosen from the table above.

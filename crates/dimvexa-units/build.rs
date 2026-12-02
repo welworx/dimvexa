@@ -47,7 +47,12 @@ const GROUPS: &[Group] = &[
         [0, 0, 0, 0, 0, 0, 1],
         false,
     ),
-    ("Angle", "angle", [0, 0, 0, 0, 0, 0, 0], false),
+    (
+        "Dimensionless",
+        "dimensionless",
+        [0, 0, 0, 0, 0, 0, 0],
+        false,
+    ),
     ("Illuminance", "illuminance", [0, -2, 0, 0, 0, 0, 1], false),
     (
         "CatalyticActivity",
@@ -120,6 +125,10 @@ const EXCLUDED: &[(&str, &str)] = &[(
 
 /// The variant name of a unit id: `cal_th` is `CalTh`, `degC` is `DegC`.
 fn variant(id: &str) -> Result<String, String> {
+    // ids that are not a word: the percent sign (ADR-033)
+    if id == "%" {
+        return Ok("Percent".to_string());
+    }
     let mut out = String::new();
     for part in id.split('_').filter(|p| !p.is_empty()) {
         let mut chars = part.chars();

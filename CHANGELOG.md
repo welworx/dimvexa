@@ -7,8 +7,16 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-01
+
+### Changed
+- The `dimvexa units` group of the dimensionless units is now `dimensionless` (it was `angle`, and also holds percent, per mille, `ratio` and `ppm`); `dimvexa units angle` is no longer a group, and the `group` value of those units in `dimvexa.units/5` changes with it.
+- **Bare `ppm` is no longer an `ambiguous_symbol`: it is the plain number 10^-6, like `%` (ADR-033, amends ADR-006).** The basis of a fraction (mass, volume, amount of substance) belongs to the name of the quantity, not to a unit symbol (SI Brochure, ISO 80000-1), so there are no `ppmw`, `ppmv` or `ppmmol` units. The names `%`, `‰`, `permille`, `ratio` and `ppm` are now taken: a config that maps or defines one of them fails to load (`invalid_definition`).
+
 ### Added
+- **Percent, per mille, ratio and ppm.** `%` (0.01), `permille` (0.001, also written `‰`), `ratio` (the plain number one as a unit: `0.9 ratio` is `90 %`) and `ppm` (10^-6) are plain dimensionless units and convert into each other and into `1`, `mg/kg` and the like. `%` and `‰` are unit symbol characters, in `convert` and in `dimvexa calc` expressions (`50 %`, `5 ppm.to(%)`); a number glued to them (`10%3`, `%2`) is an error, never a power: write `%^2`. Data version 39.
 - `dimvexa-units` (ADR-032, beta): typed unit enums, one per unit group (`Power`, `Energy`, `Mass`, `Temperature`, `TemperatureDifference`, ...), generated from the unit tables, so a new table unit becomes a variant without a code change. `Power` is a unit type, not a quantity. A prefix is not a variant: `Power::W.prefixed(prefix)` gives `kW`, and a unit that takes no prefixes refuses one. Conversions are the core's (`convert`, `convert_exact`, `conversion`). `ton_refrigeration` has no variant (KL-37). Not re-exported by the `dimvexa` facade.
+
 
 ## [0.11.1] - 2026-11-19
 
