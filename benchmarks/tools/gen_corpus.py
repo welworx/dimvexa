@@ -14,6 +14,7 @@ Where a Dimvexa golden vector overlaps the oracle, the two must agree or generat
 import argparse
 import hashlib
 import json
+import re
 import sys
 import tomllib
 from fractions import Fraction
@@ -253,7 +254,7 @@ def build():
             elif tol is None:
                 exact, src = expect, v["source"]
             else:
-                approx.append({"id": cid, "category": "dimvexa_vector_approx", "value": v["value"],
+                approx.append({"id": cid, "category": "dimvexa_vector_approx", "value": decimal_text(v["value"]),
                                "from": v["from"], "to": v["to"], "expect_approx": v["expect"],
                                "rel_tol": v["rel_tol"], "source": v["source"], "origin": "dimvexa-vector"})
                 continue
@@ -354,10 +355,36 @@ def vector_category(v):
     return "dimvexa_vector"
 
 
+DECIMAL = re.compile(r"-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?")
+
+
+def decimal_text(text):
+    """The decimal text of a case value. A Dimvexa vector may give a fraction ("9/10"); every
+    runner reads the value as a decimal number ("0.9"), and a runner that parses "9/10" as a float
+    reads 9 (the 0.12.1 run did, and answered 900 % for 0.9 ratio). A fraction that does not end
+    as a decimal cannot be a case: fail loudly instead of rounding."""
+    if DECIMAL.fullmatch(text):
+        return text
+    f = Fraction(text)
+    d = f.denominator
+    for k in (2, 5):
+        while d % k == 0:
+            d //= k
+    if d != 1:
+        raise SystemExit(f"value {text!r} has no finite decimal form; write it as a decimal in the vector")
+    scale = 0
+    while (f * 10**scale).denominator != 1:
+        scale += 1
+    n = int(f * 10**scale)
+    sign = "-" if n < 0 else ""
+    digits = str(abs(n)).rjust(scale + 1, "0")
+    return sign + (digits[:-scale] + "." + digits[-scale:] if scale else digits)
+
+
 def make_case(cid, cat, value, src, dst, exact, source, origin, oracle_checked):
     e64 = f64_of(exact)
     return {
-        "id": cid, "category": cat, "value": value, "from": src, "to": dst,
+        "id": cid, "category": cat, "value": decimal_text(value), "from": src, "to": dst,
         "expect_exact": frac_str(exact), "expect_f64": repr(e64), "expect_f64_bits": f64_bits(e64),
         "source": source, "origin": origin, "oracle_checked": oracle_checked,
     }

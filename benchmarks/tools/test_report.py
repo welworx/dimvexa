@@ -82,6 +82,12 @@ class Corpus(unittest.TestCase):
             self.assertTrue(c["source"])
             self.assertEqual(float(c["expect_f64"]), float(Fraction(c["expect_exact"])))
 
+    def test_every_must_convert_value_is_decimal_text(self):
+        # A runner that reads "9/10" with parseFloat gets 9 (the 0.12.1 run: 900 % for 0.9 ratio).
+        cases = json.loads((BENCH / "corpus" / "must_convert.json").read_text())["cases"]
+        for c in cases:
+            self.assertRegex(c["value"], r"^-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?$", c["id"])
+
     def test_refuse_list_names_the_required_cases(self):
         cases = json.loads((BENCH / "corpus" / "must_refuse.json").read_text())["cases"]
         text = json.dumps(cases)
