@@ -118,10 +118,8 @@ const GROUPS: &[Group] = &[
 ];
 
 /// Table units that get no variant, with the reason. Recorded in `docs/known-limitations.md`.
-const EXCLUDED: &[(&str, &str)] = &[(
-    "ton_refrigeration",
-    "KL-37: a power, but easily read as a mass ton, and not needed (ADR-032, decision 6)",
-)];
+/// Empty since `ton_refrigeration` got its variant (ADR-032, decision 6, amended 2026-12-02).
+const EXCLUDED: &[(&str, &str)] = &[];
 
 /// The variant name of a unit id: `cal_th` is `CalTh`, `degC` is `DegC`.
 fn variant(id: &str) -> Result<String, String> {

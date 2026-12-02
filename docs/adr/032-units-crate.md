@@ -56,11 +56,12 @@ None of them is changed.
 5. **Temperature points and differences are two types** (owner): `Temperature` (`K`, `degC`,
    `degF`, `degR`) and `TemperatureDifference` (`delta_K`, `delta_degC`, ...). A point never
    converts into a difference, as in the core (the README promise).
-6. **Excluded: `ton_refrigeration`** (owner). It is a power in the tables but is easily read as
-   a mass ton, and the owner does not need it. `build.rs` has an explicit, commented exclusion
-   list with this one entry, and the exclusion is recorded in
-   [known-limitations.md](../known-limitations.md) (KL-37). The list is the only way a table
-   unit stays out of its enum, and a test fails if an excluded id is not in the tables.
+6. **Exclusion list, empty** (owner). `ton_refrigeration` was first left out because it is
+   easily read as a mass ton; the owner reversed that on 2026-12-02 and `Power::TonRefrigeration`
+   exists (12 000 Btu(IT)/h, no prefixes). `build.rs` keeps an explicit, commented exclusion
+   list, now empty. The list is the only way a table unit stays out of its enum, an entry must
+   be recorded in [known-limitations.md](../known-limitations.md), and a test fails if an
+   excluded id is not in the tables.
 7. **Methods on every enum** from one generated impl: `ALL`, `GROUP`, `id`, `symbol`, `name`,
    `prefix_mode`, `prefixed`, `Display`, `FromStr` (the registry's loud errors: unknown and
    ambiguous symbols are errors, and bare `ton` stays refused), `convert(to, value)`,
@@ -106,4 +107,5 @@ None of them is changed.
   breaking change of this crate too (`api-change` skill).
 * The build script adds compile time (one pass over 165 units, small) and a build-dependency
   on `dimvexa-data` that the other crates already have.
-* `ton_refrigeration` is reachable through the core and the CLI but not through `Power`.
+* `Power::TonRefrigeration` sits next to the mass tons of `Mass`; the variant name and the id
+  `ton_refrigeration` say which ton it is.

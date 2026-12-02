@@ -150,6 +150,21 @@
    ]
   },
   {
+   "category": "dimensionless",
+   "units": [
+    "%",
+    "permille",
+    "ppm",
+    "ratio",
+    "rad",
+    "deg",
+    "arcmin",
+    "arcsec",
+    "grad",
+    "Hz"
+   ]
+  },
+  {
    "category": "dimvexa_seed_table",
    "units": [
     "m",

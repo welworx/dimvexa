@@ -7,6 +7,12 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-02
+
+### Added
+- `Power::TonRefrigeration` in `dimvexa-units`: the exclusion of `ton_refrigeration` (KL-37) is lifted (ADR-032, decision 6 amended), so every table unit has a variant and the exclusion list is empty.
+- `UnitExpr::to_si()` returns the exact conversion from a unit expression to the coherent SI unit of its dimension (the way back is `to_si()?.inverse()`), and `Registry::units_of(dim, kind)` lists the units of a dimension and kind with every prefixed spelling that reads back as that unit (`W`, `kW`, `MW`), as `UnitSpelling` values. `Registry::parse_as(text, dim, kind)` parses a unit that must have a given dimension and kind: a wrong dimension is the new error code `unexpected_dimension` ("expected a unit of dimension [kg m^2 s^-3], got 'kg' of dimension [kg]", with up to eight table units that fit as suggestions), a wrong kind is `kind_mismatch`. The new code is raised by the library only; the CLI has no command that reaches it. `dimvexa-core` only, no change to the data, the CLI output or the schemas. The "Building on the Rust core" section of the guide lists what the core offers for checking units.
+
 ## [0.12.0] - 2026-12-01
 
 ### Changed

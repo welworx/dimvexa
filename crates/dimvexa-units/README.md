@@ -27,6 +27,6 @@ assert!(Power::HpMech.prefixed(kilo).is_err());        // loud: this unit takes 
   are two types). A new unit in the tables becomes a new variant, so the enums are
   `#[non_exhaustive]`.
 * Conversions are the core's, with its documented accuracy. The crate adds no factor.
-* `ton_refrigeration` has no variant (KL-37 in `docs/known-limitations.md`); the core and the CLI
-  still know it.
+* Every table unit has a variant (`Power::TonRefrigeration` included, 12 000 Btu(IT)/h; ADR-032,
+  decision 6).
 * Not re-exported by the `dimvexa` facade: opt in with `cargo add dimvexa-units`.

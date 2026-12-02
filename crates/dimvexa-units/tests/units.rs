@@ -69,9 +69,9 @@ fn every_table_unit_has_exactly_one_variant_or_is_excluded() {
 }
 
 #[test]
-fn the_exclusion_list_is_ton_refrigeration_only() {
-    // KL-37: changing this list changes `docs/known-limitations.md`.
-    assert_eq!(EXCLUDED, &["ton_refrigeration"]);
+fn every_table_unit_has_a_variant() {
+    // A unit added to `EXCLUDED` in build.rs must be recorded in `docs/known-limitations.md`.
+    assert_eq!(EXCLUDED, &[] as &[&str]);
 }
 
 thread_local! { static COUNT: std::cell::Cell<usize> = const { std::cell::Cell::new(0) }; }
@@ -250,15 +250,12 @@ fn parsing_follows_the_registry_and_fails_loudly() {
 }
 
 #[test]
-fn ton_refrigeration_is_left_out_of_power() {
-    // KL-37.
-    assert!(
-        dimvexa_data::registry()
-            .unwrap()
-            .get("ton_refrigeration")
-            .is_some()
-    );
-    let err = "ton_refrigeration".parse::<Power>().unwrap_err();
-    assert_eq!(err.code(), "refused");
-    assert!(Power::ALL.iter().all(|p| p.id() != "ton_refrigeration"));
+fn ton_refrigeration_is_a_power_unit() {
+    // 12 000 Btu(IT)/h = 3516.8528420667 W (NIST SP 1038), ADR-032 decision 6 (amended).
+    let tr = "ton_refrigeration".parse::<Power>().unwrap();
+    assert_eq!(tr, Power::TonRefrigeration);
+    assert_eq!(tr.id(), "ton_refrigeration");
+    assert!((tr.convert(Power::W, 1.0).unwrap() - 3_516.852_842_066_7).abs() < 1e-9);
+    // it takes no prefix, like `hp_mech`
+    assert!(tr.prefixed(find_prefix("k").unwrap()).is_err());
 }

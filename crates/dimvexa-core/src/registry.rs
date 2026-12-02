@@ -5,9 +5,10 @@ use std::collections::HashMap;
 
 use crate::constant::ConstantDef;
 use crate::conversion::Conversion;
+use crate::dim::Dim;
 use crate::error::{Error, Result};
 use crate::expr::{Expr, is_valid_symbol};
-use crate::kind::Kind;
+use crate::kind::{Kind, Status};
 use crate::prefix::{Prefix, PrefixFamily, PrefixMode, all_prefixes};
 use crate::quantity::Quantity;
 use crate::ratio::Ratio;
@@ -50,6 +51,28 @@ pub struct Registry {
     ambiguous: HashMap<String, Vec<String>>,
     /// Lower-cased name -> original spellings, for case-insensitive suggestions without a scan.
     lowered: HashMap<String, Vec<String>>,
+}
+
+/// Whether a unit of kind `have` may stand where kind `want` is required: the same rule as
+/// [`Conversion::between`] (ADR-020). An angle or a cycle also fits a plain place (`Hz` for
+/// `1/s`, `deg` for `1`) and the other way round, but an angle never fits a cycle.
+fn kinds_compatible(have: Kind, want: Kind) -> bool {
+    have == want
+        || (have.is_angular() != want.is_angular() && (have == Kind::Plain || want == Kind::Plain))
+}
+
+/// How many units [`Registry::parse_as`] names in the error for a wrong dimension.
+const SUGGESTION_LIMIT: usize = 8;
+
+/// One spelling of a registered unit, from [`Registry::units_of`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnitSpelling<'a> {
+    /// The text a caller writes: `W`, `kW`.
+    pub spelling: String,
+    /// The registered unit it reads as.
+    pub unit: &'a Unit,
+    /// The prefix, `None` for the unit itself.
+    pub prefix: Option<Prefix>,
 }
 
 /// Gas volumes at stated reference conditions (normal, standard, ...). They are not units of
@@ -141,6 +164,50 @@ impl Registry {
     #[must_use]
     pub fn units(&self) -> &[Unit] {
         &self.units
+    }
+
+    /// The units of a dimension and kind with every spelling that reads back as that unit: the
+    /// unit itself (`W`) and each prefixed form its prefix mode allows (`kW`, `MW`, ...), in
+    /// registration order, then prefix order. A spelling that the registry would read as another
+    /// unit or in two ways is left out, as [`split_prefixed`](Self::split_prefixed) decides.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use dimvexa_core::{Dim, Kind, PrefixMode, Ratio, Registry, Unit};
+    /// let mut reg = Registry::new();
+    /// reg.register(Unit::linear("m", Dim::M, Ratio::ONE)?.with_prefixes(PrefixMode::Si))?;
+    /// reg.register(Unit::linear("ft", Dim::M, Ratio::new(381, 1250)?)?)?;
+    /// let all: Vec<String> = reg.units_of(Dim::M, Kind::Plain).map(|s| s.spelling).collect();
+    /// assert!(all.contains(&"km".to_string()) && all.contains(&"ft".to_string()));
+    /// assert!(!all.contains(&"kft".to_string()));
+    /// # Ok::<(), dimvexa_core::Error>(())
+    /// ```
+    pub fn units_of(&self, dim: Dim, kind: Kind) -> impl Iterator<Item = UnitSpelling<'_>> + '_ {
+        self.units
+            .iter()
+            .filter(move |u| u.dim() == dim && u.kind() == kind)
+            .flat_map(move |unit| {
+                let plain = core::iter::once(UnitSpelling {
+                    spelling: unit.id().to_string(),
+                    unit,
+                    prefix: None,
+                });
+                let prefixed = all_prefixes()
+                    .filter(move |p| unit.prefixes().accepts(p.family))
+                    .filter_map(move |p| {
+                        let spelling = format!("{}{}", p.symbol, unit.id());
+                        match self.split_prefixed(&spelling) {
+                            Some((q, u)) if q == p && u.id() == unit.id() => Some(UnitSpelling {
+                                spelling,
+                                unit,
+                                prefix: Some(p),
+                            }),
+                            _ => None,
+                        }
+                    });
+                plain.chain(prefixed)
+            })
     }
 
     /// Whether `name` is free to be given a new meaning (see [`add_alias`](Self::add_alias)):
@@ -551,6 +618,76 @@ impl Registry {
     /// [`resolve`](Self::resolve).
     pub fn parse(&self, input: &str) -> Result<UnitExpr> {
         self.resolve(&Expr::parse(input)?)
+    }
+
+    /// Parses a unit expression that must have the dimension `dim` and the kind `kind`, for
+    /// example the unit of a field that is a power (`kg*m^2/s^3`, `W`, `kW`, `GJ/h`).
+    ///
+    /// A wrong dimension is [`Error::UnexpectedDimension`] and names the expected dimension,
+    /// the dimension found and up to eight table units that fit (from
+    /// [`units_of`](Self::units_of), unprefixed). The right dimension with another kind (a
+    /// temperature difference where a point is required) is [`Error::KindMismatch`]. As in a
+    /// conversion, an angle or a cycle unit also fits a plain place (`Hz` where `1/s` is
+    /// required) and the other way round, but an angle never fits a cycle (ADR-020). The
+    /// suggestions are current units only, in table order.
+    ///
+    /// # Errors
+    ///
+    /// Parse and resolution errors of [`parse`](Self::parse), [`Error::UnexpectedDimension`],
+    /// [`Error::KindMismatch`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use dimvexa_core::{Dim, Kind, PrefixMode, Ratio, Registry, Unit};
+    /// let mut reg = Registry::new();
+    /// reg.register(Unit::linear("m", Dim::M, Ratio::ONE)?.with_prefixes(PrefixMode::Si))?;
+    /// reg.register(Unit::linear("g", Dim::KG, Ratio::new(1, 1000)?)?.with_prefixes(PrefixMode::Si))?;
+    /// assert!(reg.parse_as("km", Dim::M, Kind::Plain).is_ok());
+    /// let e = reg.parse_as("kg", Dim::M, Kind::Plain).unwrap_err();
+    /// assert_eq!(e.code(), "unexpected_dimension");
+    /// assert_eq!(e.suggestions(), ["m"]);
+    /// # Ok::<(), dimvexa_core::Error>(())
+    /// ```
+    pub fn parse_as(&self, input: &str, dim: Dim, kind: Kind) -> Result<UnitExpr> {
+        let unit = self.parse(input)?;
+        if unit.dim() != dim {
+            let suggestions = self
+                .units
+                .iter()
+                .filter(|u| {
+                    u.dim() == dim
+                        && u.status() == Status::Current
+                        && kinds_compatible(u.kind(), kind)
+                })
+                .map(|u| u.id().to_string())
+                .take(SUGGESTION_LIMIT)
+                .collect();
+            return Err(Error::UnexpectedDimension {
+                input: input.to_string(),
+                expected: dim,
+                got: unit.dim(),
+                suggestions,
+            });
+        }
+        if !kinds_compatible(unit.kind(), kind) {
+            // The delta unit only helps when a temperature difference is what is required.
+            let suggestions = if kind == Kind::TemperatureDifference {
+                unit.difference_symbol()
+                    .map(str::to_string)
+                    .into_iter()
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            return Err(Error::KindMismatch {
+                from: unit.kind(),
+                to: kind,
+                operation: "parse_as",
+                suggestions,
+            });
+        }
+        Ok(unit)
     }
 
     /// Prepares the conversion between two unit expressions (parse and compose once).

@@ -130,7 +130,7 @@ def time_loop(fn, p, per_call_items=1):
 
 # ---------------------------------------------------------------- unit string translation
 
-_TOKEN = re.compile(r"[A-Za-z_°µ%][A-Za-z_0-9°µ%]*|\d+|[./*()^ ]")
+_TOKEN = re.compile(r"[A-Za-z_°µ%‰][A-Za-z_0-9°µ%‰]*|\d+|[./*()^ ]")
 
 
 def translate_expr(expr, cfg):
@@ -146,7 +146,12 @@ def translate_expr(expr, cfg):
     ops = cfg.get("ops", {})
     power = cfg.get("pow", "^")
     out = []
-    for tok in _TOKEN.findall(expr):
+    tokens = _TOKEN.findall(expr)
+    if "".join(tokens) != expr:
+        # `findall` skips what it cannot match; a dropped character once turned `‰` into the
+        # empty unit (dimensionless) and made pint answer 1e6 instead of 1000 (0.12.1 run).
+        raise ValueError(f"cannot translate {expr!r}: a character is not part of a unit token")
+    for tok in tokens:
         if tok in units:
             out.append(units[tok])
         elif tok in ops:

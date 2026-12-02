@@ -666,3 +666,55 @@ value = "1"
 from = "psi.in2"
 to = "lbf"
 source = "psi = lbf/in2"
+
+# Numbers of dimension one (0.12.0): the percent family.
+[[case]]
+id = "hw-084"
+category = "dimensionless"
+value = "5"
+from = "ppm"
+to = "mg/kg"
+source = "ppm = 10^-6 and 1 mg/kg = 10^-6 (BIPM SI Brochure, 9th ed., section 5.4.7)"
+
+[[case]]
+id = "hw-085"
+category = "dimensionless"
+value = "250"
+from = "ppm"
+to = "%"
+source = "ppm = 10^-6, % = 10^-2 (BIPM SI Brochure, 9th ed., section 5.4.7)"
+
+[[case]]
+id = "hw-086"
+category = "dimensionless"
+value = "2.5"
+from = "%"
+to = "permille"
+source = "% = 10^-2, per mille = 10^-3 (BIPM SI Brochure, 9th ed., section 5.4.7; ISO 80000-1)"
+
+[[case]]
+id = "hw-087"
+category = "dimensionless"
+value = "0.04"
+from = "%"
+to = "mg/g"
+source = "% = 10^-2 and 1 mg/g = 10^-3, so 0.04 % = 0.4 mg/g"
+
+# Cases Dimvexa does not answer (KL-31): the exact result needs more digits than its exact
+# arithmetic holds (about 38), so it reports `overflow` where a float library returns a number.
+# They are here so the table does not show only what Dimvexa is good at.
+[[case]]
+id = "hw-088"
+category = "limit"
+value = "1"
+from = "ly^3"
+to = "m^3"
+source = "1 ly = 9460730472580800 m (IAU Style Manual 1989), cubed; Dimvexa KL-31"
+
+[[case]]
+id = "hw-089"
+category = "limit"
+value = "1"
+from = "psi^3"
+to = "Pa^3"
+source = "psi = 0.45359237 kg x 9.80665 m/s2 / (0.0254 m)^2 (NIST SP 811), cubed; Dimvexa KL-31"
