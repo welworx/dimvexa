@@ -7,6 +7,9 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ## [Unreleased]
 
+### Added
+- `UnitExpr::to_si()` returns the exact conversion from a unit expression to the coherent SI unit of its dimension (the way back is `to_si()?.inverse()`), and `Registry::units_of(dim, kind)` lists the units of a dimension and kind with every prefixed spelling that reads back as that unit (`W`, `kW`, `MW`), as `UnitSpelling` values. `dimvexa-core` only, no change to the data, the CLI output or the schemas. The "Building on the Rust core" section of the guide lists what the core offers for checking units.
+
 ## [0.12.0] - 2026-12-01
 
 ### Changed

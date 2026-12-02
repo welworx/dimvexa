@@ -262,3 +262,26 @@ fn ton_refrigeration_is_left_out_of_power() {
     assert_eq!(err.code(), "refused");
     assert!(Power::ALL.iter().all(|p| p.id() != "ton_refrigeration"));
 }
+
+#[test]
+fn units_of_a_dimension_lists_prefixed_spellings_and_to_si_inverts() {
+    use dimvexa_core::{Dim, Kind};
+    let reg = dimvexa_data::registry().unwrap();
+    let power = Dim::new([1, 2, -3, 0, 0, 0, 0]);
+    let names: Vec<String> = reg
+        .units_of(power, Kind::Plain)
+        .map(|s| s.spelling)
+        .collect();
+    for want in ["W", "kW", "MW", "hp_mech"] {
+        assert!(names.iter().any(|n| n == want), "{want} missing");
+    }
+    // `hp_mech` takes no prefix: its spelling is never offered with one.
+    assert!(!names.iter().any(|n| n == "khp_mech"));
+    // Every offered spelling reads back as a unit of that dimension.
+    for n in &names {
+        assert_eq!(reg.parse(n).unwrap().dim(), power, "{n}");
+    }
+    let kw = reg.parse("kW").unwrap().to_si().unwrap();
+    assert_eq!(kw.apply(2.0), 2000.0);
+    assert_eq!(kw.inverse().unwrap().apply(2000.0), 2.0);
+}

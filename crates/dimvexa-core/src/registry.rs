@@ -5,6 +5,7 @@ use std::collections::HashMap;
 
 use crate::constant::ConstantDef;
 use crate::conversion::Conversion;
+use crate::dim::Dim;
 use crate::error::{Error, Result};
 use crate::expr::{Expr, is_valid_symbol};
 use crate::kind::Kind;
@@ -50,6 +51,17 @@ pub struct Registry {
     ambiguous: HashMap<String, Vec<String>>,
     /// Lower-cased name -> original spellings, for case-insensitive suggestions without a scan.
     lowered: HashMap<String, Vec<String>>,
+}
+
+/// One spelling of a registered unit, from [`Registry::units_of`].
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnitSpelling<'a> {
+    /// The text a caller writes: `W`, `kW`.
+    pub spelling: String,
+    /// The registered unit it reads as.
+    pub unit: &'a Unit,
+    /// The prefix, `None` for the unit itself.
+    pub prefix: Option<Prefix>,
 }
 
 /// Gas volumes at stated reference conditions (normal, standard, ...). They are not units of
@@ -141,6 +153,50 @@ impl Registry {
     #[must_use]
     pub fn units(&self) -> &[Unit] {
         &self.units
+    }
+
+    /// The units of a dimension and kind with every spelling that reads back as that unit: the
+    /// unit itself (`W`) and each prefixed form its prefix mode allows (`kW`, `MW`, ...), in
+    /// registration order, then prefix order. A spelling that the registry would read as another
+    /// unit or in two ways is left out, as [`split_prefixed`](Self::split_prefixed) decides.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use dimvexa_core::{Dim, Kind, PrefixMode, Ratio, Registry, Unit};
+    /// let mut reg = Registry::new();
+    /// reg.register(Unit::linear("m", Dim::M, Ratio::ONE)?.with_prefixes(PrefixMode::Si))?;
+    /// reg.register(Unit::linear("ft", Dim::M, Ratio::new(381, 1250)?)?)?;
+    /// let all: Vec<String> = reg.units_of(Dim::M, Kind::Plain).map(|s| s.spelling).collect();
+    /// assert!(all.contains(&"km".to_string()) && all.contains(&"ft".to_string()));
+    /// assert!(!all.contains(&"kft".to_string()));
+    /// # Ok::<(), dimvexa_core::Error>(())
+    /// ```
+    pub fn units_of(&self, dim: Dim, kind: Kind) -> impl Iterator<Item = UnitSpelling<'_>> + '_ {
+        self.units
+            .iter()
+            .filter(move |u| u.dim() == dim && u.kind() == kind)
+            .flat_map(move |unit| {
+                let plain = core::iter::once(UnitSpelling {
+                    spelling: unit.id().to_string(),
+                    unit,
+                    prefix: None,
+                });
+                let prefixed = all_prefixes()
+                    .filter(move |p| unit.prefixes().accepts(p.family))
+                    .filter_map(move |p| {
+                        let spelling = format!("{}{}", p.symbol, unit.id());
+                        match self.split_prefixed(&spelling) {
+                            Some((q, u)) if q == p && u.id() == unit.id() => Some(UnitSpelling {
+                                spelling,
+                                unit,
+                                prefix: Some(p),
+                            }),
+                            _ => None,
+                        }
+                    });
+                plain.chain(prefixed)
+            })
     }
 
     /// Whether `name` is free to be given a new meaning (see [`add_alias`](Self::add_alias)):

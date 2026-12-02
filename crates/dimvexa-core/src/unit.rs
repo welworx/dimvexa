@@ -3,6 +3,7 @@
 
 use core::fmt;
 
+use crate::conversion::Conversion;
 use crate::dim::Dim;
 use crate::error::{Error, Result};
 use crate::expr::{Expr, is_valid_symbol};
@@ -504,6 +505,31 @@ impl UnitExpr {
         self.offset
     }
 
+    /// The conversion from this unit to the coherent SI unit of its dimension
+    /// (`si_value = factor * x + offset`), so a caller that knows a dimension needs no SI unit
+    /// symbol. The way back is `to_si()?.inverse()`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidDefinition`] if there is an offset and the factor or the offset carries
+    /// a power of ten or pi (KL-25, as [`Conversion::affine`]); the same limit applies to
+    /// `inverse`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use dimvexa_core::{Dim, PrefixMode, Ratio, Registry, Unit};
+    /// let mut reg = Registry::new();
+    /// reg.register(Unit::linear("g", Dim::KG, Ratio::new(1, 1000)?)?.with_prefixes(PrefixMode::Si))?;
+    /// let to_si = reg.parse("g")?.to_si()?;
+    /// assert_eq!(to_si.factor(), Ratio::new(1, 1000)?);
+    /// assert_eq!(to_si.inverse()?.factor(), Ratio::from_int(1000));
+    /// # Ok::<(), dimvexa_core::Error>(())
+    /// ```
+    pub fn to_si(&self) -> Result<Conversion> {
+        Conversion::affine(self.factor, self.offset)
+    }
+
     /// Conversion shape relative to SI.
     #[must_use]
     pub const fn shape(&self) -> Shape {
@@ -703,6 +729,27 @@ mod tests {
             Exactness::Defined,
             vec!["SI".into()],
         )
+    }
+
+    #[test]
+    fn to_si_carries_factor_and_offset_and_inverts() {
+        let c = UnitExpr::from_parts(
+            Expr::Unit("degC".into()),
+            Dim::K,
+            Kind::Plain,
+            Ratio::ONE,
+            Ratio::new(27315, 100).unwrap(),
+            Exactness::Defined,
+            Vec::new(),
+        )
+        .to_si()
+        .unwrap();
+        assert_eq!(c.offset(), Ratio::new(27315, 100).unwrap());
+        assert_eq!(
+            c.inverse().unwrap().offset(),
+            Ratio::new(-27315, 100).unwrap()
+        );
+        assert_eq!(m().to_si().unwrap().factor(), Ratio::ONE);
     }
 
     #[test]

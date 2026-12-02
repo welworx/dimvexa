@@ -73,7 +73,7 @@ pub use kind::{Exactness, Kind, Shape, Status};
 pub use prefix::{BINARY_PREFIXES, Prefix, PrefixFamily, PrefixMode, SI_PREFIXES, all_prefixes};
 pub use quantity::Quantity;
 pub use ratio::Ratio;
-pub use registry::Registry;
+pub use registry::{Registry, UnitSpelling};
 pub use unit::{AmbiguousDef, Unit, UnitDef, UnitExpr};
 
 /// The project name. Everything user-visible that carries the name (JSON schema ids, CLI
