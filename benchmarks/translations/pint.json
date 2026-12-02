@@ -43,6 +43,8 @@
     "delta_degF": "delta_degF",
     "°C": "degC",
     "°F": "degF",
-    "Ω": "ohm"
+    "Ω": "ohm",
+    "rad": "radian",
+    "deg": "degree"
   }
 }

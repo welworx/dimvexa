@@ -133,3 +133,19 @@ units = [
     "mol/L",
     "kg/(m2.s)",
 ]
+
+[[list]]
+category = "dimensionless"
+units = [
+    "%",
+    "permille",
+    "ppm",
+    "ratio",
+    "rad",
+    "deg",
+    "arcmin",
+    "arcsec",
+    "grad",
+    "Hz",
+]
+

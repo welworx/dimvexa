@@ -286,6 +286,19 @@ def build():
         cases.append(make_case(c["id"], c["category"], c["value"], c["from"], c["to"], expect, c["source"],
                                "independent", oracle_checked=True))
 
+    # The same request from two sources counts twice for every library. Keep one case per
+    # (value, from, to): the independent one (a published number), then the Dimvexa vector,
+    # then the hand-written one.
+    priority = {"independent": 0, "dimvexa-vector": 1, "handwritten": 2}
+    keep, seen = set(), set()
+    for c in sorted(cases, key=lambda c: priority[c["origin"]]):
+        key = (Fraction(c["value"]), c["from"], c["to"])
+        if key not in seen:
+            seen.add(key)
+            keep.add(c["id"])
+    n_duplicates = len(cases) - len(keep)
+    cases = [c for c in cases if c["id"] in keep]
+
     ids = [c["id"] for c in cases]
     assert len(ids) == len(set(ids)), "duplicate case ids"
     refuse = load_toml(SRC / "handwritten_refuse.toml")["case"]
@@ -333,7 +346,7 @@ def build():
         "generator_version": GENERATOR_VERSION,
         "dimvexa_data_version": dv["version"],
         "dimvexa_data_hash": dv["hash"],
-        "counts": {"must_convert": len(cases), "must_convert_independent": n_independent, "must_convert_approximate": len(approx),
+        "counts": {"must_convert": len(cases), "must_convert_independent": n_independent, "must_convert_duplicates_removed": n_duplicates, "must_convert_approximate": len(approx),
                    "must_refuse": len(refuse), "coverage_lists": len(lists),
                    "coverage_units": sum(len(l["units"]) for l in lists),
                    "dimvexa_vectors_cross_checked_by_oracle": n_checked,

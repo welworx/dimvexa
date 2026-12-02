@@ -387,6 +387,36 @@
    "why": "an interval is not an absolute temperature"
   },
   {
+   "category": "kind",
+   "dimvexa_codes": [
+    "kind_mismatch"
+   ],
+   "from": "Hz",
+   "group": "other",
+   "id": "ref-031",
+   "op": "convert",
+   "origin": "handwritten",
+   "source": "SI Brochure, 9th ed. (2019), section 2.3.3 (Hz is cycles per second, rad/s is an angular rate); Dimvexa ADR-020",
+   "to": "rad/s",
+   "value": "1",
+   "why": "a cycle rate and an angle per time differ by 2 pi per cycle; which one is meant is not for the library to guess"
+  },
+  {
+   "category": "kind",
+   "dimvexa_codes": [
+    "kind_mismatch"
+   ],
+   "from": "rad/s",
+   "group": "other",
+   "id": "ref-032",
+   "op": "convert",
+   "origin": "handwritten",
+   "source": "SI Brochure, 9th ed. (2019), section 2.3.3; Dimvexa ADR-020",
+   "to": "Hz",
+   "value": "1",
+   "why": "an angle per time is not a cycle rate (factor 2 pi)"
+  },
+  {
    "category": "dimension",
    "dimvexa_codes": [
     "dimension_mismatch"

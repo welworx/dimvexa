@@ -275,6 +275,28 @@ source = "Dimvexa docs"
 dimvexa_codes = ["kind_mismatch", "dimension_mismatch"]
 
 [[case]]
+id = "ref-031"
+category = "kind"
+op = "convert"
+value = "1"
+from = "Hz"
+to = "rad/s"
+why = "a cycle rate and an angle per time differ by 2 pi per cycle; which one is meant is not for the library to guess"
+source = "SI Brochure, 9th ed. (2019), section 2.3.3 (Hz is cycles per second, rad/s is an angular rate); Dimvexa ADR-020"
+dimvexa_codes = ["kind_mismatch"]
+
+[[case]]
+id = "ref-032"
+category = "kind"
+op = "convert"
+value = "1"
+from = "rad/s"
+to = "Hz"
+why = "an angle per time is not a cycle rate (factor 2 pi)"
+source = "SI Brochure, 9th ed. (2019), section 2.3.3; Dimvexa ADR-020"
+dimvexa_codes = ["kind_mismatch"]
+
+[[case]]
 id = "ref-026"
 category = "dimension"
 op = "convert"
