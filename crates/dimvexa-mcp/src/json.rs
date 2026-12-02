@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! A small, strict JSON reader and the string escaper (ADR-034).
+//! A small, strict JSON reader (ADR-034). The escaper is `dimvexa_ops::json::json_string`.
 //!
 //! The input is untrusted: a line from an LLM client. The reader refuses what it does not
 //! understand (trailing commas, duplicate keys, lone surrogates, control characters in strings,
@@ -9,7 +9,7 @@
 // Private module: `pub` here is crate-visible, and the two visibility lints disagree about it.
 #![allow(unreachable_pub)]
 
-use std::fmt::Write as _;
+use dimvexa_ops::json::json_string;
 
 /// The deepest nesting accepted.
 pub const MAX_DEPTH: usize = 32;
@@ -77,7 +77,7 @@ impl Value {
             Self::Null => out.push_str("null"),
             Self::Bool(b) => out.push_str(if *b { "true" } else { "false" }),
             Self::Number(n) => out.push_str(n),
-            Self::String(s) => out.push_str(&quote(s)),
+            Self::String(s) => out.push_str(&json_string(s)),
             Self::Array(items) => {
                 out.push('[');
                 for (i, item) in items.iter().enumerate() {
@@ -94,7 +94,7 @@ impl Value {
                     if i > 0 {
                         out.push(',');
                     }
-                    out.push_str(&quote(k));
+                    out.push_str(&json_string(k));
                     out.push(':');
                     v.write_into(out);
                 }
@@ -102,33 +102,6 @@ impl Value {
             }
         }
     }
-}
-
-/// Escapes a string as a JSON string literal, quotes included.
-pub fn quote(s: &str) -> String {
-    let mut out = String::with_capacity(s.len().saturating_add(2));
-    out.push('"');
-    for c in s.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            c if u32::from(c) < 0x20 => {
-                let _ = write!(out, "\\u{:04x}", u32::from(c));
-            }
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
-}
-
-/// A JSON array of string literals.
-pub fn quote_list<S: AsRef<str>>(items: &[S]) -> String {
-    let parts: Vec<String> = items.iter().map(|s| quote(s.as_ref())).collect();
-    format!("[{}]", parts.join(","))
 }
 
 /// Parses one JSON value that fills the whole text.
@@ -454,9 +427,9 @@ mod tests {
     }
 
     #[test]
-    fn quote_round_trips_and_escapes_controls() {
+    fn escaping_round_trips_through_the_reader() {
         let s = "a\"b\\c\n\t\u{1}é";
-        let q = quote(s);
+        let q = json_string(s);
         assert!(!q.contains('\n'));
         assert_eq!(parse(&q).unwrap().as_str(), Some(s));
     }

@@ -1,109 +1,126 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! The `convert` tool (ADR-034): one conversion, with a config that lives for this call only.
+//! The tools `convert` and `convert_batch` (ADR-034).
 //!
-//! The steps are the CLI's (`dimvexa convert`): parse the value and both units, convert exactly,
-//! fall back to a density the caller supplied when mass and volume meet. The `full` output is
-//! the `dimvexa.convert/3` object byte for byte, and a test compares it with the CLI.
+//! The conversion, its decimal, exactness, sources and the `dimvexa.convert/3` document are
+//! `dimvexa_ops::convert` (ADR-035): this module only chooses how much to say and how to word a
+//! failure for a model.
 // Private module: `pub` here is crate-visible, and the two visibility lints disagree about it.
 #![allow(unreachable_pub)]
 
-use crate::json::{Value, quote, quote_list};
+use crate::json::Value;
+use crate::shared::{CONFIG, Fail, PROFILES, arg, clean, load_args};
 use crate::spec::{Kind, Param, ToolSpec};
-use dimvexa::{Conversion, Error, Ratio, Registry, UnitExpr};
-use dimvexa_config::{Config, Density, DensityError, Loaded};
+use dimvexa::Error;
+use dimvexa_config::Density;
+use dimvexa_ops::convert::{
+    Digits, Hint, Outcome, compute, decimal, density_label, density_value, exactness, hints,
+    render_json, resolve_density, sources,
+};
+use dimvexa_ops::json::{json_error, json_list, json_string, schema_id};
+use dimvexa_ops::load::Loaded;
 use std::fmt::Write as _;
 
-/// The schema id of the compact result.
-pub const COMPACT_SCHEMA: &str = "dimvexa.mcp-convert/1";
-/// The schema id of the full result (the CLI's).
-const FULL_SCHEMA: &str = "dimvexa.convert/3";
-/// The longest inline config, in bytes.
-pub const MAX_CONFIG_BYTES: usize = 64 * 1024;
+const VALUE: Param = Param {
+    name: "value",
+    kind: Kind::TextOrNumber,
+    required: true,
+    one_of: &[],
+    max_chars: 256,
+    max_items: 0,
+    doc: "The number to convert, as a string or a JSON number: \"5\", \"0.1\", \"1/3\", \"pi/2\".",
+};
+
+const FROM: Param = Param {
+    name: "from",
+    kind: Kind::Text,
+    required: true,
+    one_of: &[],
+    max_chars: 256,
+    max_items: 0,
+    doc: "The unit or unit expression to convert from: \"m/s\", \"kW*h\", \"psi\", \"gal_us\".",
+};
+
+const TO: Param = Param {
+    name: "to",
+    kind: Kind::Text,
+    required: true,
+    one_of: &[],
+    max_chars: 256,
+    max_items: 0,
+    doc: "The unit or unit expression to convert to.",
+};
+
+const DETAIL: Param = Param {
+    name: "detail",
+    kind: Kind::Text,
+    required: false,
+    one_of: &["result", "compact", "full"],
+    max_chars: 16,
+    max_items: 0,
+    doc: "result: the shortest text. compact (default): small JSON with the exact value and sources. full: the whole dimvexa.convert/3 object.",
+};
+
+const DENSITY: Param = Param {
+    name: "density",
+    kind: Kind::Text,
+    required: false,
+    one_of: &[],
+    max_chars: 256,
+    max_items: 0,
+    doc: "A density, for mass <-> volume only: your own number \"998.2067kg/m3\", or the name of a constant such as water_25C (needs profiles:[\"water\"]).",
+};
+
+const ITEM: &[Param] = &[VALUE, FROM, TO];
 
 pub const SPEC: ToolSpec = ToolSpec {
     name: "convert",
     title: "Convert a value between units",
+    params: &[VALUE, FROM, TO, DETAIL, PROFILES, DENSITY, CONFIG],
+};
+
+pub const BATCH_SPEC: ToolSpec = ToolSpec {
+    name: "convert_batch",
+    title: "Convert many values under one config",
     params: &[
         Param {
-            name: "value",
-            kind: Kind::TextOrNumber,
+            name: "items",
+            kind: Kind::Objects(ITEM),
             required: true,
             one_of: &[],
-            max_chars: 256,
-            max_items: 0,
-            doc: "The number to convert, as a string or a JSON number: \"5\", \"0.1\", \"1/3\", \"pi/2\".",
+            max_chars: 0,
+            max_items: 1000,
+            doc: "The conversions, each {value, from, to}. They share profiles, config and density.",
         },
-        Param {
-            name: "from",
-            kind: Kind::Text,
-            required: true,
-            one_of: &[],
-            max_chars: 256,
-            max_items: 0,
-            doc: "The unit or unit expression to convert from: \"m/s\", \"kW*h\", \"psi\", \"gal_us\".",
-        },
-        Param {
-            name: "to",
-            kind: Kind::Text,
-            required: true,
-            one_of: &[],
-            max_chars: 256,
-            max_items: 0,
-            doc: "The unit or unit expression to convert to.",
-        },
-        Param {
-            name: "detail",
-            kind: Kind::Text,
-            required: false,
-            one_of: &["result", "compact", "full"],
-            max_chars: 16,
-            max_items: 0,
-            doc: "result: one line. compact (default): small JSON with the exact value and sources. full: the whole dimvexa.convert/3 object.",
-        },
-        Param {
-            name: "profiles",
-            kind: Kind::TextList,
-            required: false,
-            one_of: &[],
-            max_chars: 64,
-            max_items: 8,
-            doc: "Names of shipped configs that fix ambiguous symbols, for example us-customary or imperial.",
-        },
-        Param {
-            name: "density",
-            kind: Kind::Text,
-            required: false,
-            one_of: &[],
-            max_chars: 256,
-            max_items: 0,
-            doc: "A density, for mass <-> volume only: your own number \"998.2067kg/m3\", or the name of a constant such as water_25C (needs profiles:[\"water\"]).",
-        },
-        Param {
-            name: "config",
-            kind: Kind::Text,
-            required: false,
-            one_of: &[],
-            max_chars: MAX_CONFIG_BYTES,
-            max_items: 0,
-            doc: "A config in TOML for this call only, nothing is stored: [map] mt = \"tonne\" names a unit; [[unit]] and [[constant]] define your own, each with a source.",
-        },
+        DETAIL,
+        PROFILES,
+        DENSITY,
+        CONFIG,
     ],
 };
 
-/// The tool description: the manual an LLM reads, built from the data so it cannot go stale.
+/// The tool description: the manual a model reads, built from the data so it cannot go stale.
 pub fn description() -> String {
-    let profiles: Vec<&str> = dimvexa_config::BUNDLED.iter().map(|b| b.name).collect();
+    let profiles = dimvexa_ops::load::bundled_names().join(", ");
     format!(
         "Convert a value from one unit to another with exact, cited factors. Use this instead of \
 doing the arithmetic yourself. An ambiguous symbol ('gal', 'ton') is an error that lists the \
 candidate ids: ask the user, or pick an id only when the context settles it and say so; never \
-guess. Mass <-> volume needs a density from the caller (density). profiles ({}) or config give \
-this call its own vocabulary; nothing is stored and nothing is read from disk. detail 'result' \
-returns one line, 'compact' (default) a small JSON object with the exact value and sources, \
-'full' the dimvexa.convert/3 object. Tell the user every assumption that comes back (density, \
-config, measured).",
-        profiles.join(", ")
+guess. Mass <-> volume needs a density from the caller (density). profiles ({profiles}) or config \
+give this call its own vocabulary; nothing is stored and nothing is read from disk. detail \
+'result' returns one line, 'compact' (default) a small JSON object with the exact value and \
+sources, 'full' the dimvexa.convert/3 object. Tell the user every assumption that comes back \
+(density, config, measured)."
     )
+}
+
+/// The description of `convert_batch`.
+pub fn batch_description() -> String {
+    "Convert many values in one call, under one config: the profiles, config and density are \
+applied once and shared by all items. A failed item does not stop the others: it is reported in \
+its place and counted in `failed`. detail 'result' gives one line per item, 'compact' (default) \
+a list of small results with the sources and config assumptions once, 'full' the \
+dimvexa.convert/3 object of each item. Use convert for a single value."
+        .to_string()
 }
 
 /// How much to return.
@@ -114,76 +131,11 @@ enum Detail {
     Full,
 }
 
-/// The checked arguments.
-struct Args<'a> {
-    value: &'a str,
-    from: &'a str,
-    to: &'a str,
-    detail: Detail,
-    profiles: Vec<&'a str>,
-    density: Option<&'a str>,
-    config: Option<&'a str>,
-}
-
-fn text(v: &Value) -> Option<&str> {
-    match v {
-        Value::String(s) | Value::Number(s) => Some(s),
-        _ => None,
-    }
-}
-
-impl<'a> Args<'a> {
-    /// Reads arguments that already passed [`SPEC`]'s check.
-    fn from_value(args: &'a Value) -> Self {
-        let get = |k: &str| args.get(k).and_then(text).unwrap_or_default();
-        Self {
-            value: get("value"),
-            from: get("from"),
-            to: get("to"),
-            detail: match get("detail") {
-                "result" => Detail::Result,
-                "full" => Detail::Full,
-                _ => Detail::Compact,
-            },
-            profiles: args
-                .get("profiles")
-                .and_then(Value::as_array)
-                .map(|items| items.iter().filter_map(Value::as_str).collect())
-                .unwrap_or_default(),
-            density: args.get("density").and_then(Value::as_str),
-            config: args.get("config").and_then(Value::as_str),
-        }
-    }
-}
-
-/// Why a conversion failed.
-struct Fail {
-    code: String,
-    message: String,
-    candidates: Vec<String>,
-    suggestions: Vec<String>,
-    hint: Option<String>,
-}
-
-impl Fail {
-    fn lib(e: &Error) -> Self {
-        Self {
-            code: e.code().to_string(),
-            message: e.to_string(),
-            candidates: e.candidates().to_vec(),
-            suggestions: e.suggestions().to_vec(),
-            hint: None,
-        }
-    }
-
-    fn usage(message: String, suggestions: Vec<String>) -> Self {
-        Self {
-            code: "usage".to_string(),
-            message,
-            candidates: Vec::new(),
-            suggestions,
-            hint: None,
-        }
+fn detail_of(args: &Value) -> Detail {
+    match arg(args, "detail") {
+        Some("result") => Detail::Result,
+        Some("full") => Detail::Full,
+        _ => Detail::Compact,
     }
 }
 
@@ -194,202 +146,28 @@ struct Note {
     long: String,
 }
 
-impl Note {
-    fn same(text: String) -> Self {
-        Self {
-            short: text.clone(),
-            long: text,
-        }
-    }
-}
-
-/// Everything computed for a successful conversion.
-struct Outcome {
-    value: String,
-    configs: Vec<(String, String)>,
-    warnings: Vec<String>,
-    density: Option<Density>,
-    from: UnitExpr,
-    to: UnitExpr,
-    conv: Conversion,
-    exact: Ratio,
-    approx: f64,
-}
-
-/// Runs the tool on checked arguments: the text to return and whether it is an error.
-pub fn run(args: &Value) -> (String, bool) {
-    let a = Args::from_value(args);
-    match convert(&a) {
-        Ok(o) => match render_ok(&o, a.detail) {
-            Ok(text) => (text, false),
-            Err(e) => (render_fail(&Fail::lib(&e), a.detail), true),
-        },
-        Err(f) => (render_fail(&f, a.detail), true),
-    }
-}
-
-/// A fresh registry with the profiles and the inline config applied: this call's own, dropped
-/// when it ends. Nothing is read from disk: a profile is a shipped name or an error.
-fn load(profiles: &[&str], config: Option<&str>) -> Result<(Loaded, Vec<(String, String)>), Fail> {
-    let reg = dimvexa::registry().map_err(|e| Fail::lib(&e))?;
-    let mut parsed: Vec<Config> = Vec::new();
-    for name in profiles {
-        let Some(bundled) = dimvexa_config::bundled(name) else {
-            let names = dimvexa_config::BUNDLED.iter().map(|b| b.name.to_string());
-            return Err(Fail::usage(
-                format!("no shipped profile named '{}'", clean(name)),
-                names.collect(),
-            ));
-        };
-        parsed.push(bundled.config().map_err(|e| Fail::lib(&e))?);
-    }
-    if let Some(text) = config {
-        if text.len() > MAX_CONFIG_BYTES {
-            return Err(Fail::usage(
-                format!("config is larger than {MAX_CONFIG_BYTES} bytes"),
-                Vec::new(),
-            ));
-        }
-        parsed.push(Config::parse(text, "inline").map_err(|e| Fail::lib(&e))?);
-    }
-    let builtin: Vec<&str> = dimvexa::CONSTANTS.iter().map(|c| c.id).collect();
-    for cfg in &parsed {
-        dimvexa_config::reject_builtin_constants(cfg, &builtin).map_err(|e| Fail::lib(&e))?;
-    }
-    let configs = parsed
+/// What a config in effect says about every result: the configs and what they replaced.
+fn config_notes(configs: &[(String, String)], warnings: &[String]) -> Vec<Note> {
+    let mut out: Vec<Note> = configs
         .iter()
-        .map(|c| (c.origin().to_string(), c.hash().to_string()))
-        .collect();
-    let loaded =
-        dimvexa_config::load(reg, &parsed, dimvexa::CONSTANTS).map_err(|e| Fail::lib(&e))?;
-    Ok((loaded, configs))
-}
-
-fn resolve_density(loaded: &Loaded, spec: &str) -> Result<Density, Fail> {
-    loaded.resolve_density(spec).map_err(|e| match e {
-        DensityError::Unknown { message, known } => Fail::usage(message, known),
-        DensityError::Lib(e) => {
-            let mut f = Fail::lib(&e);
-            f.message = format!("density: {}", f.message);
-            f
-        }
-        _ => Fail::usage("unusable density".to_string(), Vec::new()),
-    })
-}
-
-fn convert(a: &Args<'_>) -> Result<Outcome, Fail> {
-    let (loaded, configs) = load(&a.profiles, a.config)?;
-    let density = a.density.map(|s| resolve_density(&loaded, s)).transpose()?;
-    let with_hint = |e: &Error| {
-        let mut f = Fail::lib(e);
-        f.hint = hint(e, &loaded.reg, a.density.is_some());
-        f
-    };
-    let value = Ratio::parse_expression(a.value, dimvexa::CONSTANTS).map_err(|e| with_hint(&e))?;
-    let from = loaded.reg.parse(a.from).map_err(|e| with_hint(&e))?;
-    let to = loaded.reg.parse(a.to).map_err(|e| with_hint(&e))?;
-    // A density is used only when the plain conversion is refused for want of one.
-    let (conv, used) = match (Conversion::between(&from, &to), &density) {
-        (Ok(conv), _) => (conv, None),
-        (Err(Error::DimensionMismatch { .. }), Some(d)) => (
-            d.conversion(&from, &to).map_err(|e| with_hint(&e))?,
-            Some(d.clone()),
-        ),
-        (Err(e), _) => return Err(with_hint(&e)),
-    };
-    let exact = conv.apply_exact(value).map_err(|e| with_hint(&e))?;
-    let approx = exact.to_f64().map_err(|e| with_hint(&e))?;
-    Ok(Outcome {
-        value: a.value.to_string(),
-        configs,
-        warnings: loaded.warnings.clone(),
-        density: used,
-        from,
-        to,
-        conv,
-        exact,
-        approx,
-    })
-}
-
-/// A sentence that tells the model what to do next. Free text: it may change between releases.
-fn hint(e: &Error, reg: &Registry, density_given: bool) -> Option<String> {
-    match e {
-        Error::AmbiguousSymbol { symbol, .. } if !e.candidates().is_empty() => {
-            let named: Vec<String> = e
-                .candidates()
-                .iter()
-                .map(|id| {
-                    reg.get(id)
-                        .map_or_else(|| id.clone(), |u| format!("{id} ({})", clean(u.name())))
-                })
-                .collect();
-            let profiles: Vec<&str> = dimvexa_config::BUNDLED.iter().map(|b| b.name).collect();
-            Some(format!(
-                "'{}' is ambiguous: {}. Ask the user which one, or use an id; profiles can set a \
-default ({}).",
-                clean(symbol),
-                named.join(", "),
-                profiles.join(", ")
-            ))
-        }
-        Error::DimensionMismatch { from, to } if Density::density_needed(*from, *to) => {
-            if density_given {
-                None
-            } else {
-                Some(
-                    "mass and volume need a density: pass your own number, density: \
-\"998.2067kg/m3\", or a named one: profiles: [\"water\"], density: \"water_25C\"."
-                        .to_string(),
-                )
-            }
-        }
-        _ => None,
-    }
-}
-
-/// Replaces control characters, so text from a config cannot break a line or a marker.
-fn clean(s: &str) -> String {
-    s.chars()
-        .map(|c| if c.is_control() { ' ' } else { c })
-        .collect()
-}
-
-fn decimal_of(o: &Outcome) -> Result<(String, bool), Error> {
-    // A value with pi has no finite expansion: the decimal is then the result rounded once to
-    // the nearest f64, and the second item says it is not the whole value.
-    match o.exact.to_decimal(15) {
-        Ok(d) => Ok(d),
-        Err(_) if o.exact.pi_exp() != 0 || o.exact.ten_exp() != 0 => {
-            Ok((dimvexa_calc::format_f64(o.approx), false))
-        }
-        Err(e) => Err(e),
-    }
-}
-
-fn density_value(d: &Density) -> String {
-    match d.value.to_decimal(15) {
-        Ok((decimal, true)) => decimal,
-        Ok((decimal, false)) => format!("{} (about {decimal})", d.value.to_fraction_string()),
-        Err(_) => d.value.to_fraction_string(),
-    }
-}
-
-fn notes(o: &Outcome, complete: bool) -> Vec<Note> {
-    let mut out = Vec::new();
-    for (origin, hash) in &o.configs {
-        out.push(Note {
+        .map(|(origin, hash)| Note {
             short: format!("config {}", clean(origin)),
             long: format!("config {} {hash}", clean(origin)),
-        });
-    }
+        })
+        .collect();
+    out.extend(warnings.iter().map(|w| Note {
+        short: clean(w),
+        long: clean(w),
+    }));
+    out
+}
+
+/// What is true of this result only: the density it went through (or that one was given and not
+/// needed), and a decimal that is not the whole value.
+fn item_notes(o: &Outcome, digits: Digits, density_given: bool) -> Vec<Note> {
+    let mut out = Vec::new();
     if let Some(d) = &o.density {
-        let name = if d.name == "--const" {
-            "supplied by the caller".to_string()
-        } else {
-            clean(&d.name)
-        };
-        let value = density_value(d);
+        let (name, value) = (density_label(d), density_value(d));
         out.push(Note {
             short: format!("density {name} {value} kg/m3"),
             long: format!(
@@ -398,159 +176,407 @@ fn notes(o: &Outcome, complete: bool) -> Vec<Note> {
                 clean(&d.source)
             ),
         });
-    }
-    for w in &o.warnings {
-        out.push(Note::same(clean(w)));
-    }
-    if !complete {
+    } else if density_given {
         out.push(Note {
+            short: "density not used".to_string(),
+            long: "the density was not used: both units have the same dimension".to_string(),
+        });
+    }
+    match digits {
+        Digits::Whole => {}
+        Digits::CutOff => out.push(Note {
+            short: "cut off after 15 digits".to_string(),
+            long: "the decimal is the first 15 digits of the value, cut off and not rounded; \
+`exact` is the whole value"
+                .to_string(),
+        }),
+        Digits::FromF64 => out.push(Note {
             short: "rounded".to_string(),
             long: "the decimal is the exact value rounded once to f64 (the value has pi or a \
 power of ten)"
                 .to_string(),
-        });
+        }),
+        // a kind added later is not the whole value until this says otherwise
+        _ => out.push(Note {
+            short: "approximate decimal".to_string(),
+            long: "the decimal is not the whole value; `exact` is".to_string(),
+        }),
     }
     out
 }
 
-fn sources(o: &Outcome) -> Vec<String> {
-    let mut sources: Vec<String> = o.from.sources().to_vec();
-    for s in o.to.sources() {
-        if !sources.contains(s) {
-            sources.push(s.clone());
-        }
+/// `   [measured; density ...]` when a result is not a plain defined conversion, so a bare number
+/// never hides an assumption; empty otherwise.
+fn marker(o: &Outcome, notes: &[&Note]) -> String {
+    let mut marks: Vec<&str> = Vec::new();
+    let name = exactness(o).name();
+    if name != "defined" {
+        marks.push(name);
     }
-    if let Some(b) = &o.density {
-        sources.push(format!("{} (density {})", b.source, b.name));
+    marks.extend(notes.iter().map(|n| n.short.as_str()));
+    if marks.is_empty() {
+        String::new()
+    } else {
+        format!("   [{}]", marks.join("; "))
     }
-    sources
 }
 
-fn render_ok(o: &Outcome, detail: Detail) -> Result<String, Error> {
-    let (decimal, complete) = decimal_of(o)?;
-    let plain = o.from.exactness().combine(o.to.exactness());
-    let exactness = o
-        .density
-        .as_ref()
-        .map_or(plain, |d| plain.combine(d.exactness()));
-    let notes = notes(o, complete);
-    Ok(match detail {
-        Detail::Result => {
-            let mut line = format!("{decimal} {}", o.to);
-            let mut marks: Vec<String> = Vec::new();
-            if exactness.name() != "defined" {
-                marks.push(exactness.name().to_string());
-            }
-            marks.extend(notes.iter().map(|n| n.short.clone()));
-            if !marks.is_empty() {
-                let _ = write!(line, "   [{}]", marks.join("; "));
-            }
-            line
+fn resolve(loaded: &Loaded, args: &Value) -> Result<Option<Density>, Fail> {
+    arg(args, "density")
+        .map(|spec| resolve_density(loaded, spec, "density: ").map_err(Fail::refusal))
+        .transpose()
+}
+
+/// A failed conversion, with a hint that tells the model what to do next. Free text.
+fn failure(e: &Error, loaded: &Loaded, from: &str, to: &str, density_given: bool) -> Fail {
+    let mut parts: Vec<String> = Vec::new();
+    if let Error::AmbiguousSymbol { symbol, .. } = e {
+        if !e.candidates().is_empty() {
+            let named: Vec<String> = e
+                .candidates()
+                .iter()
+                .map(|id| {
+                    loaded
+                        .lib
+                        .reg
+                        .get(id)
+                        .map_or_else(|| id.clone(), |u| format!("{id} ({})", clean(u.name())))
+                })
+                .collect();
+            parts.push(format!(
+                "'{}' is ambiguous: {}. Ask the user which one, or use an id; profiles can set a \
+default ({}).",
+                clean(symbol),
+                named.join(", "),
+                dimvexa_ops::load::bundled_names().join(", ")
+            ));
         }
-        Detail::Compact => {
-            let long: Vec<&str> = notes.iter().map(|n| n.long.as_str()).collect();
-            format!(
-                "{{\"schema\":{},\"ok\":true,\"result\":{},\"exact\":{},\"exactness\":{},\
-\"sources\":{},\"assumptions\":{},\"data_version\":{}}}",
-                quote(COMPACT_SCHEMA),
-                quote(&format!("{decimal} {}", o.to)),
-                quote(&o.exact.to_fraction_string()),
-                quote(exactness.name()),
-                quote_list(&sources(o)),
-                quote_list(&long),
-                quote(&dimvexa::data_version()),
-            )
+    }
+    for hint in hints(e, from, to) {
+        match hint {
+            Hint::TemperatureScale { word } => {
+                let (what, fix) = if word == "F" {
+                    ("farad", "degF or °F")
+                } else {
+                    ("coulomb", "degC or °C")
+                };
+                parts.push(format!(
+                    "'{word}' alone is the {what}, not a temperature scale; for the scale write {fix}."
+                ));
+            }
+            Hint::NeedsDensity if !density_given => parts.push(
+                "mass and volume need a density: pass your own number, density: \"998.2067kg/m3\", \
+or a named one: profiles: [\"water\"], density: \"water_25C\"."
+                    .to_string(),
+            ),
+            _ => {}
         }
-        Detail::Full => full_json(o, &decimal, complete, exactness.name()),
+    }
+    let hint = (!parts.is_empty()).then(|| parts.join(" "));
+    Fail::lib(e).with_hint(hint)
+}
+
+/// A conversion that worked, with its decimal.
+struct Done {
+    outcome: Outcome,
+    decimal: String,
+    digits: Digits,
+    /// The `dimvexa.convert/3` object, built only for `detail: full`.
+    full: Option<String>,
+    density_given: bool,
+}
+
+impl Done {
+    /// Every note of this result: the configs, then what is true of it only.
+    fn notes(&self) -> Vec<Note> {
+        let o = &self.outcome;
+        let mut notes = config_notes(&o.configs, &o.warnings);
+        notes.extend(item_notes(o, self.digits, self.density_given));
+        notes
+    }
+}
+
+/// Converts one value completely: the result, its decimal and, for `full`, its document. Any of
+/// these failing is a failure of this conversion.
+fn convert_one(
+    loaded: &Loaded,
+    (value, from, to): (&str, &str, &str),
+    density: Option<&Density>,
+    detail: Detail,
+) -> Result<Done, Fail> {
+    let fail = |e: &Error| failure(e, loaded, from, to, density.is_some());
+    let outcome = compute(loaded, value, from, to, density).map_err(|e| fail(&e))?;
+    let (decimal, digits) = decimal(&outcome).map_err(|e| fail(&e))?;
+    let full = if detail == Detail::Full {
+        Some(render_json(&outcome).map_err(|e| fail(&e))?)
+    } else {
+        None
+    };
+    Ok(Done {
+        outcome,
+        decimal,
+        digits,
+        full,
+        density_given: density.is_some(),
     })
 }
 
-/// The `dimvexa.convert/3` object, as `dimvexa convert --json` prints it.
-fn full_json(o: &Outcome, decimal: &str, complete: bool, exactness: &str) -> String {
-    let dims: Vec<String> =
-        o.to.dim()
-            .exponents()
-            .iter()
-            .map(ToString::to_string)
-            .collect();
-    let packs: Vec<&str> = dimvexa::PACKS.to_vec();
-    let configs: Vec<String> = o
-        .configs
-        .iter()
-        .map(|(f, h)| format!("{{\"file\":{},\"hash\":{}}}", quote(f), quote(h)))
-        .collect();
-    let density = o.density.as_ref().map_or_else(
-        || "null".to_string(),
-        |b| {
-            format!(
-                "{{\"name\":{},\"kind\":\"density\",\"value\":{},\"unit\":\"kg/m3\",\
-\"conditions\":{},\"source\":{},\"file\":{},\"line\":{}}}",
-                quote(&b.name),
-                quote(&b.value.to_fraction_string()),
-                quote(&b.conditions),
-                quote(&b.source),
-                quote(&b.origin),
-                b.line
-            )
-        },
-    );
+/// The compact object of one conversion.
+fn compact(d: &Done) -> String {
+    let o = &d.outcome;
+    let notes = d.notes();
+    let long: Vec<&str> = notes.iter().map(|n| n.long.as_str()).collect();
     format!(
-        "{{\"schema\":{},\"ok\":true,\
-\"input\":{{\"value\":{},\"unit\":{}}},\
-\"output\":{{\"value\":{},\"unit\":{},\"f64\":{},\"truncated\":{}}},\
-\"exact\":{{\"value\":{},\"decimal\":{},\"factor\":{},\"offset\":{}}},\
-\"exactness\":{},\"dimension\":[{}],\"kind\":{},\"quantity_kind\":{},\
-\"packs\":{},\"data_version\":{},\"sources\":{},\"config\":[{}],\"density\":{},\"warnings\":{}}}",
-        quote(FULL_SCHEMA),
-        quote(&o.value),
-        quote(&o.from.to_string()),
-        quote(decimal),
-        quote(&o.to.to_string()),
-        dimvexa_calc::format_f64(o.approx),
-        !complete,
-        quote(&o.exact.to_fraction_string()),
-        quote(&dimvexa_calc::format_f64(o.approx)),
-        quote(&o.conv.factor().to_fraction_string()),
-        quote(&o.conv.offset().to_fraction_string()),
-        quote(exactness),
-        dims.join(","),
-        quote(o.conv.shape().name()),
-        quote(o.to.kind().name()),
-        quote_list(&packs),
-        quote(&dimvexa::data_version()),
-        quote_list(&sources(o)),
-        configs.join(","),
-        density,
-        quote_list(&o.warnings),
+        "{{\"schema\":{},\"ok\":true,\"result\":{},\"exact\":{},\"exactness\":{},\"sources\":{},\
+\"assumptions\":{},\"data_version\":{}}}",
+        json_string(&schema_id("mcp-convert")),
+        json_string(&format!("{} {}", d.decimal, o.to)),
+        json_string(&o.exact.to_fraction_string()),
+        json_string(exactness(o).name()),
+        json_list(&sources(o)),
+        json_list(&long),
+        json_string(&dimvexa::data_version()),
     )
 }
 
-fn render_fail(f: &Fail, detail: Detail) -> String {
-    let mut error = format!(
-        "{{\"code\":{},\"message\":{}",
-        quote(&f.code),
-        quote(&f.message)
-    );
-    if !f.candidates.is_empty() {
-        let _ = write!(error, ",\"candidates\":{}", quote_list(&f.candidates));
+/// The one line of a conversion.
+fn line(d: &Done) -> String {
+    let notes = d.notes();
+    let refs: Vec<&Note> = notes.iter().collect();
+    format!(
+        "{} {}{}",
+        d.decimal,
+        d.outcome.to,
+        marker(&d.outcome, &refs)
+    )
+}
+
+fn run_one(args: &Value, detail: Detail) -> Result<String, Fail> {
+    let loaded = load_args(args)?;
+    let density = resolve(&loaded, args)?;
+    let get = |k: &str| arg(args, k).unwrap_or_default();
+    let done = convert_one(
+        &loaded,
+        (get("value"), get("from"), get("to")),
+        density.as_ref(),
+        detail,
+    )?;
+    Ok(match detail {
+        Detail::Result => line(&done),
+        Detail::Compact => compact(&done),
+        Detail::Full => done.full.unwrap_or_default(),
+    })
+}
+
+/// Runs `convert` on checked arguments: the text to return and whether it is an error.
+pub fn run(args: &Value) -> (String, bool) {
+    let detail = detail_of(args);
+    match run_one(args, detail) {
+        Ok(text) => (text, false),
+        Err(f) if detail == Detail::Full => (
+            json_error(
+                "convert",
+                &f.code,
+                &f.message,
+                &f.candidates,
+                &f.suggestions,
+            ),
+            true,
+        ),
+        Err(f) => (f.render("mcp-convert"), true),
     }
-    if !f.suggestions.is_empty() {
-        let _ = write!(error, ",\"suggestions\":{}", quote_list(&f.suggestions));
+}
+
+/// One item of a batch: its conversion, or why it failed, with what was asked.
+struct Item {
+    asked: (String, String, String),
+    result: Result<Done, Fail>,
+}
+
+fn items_of(args: &Value, loaded: &Loaded, density: Option<&Density>, detail: Detail) -> Vec<Item> {
+    let list = args.get("items").and_then(Value::as_array).unwrap_or(&[]);
+    let mut seen: Vec<String> = Vec::new();
+    list.iter()
+        .map(|item| {
+            let get = |k: &str| arg(item, k).unwrap_or_default();
+            let (value, from, to) = (get("value"), get("from"), get("to"));
+            let mut result = convert_one(loaded, (value, from, to), density, detail);
+            // the same advice once is enough: a thousand items may share one symbol
+            if let Err(f) = &mut result {
+                if let Some(h) = f.hint.take() {
+                    if !seen.contains(&h) {
+                        seen.push(h.clone());
+                        f.hint = Some(h);
+                    }
+                }
+            }
+            Item {
+                asked: (value.to_string(), from.to_string(), to.to_string()),
+                result,
+            }
+        })
+        .collect()
+}
+
+fn batch_lines(items: &[Item], loaded: &Loaded, density_unused: bool) -> String {
+    let mut out = String::new();
+    let mut notes = config_notes(&loaded.configs, &loaded.lib.warnings);
+    if density_unused {
+        notes.push(unused_density_note());
     }
-    if detail != Detail::Full {
-        if let Some(h) = &f.hint {
-            let _ = write!(error, ",\"hint\":{}", quote(h));
+    if !notes.is_empty() {
+        let shorts: Vec<&str> = notes.iter().map(|n| n.short.as_str()).collect();
+        let _ = writeln!(out, "[{}]", shorts.join("; "));
+    }
+    for item in items {
+        let (value, from, to) = &item.asked;
+        match &item.result {
+            Ok(d) => {
+                let own = item_notes(&d.outcome, d.digits, false);
+                let refs: Vec<&Note> = own.iter().collect();
+                let _ = writeln!(
+                    out,
+                    "{} {} = {} {}{}",
+                    clean(value),
+                    clean(from),
+                    d.decimal,
+                    d.outcome.to,
+                    marker(&d.outcome, &refs)
+                );
+            }
+            Err(f) => {
+                let _ = write!(
+                    out,
+                    "ERROR {} {} -> {}: {}: {}",
+                    clean(value),
+                    clean(from),
+                    clean(to),
+                    f.code,
+                    f.message
+                );
+                if let Some(h) = &f.hint {
+                    let _ = write!(out, " ({h})");
+                }
+                out.push('\n');
+            }
         }
     }
-    let schema = if detail == Detail::Full {
-        FULL_SCHEMA
-    } else {
-        COMPACT_SCHEMA
-    };
+    out.truncate(out.trim_end().len());
+    out
+}
+
+fn unused_density_note() -> Note {
+    Note {
+        short: "density not used".to_string(),
+        long: "the density was not used by any item: their units have the same dimension"
+            .to_string(),
+    }
+}
+
+/// The batch-level notes: what the configs say of every item, and a density no item needed.
+fn batch_notes(loaded: &Loaded, density_unused: bool) -> Vec<Note> {
+    let mut notes = config_notes(&loaded.configs, &loaded.lib.warnings);
+    if density_unused {
+        notes.push(unused_density_note());
+    }
+    notes
+}
+
+fn batch_compact(items: &[Item], loaded: &Loaded, density_unused: bool) -> String {
+    let mut results: Vec<String> = Vec::new();
+    let mut all_sources: Vec<String> = Vec::new();
+    let mut failed = 0_usize;
+    for item in items {
+        match &item.result {
+            Ok(d) => {
+                let o = &d.outcome;
+                let notes = item_notes(o, d.digits, false);
+                let mut s = format!(
+                    "{{\"ok\":true,\"result\":{},\"exact\":{},\"exactness\":{}",
+                    json_string(&format!("{} {}", d.decimal, o.to)),
+                    json_string(&o.exact.to_fraction_string()),
+                    json_string(exactness(o).name())
+                );
+                if !notes.is_empty() {
+                    let long: Vec<&str> = notes.iter().map(|n| n.long.as_str()).collect();
+                    let _ = write!(s, ",\"assumptions\":{}", json_list(&long));
+                }
+                s.push('}');
+                results.push(s);
+                for src in sources(o) {
+                    if !all_sources.contains(&src) {
+                        all_sources.push(src);
+                    }
+                }
+            }
+            Err(f) => {
+                failed = failed.saturating_add(1);
+                results.push(format!("{{\"ok\":false,\"error\":{}}}", f.object()));
+            }
+        }
+    }
+    let notes = batch_notes(loaded, density_unused);
+    let long: Vec<&str> = notes.iter().map(|n| n.long.as_str()).collect();
     format!(
-        "{{\"schema\":{},\"ok\":false,\"error\":{error}}}}}",
-        quote(schema)
+        "{{\"schema\":{},\"ok\":true,\"failed\":{failed},\"results\":[{}],\"sources\":{},\
+\"assumptions\":{},\"data_version\":{}}}",
+        json_string(&schema_id("mcp-batch")),
+        results.join(","),
+        json_list(&all_sources),
+        json_list(&long),
+        json_string(&dimvexa::data_version()),
     )
+}
+
+fn batch_full(items: &[Item]) -> String {
+    let mut results: Vec<String> = Vec::new();
+    let mut failed = 0_usize;
+    for item in items {
+        match &item.result {
+            Ok(d) => results.push(d.full.clone().unwrap_or_default()),
+            Err(f) => {
+                failed = failed.saturating_add(1);
+                results.push(json_error(
+                    "convert",
+                    &f.code,
+                    &f.message,
+                    &f.candidates,
+                    &f.suggestions,
+                ));
+            }
+        }
+    }
+    format!(
+        "{{\"schema\":{},\"ok\":true,\"failed\":{failed},\"results\":[{}]}}",
+        json_string(&schema_id("mcp-batch")),
+        results.join(",")
+    )
+}
+
+fn run_many(args: &Value, detail: Detail) -> Result<String, Fail> {
+    let loaded = load_args(args)?;
+    let density = resolve(&loaded, args)?;
+    let items = items_of(args, &loaded, density.as_ref(), detail);
+    // a density that was given and that no item went through
+    let density_unused = density.is_some()
+        && items.iter().all(|i| {
+            i.result
+                .as_ref()
+                .map_or(true, |d| d.outcome.density.is_none())
+        });
+    Ok(match detail {
+        Detail::Result => batch_lines(&items, &loaded, density_unused),
+        Detail::Compact => batch_compact(&items, &loaded, density_unused),
+        Detail::Full => batch_full(&items),
+    })
+}
+
+/// Runs `convert_batch` on checked arguments: the text to return and whether it is an error.
+pub fn run_batch(args: &Value) -> (String, bool) {
+    match run_many(args, detail_of(args)) {
+        Ok(text) => (text, false),
+        Err(f) => (f.render("mcp-batch"), true),
+    }
 }
 
 #[cfg(test)]
@@ -562,6 +588,12 @@ mod tests {
         let v = parse(args).unwrap();
         SPEC.check(&v).unwrap();
         run(&v)
+    }
+
+    fn batch(args: &str) -> (String, bool) {
+        let v = parse(args).unwrap();
+        BATCH_SPEC.check(&v).unwrap();
+        run_batch(&v)
     }
 
     #[test]
@@ -584,7 +616,7 @@ mod tests {
         let v = parse(&text).unwrap();
         assert_eq!(
             v.get("schema").and_then(Value::as_str),
-            Some(COMPACT_SCHEMA)
+            Some("dimvexa.mcp-convert/1")
         );
         assert_eq!(
             v.get("result").and_then(Value::as_str),
@@ -609,8 +641,7 @@ mod tests {
             e.get("code").and_then(Value::as_str),
             Some("ambiguous_symbol")
         );
-        let candidates = e.get("candidates").and_then(Value::as_array).unwrap();
-        assert!(candidates.len() >= 2);
+        assert!(e.get("candidates").and_then(Value::as_array).unwrap().len() >= 2);
         let hint = e.get("hint").and_then(Value::as_str).unwrap();
         assert!(hint.contains("ton_short") && hint.contains("Ask the user"));
     }
@@ -640,8 +671,8 @@ mod tests {
     fn mass_to_volume_without_a_density_says_what_to_pass() {
         let (text, is_error) = call(r#"{"value":"1","from":"kg","to":"L"}"#);
         assert!(is_error);
-        let v = parse(&text).unwrap();
-        let e = v.get("error").unwrap();
+        let e = parse(&text).unwrap();
+        let e = e.get("error").unwrap();
         assert_eq!(
             e.get("code").and_then(Value::as_str),
             Some("dimension_mismatch")
@@ -655,13 +686,18 @@ mod tests {
     }
 
     #[test]
+    fn a_bare_temperature_letter_is_explained() {
+        let (text, _) = call(r#"{"value":"1","from":"F","to":"K"}"#);
+        assert!(text.contains("farad"), "{text}");
+    }
+
+    #[test]
     fn an_inline_config_applies_to_this_call_only() {
         let args = r#"{"value":"2","from":"mt","to":"kg","config":"[map]\nmt = \"tonne\"\n","detail":"result"}"#;
         let (text, is_error) = call(args);
         assert!(!is_error, "{text}");
         assert!(text.starts_with("2000 kg"), "{text}");
         assert!(text.contains("config inline"), "{text}");
-        // The next call has no such name.
         let (text, is_error) = call(r#"{"value":"2","from":"mt","to":"kg"}"#);
         assert!(is_error, "{text}");
     }
@@ -682,8 +718,14 @@ mod tests {
         let (text, is_error) =
             call(r#"{"value":"1","from":"m","to":"cm","config":"[[unit]]\nid = \"x\"\n"}"#);
         assert!(is_error);
-        let v = parse(&text).unwrap();
-        assert!(v.get("error").unwrap().get("code").is_some());
+        assert!(
+            parse(&text)
+                .unwrap()
+                .get("error")
+                .unwrap()
+                .get("code")
+                .is_some()
+        );
     }
 
     #[test]
@@ -692,66 +734,149 @@ mod tests {
         assert!(d.contains("us-customary") && d.contains("imperial"));
     }
 
-    /// `detail: full` is the CLI's `--json` output byte for byte, so the two flows cannot
-    /// drift apart unseen (ADR-034, OPEN 3).
     #[test]
-    fn full_is_what_the_cli_prints() {
-        let cases: [(&str, &[&str]); 8] = [
-            (
-                r#"{"value":"5","from":"gal_us","to":"L","detail":"full"}"#,
-                &["convert", "5", "gal_us", "L", "--json"],
-            ),
-            (
-                r#"{"value":"1","from":"ton","to":"kg","profiles":["us-customary"],"detail":"full"}"#,
-                &[
-                    "convert",
-                    "1",
-                    "ton",
-                    "kg",
-                    "--json",
-                    "--config",
-                    "us-customary",
-                ],
-            ),
-            (
-                r#"{"value":"1","from":"L","to":"kg","density":"998.2067kg/m3","detail":"full"}"#,
-                &[
-                    "convert",
-                    "1",
-                    "L",
-                    "kg",
-                    "--json",
-                    "--const",
-                    "998.2067kg/m3",
-                ],
-            ),
-            (
-                r#"{"value":"pi/2","from":"rad","to":"deg","detail":"full"}"#,
-                &["convert", "pi/2", "rad", "deg", "--json"],
-            ),
-            (
-                r#"{"value":"100","from":"degC","to":"degF","detail":"full"}"#,
-                &["convert", "100", "degC", "degF", "--json"],
-            ),
-            (
-                r#"{"value":"1","from":"gal","to":"L","detail":"full"}"#,
-                &["convert", "1", "gal", "L", "--json"],
-            ),
-            (
-                r#"{"value":"1","from":"kg","to":"L","detail":"full"}"#,
-                &["convert", "1", "kg", "L", "--json"],
-            ),
-            (
-                r#"{"value":"1","from":"nosuchunit","to":"L","detail":"full"}"#,
-                &["convert", "1", "nosuchunit", "L", "--json"],
-            ),
-        ];
-        for (mcp, cli) in cases {
-            let (text, _) = call(mcp);
-            let (mut out, mut err) = (Vec::new(), Vec::new());
-            dimvexa_cli::run(cli.iter().map(ToString::to_string), &mut out, &mut err);
-            let cli_text = String::from_utf8(out).unwrap();
-            assert_eq!(text, cli_text.trim_end(), "{mcp}");
-        }
+    fn a_batch_converts_every_item_and_reports_the_failed_ones_in_place() {
+        let (text, is_error) = batch(
+            r#"{"items":[{"value":"1","from":"in","to":"mm"},{"value":"1","from":"gal","to":"L"},{"value":"2","from":"ft","to":"m"}],"detail":"result"}"#,
+        );
+        assert!(!is_error, "{text}");
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(lines.len(), 3, "{text}");
+        assert_eq!(lines[0], "1 in = 25.4 mm");
+        assert!(
+            lines[1].starts_with("ERROR 1 gal -> L: ambiguous_symbol"),
+            "{text}"
+        );
+        assert_eq!(lines[2], "2 ft = 0.6096 m");
+    }
+
+    #[test]
+    fn a_batch_says_its_config_once() {
+        let (text, is_error) = batch(
+            r#"{"items":[{"value":"1","from":"ton","to":"kg"},{"value":"2","from":"ton","to":"kg"}],"profiles":["us-customary"]}"#,
+        );
+        assert!(!is_error, "{text}");
+        let v = parse(&text).unwrap();
+        assert_eq!(
+            v.get("schema").and_then(Value::as_str),
+            Some("dimvexa.mcp-batch/1")
+        );
+        assert_eq!(v.get("failed").map(Value::to_json).as_deref(), Some("0"));
+        let results = v.get("results").and_then(Value::as_array).unwrap();
+        assert_eq!(results.len(), 2);
+        assert_eq!(
+            results[1].get("result").and_then(Value::as_str),
+            Some("1814.36948 kg")
+        );
+        assert_eq!(text.matches("us-customary").count(), 1, "{text}");
+    }
+
+    #[test]
+    fn a_batch_hints_once_per_kind_of_problem() {
+        let (text, _) = batch(
+            r#"{"items":[{"value":"1","from":"gal","to":"L"},{"value":"2","from":"gal","to":"L"}]}"#,
+        );
+        assert_eq!(text.matches("Ask the user").count(), 1, "{text}");
+        assert!(text.contains("\"failed\":2"));
+    }
+
+    #[test]
+    fn a_batch_full_holds_the_convert_documents() {
+        let (text, _) = batch(r#"{"items":[{"value":"1","from":"in","to":"mm"}],"detail":"full"}"#);
+        assert!(text.contains("dimvexa.convert/3"), "{text}");
+    }
+
+    #[test]
+    fn a_batch_without_a_valid_config_fails_as_a_whole() {
+        let (text, is_error) =
+            batch(r#"{"items":[{"value":"1","from":"in","to":"mm"}],"profiles":["nope"]}"#);
+        assert!(is_error);
+        assert!(text.contains("no shipped profile named"), "{text}");
+    }
+
+    #[test]
+    fn a_cut_off_decimal_says_so_and_a_rounded_one_says_that() {
+        let (text, _) = call(r#"{"value":"1","from":"in","to":"yd","detail":"result"}"#);
+        assert_eq!(text, "0.027777777777777 yd   [cut off after 15 digits]");
+        let (text, _) = call(r#"{"value":"1","from":"in","to":"yd"}"#);
+        assert!(
+            text.contains("cut off and not rounded") && text.contains("1/36"),
+            "{text}"
+        );
+        assert!(!text.contains("rounded once"), "{text}");
+        let (text, _) = call(r#"{"value":"1","from":"rad","to":"deg","detail":"result"}"#);
+        assert!(
+            text.contains("[rounded]") && !text.contains("cut off"),
+            "{text}"
+        );
+    }
+
+    #[test]
+    fn a_density_that_was_not_needed_is_said() {
+        let (text, is_error) = call(
+            r#"{"value":"1","from":"m","to":"cm","density":"998.2067kg/m3","detail":"result"}"#,
+        );
+        assert!(!is_error);
+        assert_eq!(text, "100 cm   [density not used]");
+    }
+
+    #[test]
+    fn a_batch_names_the_items_that_used_the_density_and_a_density_none_used() {
+        let (text, _) = batch(
+            r#"{"items":[{"value":"1","from":"L","to":"kg"},{"value":"1","from":"m","to":"cm"}],"density":"998.2067kg/m3"}"#,
+        );
+        let v = parse(&text).unwrap();
+        let results = v.get("results").and_then(Value::as_array).unwrap();
+        assert!(
+            results[0]
+                .to_json()
+                .contains("density supplied by the caller"),
+            "{text}"
+        );
+        assert!(results[1].get("assumptions").is_none(), "{text}");
+        assert_eq!(v.get("assumptions").unwrap().to_json(), "[]", "{text}");
+        let (text, _) =
+            batch(r#"{"items":[{"value":"1","from":"m","to":"cm"}],"density":"998.2067kg/m3"}"#);
+        assert!(
+            text.contains("the density was not used by any item"),
+            "{text}"
+        );
+        let (text, _) = batch(
+            r#"{"items":[{"value":"1","from":"m","to":"cm"}],"density":"998.2067kg/m3","detail":"result"}"#,
+        );
+        assert!(text.starts_with("[density not used]"), "{text}");
+    }
+
+    #[test]
+    fn a_vanishing_value_is_cut_off_and_marked_in_every_detail() {
+        // 1/(2^127 - 1): the decimal shows 15 zeros, the marker and the fraction say why
+        let cfg = r#"[[unit]]\nid = \"tiny\"\nbase = \"m\"\nfactor = \"1/170141183460469231731687303715884105727\"\nexactness = \"defined\"\nsource = \"test\"\n"#;
+        let items = r#"[{"value":"1","from":"in","to":"mm"},{"value":"1","from":"tiny","to":"m"}]"#;
+        let (lines, _) = batch(&format!(
+            r#"{{"items":{items},"config":"{cfg}","detail":"result"}}"#
+        ));
+        assert!(
+            lines.contains("1 tiny = 0.000000000000000 m   [cut off after 15 digits]"),
+            "{lines}"
+        );
+        let (json, is_error) = batch(&format!(r#"{{"items":{items},"config":"{cfg}"}}"#));
+        assert!(!is_error);
+        assert!(
+            json.contains("1/170141183460469231731687303715884105727"),
+            "{json}"
+        );
+        assert!(json.contains("cut off and not rounded"), "{json}");
+    }
+
+    #[test]
+    fn a_batch_full_item_is_the_convert_document() {
+        let (text, _) = batch(r#"{"items":[{"value":"1","from":"in","to":"mm"}],"detail":"full"}"#);
+        let v = parse(&text).unwrap();
+        let first = &v.get("results").and_then(Value::as_array).unwrap()[0];
+        assert_eq!(
+            first.get("schema").and_then(Value::as_str),
+            Some("dimvexa.convert/3")
+        );
+        assert_eq!(first.get("ok"), Some(&Value::Bool(true)));
     }
 }

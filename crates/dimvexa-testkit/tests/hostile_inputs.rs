@@ -400,43 +400,66 @@ fn a_decimal_exponent_is_kept_up_to_the_cap_and_refused_beyond_it() {
     }
 }
 
-/// ADR-034: the MCP server takes text from an LLM. Every hostile input, as a value, a unit and
-/// a config, gets a one-line reply: a result with a stable code, or an invalid-params error for
+/// ADR-034: the MCP server takes text from an LLM. Every hostile input, as a value, a unit, a
+/// config, a search, an expression and so on, in every tool, gets a one-line reply: a result with a stable code, or an invalid-params error for
 /// an argument that breaks a cap. Never a panic, never a hang.
 #[test]
-fn the_mcp_convert_tool_never_panics() {
-    fn escape(s: &str) -> String {
-        use std::fmt::Write as _;
-        let mut out = String::new();
-        for c in s.chars() {
-            match c {
-                '"' => out.push_str("\\\""),
-                '\\' => out.push_str("\\\\"),
-                c if u32::from(c) < 0x20 => {
-                    let _ = write!(out, "\\u{:04x}", u32::from(c));
-                }
-                c => out.push(c),
-            }
-        }
-        out
-    }
-    fn call(args: &str) -> String {
+fn the_mcp_tools_never_panic() {
+    fn call(tool: &str, args: &str) -> String {
         let line = format!(
-            r#"{{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{{"name":"convert","arguments":{args}}}}}"#
+            r#"{{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{{"name":"{tool}","arguments":{args}}}}}"#
         );
         dimvexa_mcp::handle_line(&line).unwrap_or_default()
     }
     let (mut results, mut errors) = (0_usize, 0_usize);
     eprintln!("seed {}", seed());
+    // `convert` gets every input; the other tools (seven, ten calls per input) the hand-written
+    // cases and the first of the seeded junk, to keep the run short.
     for (i, text) in inputs().iter().enumerate() {
         eprintln!("case {i}: {text:?}");
-        let t = escape(text);
-        for args in [
-            format!(r#"{{"value":"{t}","from":"m","to":"km"}}"#),
-            format!(r#"{{"value":"1","from":"{t}","to":"{t}"}}"#),
-            format!(r#"{{"value":"1","from":"m","to":"km","config":"{t}","density":"{t}"}}"#),
-        ] {
-            let reply = call(&args);
+        let quoted = dimvexa_ops::json::json_string(text);
+        let t = quoted
+            .strip_prefix('"')
+            .and_then(|q| q.strip_suffix('"'))
+            .unwrap_or(&quoted);
+        let mut calls = vec![
+            (
+                "convert",
+                format!(r#"{{"value":"{t}","from":"m","to":"km"}}"#),
+            ),
+            (
+                "convert",
+                format!(r#"{{"value":"1","from":"{t}","to":"{t}"}}"#),
+            ),
+            (
+                "convert",
+                format!(r#"{{"value":"1","from":"m","to":"km","config":"{t}","density":"{t}"}}"#),
+            ),
+        ];
+        if i < 1200 {
+            calls.extend([
+                (
+                    "convert_batch",
+                    format!(
+                        r#"{{"items":[{{"value":"{t}","from":"{t}","to":"{t}"}}],"config":"{t}"}}"#
+                    ),
+                ),
+                ("find_unit", format!(r#"{{"query":"{t}","group":"{t}"}}"#)),
+                ("find_unit", format!(r#"{{"query":"{t}"}}"#)),
+                ("describe_unit", format!(r#"{{"unit":"{t}"}}"#)),
+                ("list_profiles", format!(r#"{{"name":"{t}"}}"#)),
+                (
+                    "validate_config",
+                    format!(r#"{{"config":"{t}","profiles":["{t}"]}}"#),
+                ),
+                (
+                    "calc",
+                    format!(r#"{{"expression":"{t}","vars":{{"x":"{t}"}},"to":"{t}"}}"#),
+                ),
+            ]);
+        }
+        for (tool, args) in calls {
+            let reply = call(tool, &args);
             assert!(
                 reply.starts_with(r#"{"jsonrpc":"2.0","id":1,"#),
                 "case {i} ({text:?}): {reply}"
@@ -465,7 +488,7 @@ fn the_mcp_convert_tool_never_panics() {
         }
     }
     assert!(
-        results >= 10 && errors >= 1000,
+        results >= 10 && errors >= 3000,
         "reached {results} results and {errors} errors; the test went quiet"
     );
 }

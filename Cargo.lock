@@ -57,8 +57,8 @@ version = "0.12.1"
 dependencies = [
  "dimvexa",
  "dimvexa-calc",
- "dimvexa-cli",
  "dimvexa-config",
+ "dimvexa-ops",
 ]
 
 [[package]]
@@ -80,6 +80,7 @@ dependencies = [
  "dimvexa-core",
  "dimvexa-data",
  "dimvexa-mcp",
+ "dimvexa-ops",
  "dimvexa-units",
 ]
 

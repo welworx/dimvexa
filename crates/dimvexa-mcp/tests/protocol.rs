@@ -9,10 +9,25 @@ fn reply(line: &str) -> String {
 }
 
 fn call(args: &str) -> String {
+    call_tool("convert", args)
+}
+
+fn call_tool(tool: &str, args: &str) -> String {
     reply(&format!(
-        r#"{{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{{"name":"convert","arguments":{args}}}}}"#
+        r#"{{"jsonrpc":"2.0","id":7,"method":"tools/call","params":{{"name":"{tool}","arguments":{args}}}}}"#
     ))
 }
+
+const TOOLS: [&str; 8] = [
+    "convert",
+    "convert_batch",
+    "find_unit",
+    "describe_unit",
+    "list_profiles",
+    "validate_config",
+    "calc",
+    "version",
+];
 
 #[test]
 fn a_session_from_handshake_to_conversion() {
@@ -56,6 +71,7 @@ fn protocol_errors_have_the_standard_codes() {
     assert!(reply(r#"[{"jsonrpc":"2.0","id":1,"method":"ping"}]"#).contains("-32600"));
     assert!(reply(r#"{"jsonrpc":"2.0","id":1}"#).contains("-32600"));
     assert!(reply(r#"{"jsonrpc":"2.0","id":{"a":1},"method":"ping"}"#).contains("-32600"));
+    assert!(reply(r#"{"jsonrpc":"2.0","id":null,"method":"ping"}"#).contains("-32600"));
     assert!(reply(r#"{"jsonrpc":"2.0","id":1,"method":"nope"}"#).contains("-32601"));
     assert!(
         reply(r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"nope"}}"#)
@@ -206,4 +222,127 @@ fn a_config_does_not_survive_its_call() {
     assert!(with.contains("1000 kg"), "{with}");
     let without = call(r#"{"value":"1","from":"mt","to":"kg","detail":"result"}"#);
     assert!(without.contains("\"isError\":true"), "{without}");
+}
+
+#[test]
+fn every_tool_is_listed_read_only_with_a_closed_schema() {
+    let r = reply(r#"{"jsonrpc":"2.0","id":3,"method":"tools/list"}"#);
+    for tool in TOOLS {
+        assert!(
+            r.contains(&format!("\"name\":\"{tool}\"")),
+            "{tool} is not listed"
+        );
+    }
+    assert_eq!(r.matches("\"readOnlyHint\":true").count(), TOOLS.len());
+    assert_eq!(r.matches("\"destructiveHint\":false").count(), TOOLS.len());
+    // one closed object per tool, and the items of a batch
+    assert_eq!(
+        r.matches("\"additionalProperties\":false").count(),
+        TOOLS.len() + 1
+    );
+    assert!(!r.contains('\n'));
+}
+
+#[test]
+fn every_tool_answers_a_plain_call() {
+    let calls = [
+        (
+            "convert",
+            r#"{"value":"1","from":"in","to":"mm"}"#,
+            "25.4 mm",
+        ),
+        (
+            "convert_batch",
+            r#"{"items":[{"value":"1","from":"in","to":"mm"}],"detail":"result"}"#,
+            "1 in = 25.4 mm",
+        ),
+        ("find_unit", r#"{"query":"psi"}"#, "\\\"id\\\":\\\"psi\\\""),
+        ("describe_unit", r#"{"unit":"psi"}"#, "dimvexa.units/5"),
+        ("list_profiles", "{}", "us-customary"),
+        (
+            "validate_config",
+            r#"{"config":"[map]\nmt = \"tonne\"\n"}"#,
+            "dimvexa.mcp-validate/1",
+        ),
+        (
+            "calc",
+            r#"{"expression":"sqrt(9 m2)","to":"m"}"#,
+            "dimvexa.calc/1",
+        ),
+        ("version", "{}", "dimvexa.version/1"),
+    ];
+    for (tool, args, expect) in calls {
+        let r = call_tool(tool, args);
+        assert!(r.contains("\"isError\":false"), "{tool}: {r}");
+        assert!(r.contains(expect), "{tool}: {r}");
+        assert!(!r.contains('\n'), "{tool}");
+    }
+}
+
+#[test]
+fn every_tool_names_a_bad_argument() {
+    for tool in TOOLS {
+        let r = call_tool(tool, r#"{"nonsense":1}"#);
+        assert!(r.contains("-32602"), "{tool}: {r}");
+        assert!(r.contains("unknown argument `nonsense`"), "{tool}: {r}");
+    }
+}
+
+#[test]
+fn a_batch_is_capped_and_each_item_is_checked() {
+    let item = r#"{"value":"1","from":"m","to":"cm"}"#;
+    let many = vec![item; 1001].join(",");
+    let r = call_tool("convert_batch", &format!(r#"{{"items":[{many}]}}"#));
+    assert!(
+        r.contains("-32602") && r.contains("more than 1000 entries"),
+        "{}",
+        &r[..r.len().min(200)]
+    );
+    let ok = vec![item; 1000].join(",");
+    let r = call_tool(
+        "convert_batch",
+        &format!(r#"{{"items":[{ok}],"detail":"result"}}"#),
+    );
+    assert!(
+        r.contains("\"isError\":false"),
+        "{}",
+        &r[..r.len().min(200)]
+    );
+    let r = call_tool("convert_batch", r#"{"items":[{"value":"1","from":"m"}]}"#);
+    assert!(
+        r.contains("`items[0]`") && r.contains("missing required argument `to`"),
+        "{r}"
+    );
+}
+
+#[test]
+fn a_config_does_not_survive_its_call_in_any_tool() {
+    let cfg = r#""config":"[map]\nmt = \"tonne\"\n""#;
+    for (tool, with, without) in [
+        (
+            "describe_unit",
+            format!(r#"{{"unit":"mt",{cfg}}}"#),
+            r#"{"unit":"mt"}"#.to_string(),
+        ),
+        (
+            "calc",
+            format!(r#"{{"expression":"1 mt",{cfg}}}"#),
+            r#"{"expression":"1 mt"}"#.to_string(),
+        ),
+        (
+            "convert_batch",
+            format!(
+                r#"{{"items":[{{"value":"1","from":"mt","to":"kg"}}],"detail":"result",{cfg}}}"#
+            ),
+            r#"{"items":[{"value":"1","from":"mt","to":"kg"}],"detail":"result"}"#.to_string(),
+        ),
+    ] {
+        assert!(
+            call_tool(tool, &with).contains("\"isError\":false"),
+            "{tool} with a config"
+        );
+        let r = call_tool(tool, &without);
+        let failed = r.contains("\"isError\":true") || r.contains("ERROR");
+        assert!(failed, "{tool} without it still knows mt: {r}");
+    }
 }

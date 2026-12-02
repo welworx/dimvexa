@@ -23,8 +23,12 @@ conversation.
 ## Decision
 
 1. **A new crate `dimvexa-mcp`** holds the protocol, the tools and the JSON reader. It has no
-   conversion logic of its own: it calls `dimvexa`, `dimvexa-config` and `dimvexa-calc`, like the
-   CLI and the bindings. Its entry point takes a reader and a writer, so it is tested without a
+   conversion logic of its own: it calls `dimvexa-ops` (ADR-035), the same functions as the CLI,
+   so the two cannot disagree. A document that belongs to an operation is built in
+   `dimvexa-ops` (`dimvexa.convert/3`, `calc/1`, `units/5`, `configs/3`, `mcp-find/1`,
+   `mcp-validate/1`, `version/1`). The two that exist only to be read by a model,
+   `dimvexa.mcp-convert/1` and `dimvexa.mcp-batch/1`, are laid out here from facts that
+   `dimvexa-ops` computes (the decimal and its kind, the exactness, the sources). Its entry point takes a reader and a writer, so it is tested without a
    process. A later `dimvexa mcp` subcommand of `dimvexa-cli` only wires standard input and
    output to it (OPEN 1).
 2. **No dependency.** The JSON reader is written for this crate (`json.rs`): strict (no trailing
@@ -32,8 +36,9 @@ conversation.
    on depth (32), members of an object (256), items of an array (10 000), the length of a number
    (64 characters) and of a line (1 MiB). It keeps a number as its source text, so no value
    passes through `f64`. `serde_json` was considered and rejected: a first dependency with a
-   large tree, against ADR-003. It is fuzzed (`fuzz/`) and covered by hostile-input tests; the
-   fuzz target is still to be added.
+   large tree, against ADR-003. It is covered by hostile-input tests
+   (`crates/dimvexa-testkit/tests/hostile_inputs.rs`, `crates/dimvexa-mcp/tests/protocol.rs`); a
+   fuzz target (`fuzz/`) is still to be added.
 3. **Transport: stdio**, one JSON-RPC 2.0 message per line, protocol version 2025-06-18 (older
    2025-03-26 and 2024-11-05 are answered with the version the client asked for). Batches are not
    supported (removed from the protocol in 2025-06-18). A Streamable HTTP transport is out of
@@ -69,8 +74,15 @@ conversation.
    result: never do the arithmetic yourself, pass numbers as strings or JSON numbers, ask the user
    when a symbol is ambiguous, report the assumptions that came back, never invent a source.
 
-Tools planned: `convert` (this ADR's first change), then `convert_batch` (items share one
-config), `find_unit`, `describe_unit`, `list_profiles`, `validate_config`, `calc` and `version`.
+Tools, all read-only: `convert` (one value), `convert_batch` (up to 1000 items under one config,
+a failed item reported in its place), `find_unit` (search by id, symbol, alias, name or group),
+`describe_unit` (`dimvexa.units/5`), `list_profiles` (`dimvexa.configs/3`), `validate_config`
+(`dimvexa.mcp-validate/1`), `calc` (`dimvexa.calc/1`) and `version` (`dimvexa.version/1`). The
+documents of the CLI are returned as they are; the new ones (`dimvexa.mcp-convert/1`,
+`dimvexa.mcp-batch/1`, `dimvexa.mcp-find/1`, `dimvexa.mcp-validate/1`, `dimvexa.version/1`) have
+files in `docs/schemas/`. `profiles`, `density` and `config` are arguments of the tools that
+need a vocabulary (`convert`, `convert_batch`, `find_unit`, `describe_unit`, `calc`; `profiles`
+also of `validate_config`).
 
 Confirmed by the requester in conversation on 2026-12-02 (to be confirmed by the owner when
 accepting this ADR): a documented, versioned compact schema; free-text hints; the `result`
@@ -84,22 +96,12 @@ hand-written JSON reader.
   `api-change` skill). Not in this change: the library and its tests come first.
 * **OPEN 2: decided**, no longer open: the hand-written reader (point 2). The number is kept
   so the references to it stay valid.
-* **OPEN 3: the convert flow is written twice.** The steps of `dimvexa convert` (parse the value
-  and both units, `Conversion::between`, the density fallback, `apply_exact`, the decimal, and the
-  `dimvexa.convert/3` object) live in `crates/dimvexa-cli/src/convert.rs`, in private modules that
-  take the CLI's `Args` and read config files from disk. `dimvexa-mcp` cannot reuse them: it
-  takes config as text, and once `dimvexa mcp` exists `dimvexa-cli` depends on `dimvexa-mcp`, so
-  `dimvexa-mcp` cannot depend on `dimvexa-cli` (only as a dev-dependency, which is how the test
-  uses it). So the steps are written again in `crates/dimvexa-mcp/src/convert.rs`. A test runs
-  the CLI and compares the `full` output byte for byte (success and errors), so the two cannot
-  drift unseen; the hints and the compact object are only in the MCP crate. Recommended: move the
-  steps and the `dimvexa.convert/3` rendering out of the CLI into one library crate that both
-  call, in a change of its own with the CLI snapshots as the guard. Not done here: it edits the
-  CLI, and this change is meant to add a crate, not to touch the existing command.
+* **OPEN 3: resolved.** The convert flow is not written twice: it moved into `dimvexa-ops`
+  (ADR-035) and both front ends call it. The comparison test is gone because nothing is left to
+  compare. The number is kept so the references to it stay valid.
 * **OPEN 4: cost of a fresh registry per call.** `dimvexa::registry()` builds the table on
-  every call. Measured in the test run of this change (debug build, not a benchmark): the 13
-  protocol tests, about 25 conversions each with a fresh registry, take 0.01 s in all, so the cost is
-  small. Recommended: keep it as it is, and re-measure with `cargo xtask bench-impact` only if a
+  every call. Measured in the test run of this change (debug build, not a benchmark): the protocol tests, about
+  25 conversions each with a fresh registry, take 0.01 s in all, so the cost is small. Recommended: keep it as it is, and re-measure with `cargo xtask bench-impact` only if a
   hot path changes. A cache would be a second place where a config could leak between calls.
 * **OPEN 5: HTTP transport**, if hosting is wanted (behind a reverse proxy; see point 3).
 
@@ -107,8 +109,8 @@ hand-written JSON reader.
 
 An LLM client gets exact, cited conversions and loud errors it can act on, at a small token cost,
 and can bring its own vocabulary or density for one call without a file on disk. The tool
-descriptions are an API: they are tested like one. The cost is a new crate to keep in step with
-the CLI JSON (OPEN 3), a parser to maintain (point 2) and a second place where error hints are
-written. Forbidden by this ADR: a tool that writes a file, edits the tables, updates the binary
+descriptions are an API: they are tested like one. The cost is a new crate, a parser to maintain (point 2) and the wording of error hints for a
+model, which is the one thing written in this crate (the facts behind a hint are in
+`dimvexa-ops`). Forbidden by this ADR: a tool that writes a file, edits the tables, updates the binary
 or derives a number from an equation of state; a config that survives its call; any state shared
 between sessions.

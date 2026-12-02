@@ -19,9 +19,7 @@ publish = false
 dimvexa = { workspace = true }
 dimvexa-calc = { workspace = true }
 dimvexa-config = { workspace = true }
-
-[dev-dependencies]
-dimvexa-cli = { path = "../dimvexa-cli" }
+dimvexa-ops = { workspace = true }
 
 [lints]
 workspace = true
