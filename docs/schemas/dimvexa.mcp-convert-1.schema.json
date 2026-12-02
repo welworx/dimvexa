@@ -50,7 +50,7 @@
           "items": {
             "type": "string"
           },
-          "description": "What the caller must tell the user: configs applied (origin and hash) and what they replaced, a density with its conditions and source (or that it was not used), a decimal that is cut off or rounded. Empty for a plain conversion."
+          "description": "What the caller must tell the user: configs applied (origin and hash) and what they replaced, a density with its conditions (its source is in `sources`) or that it was not used, a decimal that is cut off or rounded. Empty for a plain conversion."
         },
         "data_version": {
           "type": "string"

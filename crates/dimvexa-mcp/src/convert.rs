@@ -37,7 +37,7 @@ const FROM: Param = Param {
     one_of: &[],
     max_chars: 256,
     max_items: 0,
-    doc: "The unit or unit expression to convert from: \"m/s\", \"kW*h\", \"psi\", \"gal_us\".",
+    doc: "The unit or unit expression to convert from: \"m/s\", \"kW*h\", \"psi\", \"gal_us\". Symbols are case-sensitive: L is the litre, l is not a unit.",
 };
 
 const TO: Param = Param {
@@ -47,7 +47,7 @@ const TO: Param = Param {
     one_of: &[],
     max_chars: 256,
     max_items: 0,
-    doc: "The unit or unit expression to convert to.",
+    doc: "The unit or unit expression to convert to. Symbols are case-sensitive (L, not l).",
 };
 
 const DETAIL: Param = Param {
@@ -170,11 +170,8 @@ fn item_notes(o: &Outcome, digits: Digits, density_given: bool) -> Vec<Note> {
         let (name, value) = (density_label(d), density_value(d));
         out.push(Note {
             short: format!("density {name} {value} kg/m3"),
-            long: format!(
-                "density {name} {value} kg/m3; {}; source: {}",
-                clean(&d.conditions),
-                clean(&d.source)
-            ),
+            // its source is in `sources`, once (ops::convert::sources)
+            long: format!("density {name} {value} kg/m3; {}", clean(&d.conditions)),
         });
     } else if density_given {
         out.push(Note {
@@ -915,5 +912,45 @@ mod tests {
         assert_eq!(results[0].get("ok"), Some(&Value::Bool(true)));
         assert_eq!(results[1].get("ok"), Some(&Value::Bool(false)));
         assert_eq!(results[2].get("ok"), Some(&Value::Bool(true)));
+    }
+
+    #[test]
+    fn the_density_source_is_said_once() {
+        let (text, is_error) = call(
+            r#"{"value":"2","from":"kg","to":"L","density":"water_25C","profiles":["water"]}"#,
+        );
+        assert!(!is_error, "{text}");
+        assert_eq!(
+            text.matches("Tanaka").count(),
+            1,
+            "the source is in `sources` only: {text}"
+        );
+        let v = parse(&text).unwrap();
+        let assumptions = v.get("assumptions").unwrap().to_json();
+        assert!(
+            assumptions.contains("density water_25C 997.04702 kg/m3"),
+            "{assumptions}"
+        );
+        assert!(
+            assumptions.contains("101.325 kPa"),
+            "the conditions stay: {assumptions}"
+        );
+        assert!(!assumptions.contains("source:"), "{assumptions}");
+        let sources = v.get("sources").unwrap().to_json();
+        assert!(
+            sources.contains("Tanaka") && sources.contains("(density water_25C)"),
+            "{sources}"
+        );
+    }
+
+    #[test]
+    fn the_unit_arguments_say_symbols_are_case_sensitive() {
+        for spec in [&SPEC, &BATCH_SPEC] {
+            let schema = spec.input_schema();
+            assert!(schema.contains("case-sensitive"), "{}: {schema}", spec.name);
+        }
+        // and what the error says, so a model that wrote `l` corrects itself in one step
+        let (text, is_error) = call(r#"{"value":"1","from":"m","to":"l"}"#);
+        assert!(is_error && text.contains("did you mean: L"), "{text}");
     }
 }
