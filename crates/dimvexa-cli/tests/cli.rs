@@ -256,15 +256,12 @@ fn every_error_code_has_a_cli_test() {
             "unrepresentable",
         ];
         // Codes that need a malformed registry or internal state cannot be triggered from the CLI.
-        let not_reachable = [
-            "length_mismatch",
-            "invalid_definition",
-            "duplicate_symbol",
-            // only `Registry::parse_as`, a library call; the CLI has no field with a dimension
-            "unexpected_dimension",
-        ];
+        let not_reachable = ["length_mismatch", "invalid_definition", "duplicate_symbol"];
+        // Raised only by a library call (`Registry::parse_as`); no CLI command has a field with
+        // a required dimension. Tested in `crates/dimvexa-units/tests/units.rs`.
+        let library_only = ["unexpected_dimension"];
         assert!(
-            covered.contains(code) || not_reachable.contains(code),
+            covered.contains(code) || not_reachable.contains(code) || library_only.contains(code),
             "uncovered error code {code}"
         );
     }

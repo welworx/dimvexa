@@ -8,7 +8,7 @@ use crate::conversion::Conversion;
 use crate::dim::Dim;
 use crate::error::{Error, Result};
 use crate::expr::{Expr, is_valid_symbol};
-use crate::kind::Kind;
+use crate::kind::{Kind, Status};
 use crate::prefix::{Prefix, PrefixFamily, PrefixMode, all_prefixes};
 use crate::quantity::Quantity;
 use crate::ratio::Ratio;
@@ -51,6 +51,14 @@ pub struct Registry {
     ambiguous: HashMap<String, Vec<String>>,
     /// Lower-cased name -> original spellings, for case-insensitive suggestions without a scan.
     lowered: HashMap<String, Vec<String>>,
+}
+
+/// Whether a unit of kind `have` may stand where kind `want` is required: the same rule as
+/// [`Conversion::between`] (ADR-020). An angle or a cycle also fits a plain place (`Hz` for
+/// `1/s`, `deg` for `1`) and the other way round, but an angle never fits a cycle.
+fn kinds_compatible(have: Kind, want: Kind) -> bool {
+    have == want
+        || (have.is_angular() != want.is_angular() && (have == Kind::Plain || want == Kind::Plain))
 }
 
 /// How many units [`Registry::parse_as`] names in the error for a wrong dimension.
@@ -618,7 +626,10 @@ impl Registry {
     /// A wrong dimension is [`Error::UnexpectedDimension`] and names the expected dimension,
     /// the dimension found and up to eight table units that fit (from
     /// [`units_of`](Self::units_of), unprefixed). The right dimension with another kind (a
-    /// temperature difference where a point is required) is [`Error::KindMismatch`].
+    /// temperature difference where a point is required) is [`Error::KindMismatch`]. As in a
+    /// conversion, an angle or a cycle unit also fits a plain place (`Hz` where `1/s` is
+    /// required) and the other way round, but an angle never fits a cycle (ADR-020). The
+    /// suggestions are current units only, in table order.
     ///
     /// # Errors
     ///
@@ -642,10 +653,15 @@ impl Registry {
         let unit = self.parse(input)?;
         if unit.dim() != dim {
             let suggestions = self
-                .units_of(dim, kind)
-                .filter(|s| s.prefix.is_none())
+                .units
+                .iter()
+                .filter(|u| {
+                    u.dim() == dim
+                        && u.status() == Status::Current
+                        && kinds_compatible(u.kind(), kind)
+                })
+                .map(|u| u.id().to_string())
                 .take(SUGGESTION_LIMIT)
-                .map(|s| s.spelling)
                 .collect();
             return Err(Error::UnexpectedDimension {
                 input: input.to_string(),
@@ -654,16 +670,21 @@ impl Registry {
                 suggestions,
             });
         }
-        if unit.kind() != kind {
+        if !kinds_compatible(unit.kind(), kind) {
+            // The delta unit only helps when a temperature difference is what is required.
+            let suggestions = if kind == Kind::TemperatureDifference {
+                unit.difference_symbol()
+                    .map(str::to_string)
+                    .into_iter()
+                    .collect()
+            } else {
+                Vec::new()
+            };
             return Err(Error::KindMismatch {
                 from: unit.kind(),
                 to: kind,
                 operation: "parse_as",
-                suggestions: unit
-                    .difference_symbol()
-                    .map(str::to_string)
-                    .into_iter()
-                    .collect(),
+                suggestions,
             });
         }
         Ok(unit)

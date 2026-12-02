@@ -513,7 +513,10 @@ impl UnitExpr {
     ///
     /// [`Error::InvalidDefinition`] if there is an offset and the factor or the offset carries
     /// a power of ten or pi (KL-25, as [`Conversion::affine`]); the same limit applies to
-    /// `inverse`.
+    /// `inverse`. [`Error::Overflow`] if the exact numbers cannot be formed.
+    ///
+    /// The result has the accuracy of every [`Conversion`]: the `f64` fast path is within 1 ulp
+    /// (linear) or 2 ulp (affine) of the correctly rounded exact result (`docs/precision.md`).
     ///
     /// # Examples
     ///
