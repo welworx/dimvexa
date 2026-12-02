@@ -1,6 +1,6 @@
 {
- "corpus_id": "f6bba253b2a0c529",
- "date_utc": "2026-12-02T08:52:26Z",
+ "corpus_id": "b7785ce6a800dbaa",
+ "date_utc": "2026-12-02T10:17:26Z",
  "fixture": false,
  "kind": "library",
  "library": {
@@ -40,158 +40,158 @@
    "affine_temperature": {
     "batch": {
      "1000": {
-      "mad": 38.375,
-      "max": 2423.541,
-      "median": 2385.166,
-      "min": 2314.333,
+      "mad": 12.375,
+      "max": 2423.667,
+      "median": 2380.375,
+      "min": 2308.167,
       "raw": [
-       2321.583,
-       2418.208,
-       2324.125,
-       2423.541,
-       2316.458,
-       2417.875,
-       2385.166,
-       2397.875,
-       2321.459,
-       2395.375,
-       2314.333,
-       2398.875,
-       2325.542,
-       2419.166,
-       2335.791
+       2387.208,
+       2392.75,
+       2371.417,
+       2423.667,
+       2348.875,
+       2386.917,
+       2308.167,
+       2336.583,
+       2380.375,
+       2312.208,
+       2384.083,
+       2316.417,
+       2381.416,
+       2313.917,
+       2382.042
       ],
       "samples": 15,
       "unit": "ns"
      },
      "100000": {
-      "mad": 7.652079999999842,
-      "max": 2692.01542,
-      "median": 2372.13958,
-      "min": 2362.91791,
+      "mad": 7.268329999999878,
+      "max": 2725.57625,
+      "median": 2363.77333,
+      "min": 2353.91709,
       "raw": [
-       2370.58209,
-       2692.01542,
-       2396.57667,
-       2372.13958,
-       2362.91791,
-       2378.57167,
-       2370.3075,
-       2371.3575,
-       2364.4875,
-       2408.87542,
-       2670.35833,
-       2395.82084,
-       2363.30791,
-       2367.56542,
-       2374.21458
+       2353.91709,
+       2354.90458,
+       2364.26625,
+       2640.52833,
+       2396.95708,
+       2356.505,
+       2359.75584,
+       2366.97166,
+       2356.90791,
+       2359.36,
+       2363.77333,
+       2387.72667,
+       2725.57625,
+       2388.91042,
+       2358.46167
       ],
       "samples": 15,
       "unit": "ns"
      },
      "1000000": {
-      "mad": 12.874499999999898,
-      "max": 2424.79075,
-      "median": 2405.170708,
-      "min": 2392.296208,
+      "mad": 2.0810420000002523,
+      "max": 2425.982542,
+      "median": 2392.846125,
+      "min": 2390.744333,
       "raw": [
-       2399.551875,
-       2392.296208,
-       2424.79075,
-       2405.170708,
-       2419.675375
+       2390.765083,
+       2393.407,
+       2392.846125,
+       2390.744333,
+       2425.982542
       ],
       "samples": 5,
       "unit": "ns"
      }
     },
     "loop_overhead": {
-     "mad": 0.004358649253845215,
-     "max": 3.738895058631897,
-     "median": 3.725464105606079,
-     "min": 3.713225305080414,
+     "mad": 0.008118629455566406,
+     "max": 4.795543849468231,
+     "median": 3.7346606850624084,
+     "min": 3.7199010848999023,
      "raw": [
-      3.725464105606079,
-      3.7247538566589355,
-      3.719739615917206,
-      3.725541114807129,
-      3.7307019233703613,
-      3.7342260479927063,
-      3.728474199771881,
-      3.722784399986267,
-      3.717059850692749,
-      3.738895058631897,
-      3.713225305080414,
-      3.736029028892517,
-      3.7228291034698486,
-      3.724902868270874,
-      3.7298227548599243
+      3.737814724445343,
+      3.7264997959136963,
+      3.7199010848999023,
+      3.7277167439460754,
+      4.795543849468231,
+      4.688220739364624,
+      3.8154398798942566,
+      3.7320579290390015,
+      3.742779314517975,
+      3.733294665813446,
+      3.744920074939728,
+      3.725851595401764,
+      3.7346606850624084,
+      3.735356032848358,
+      3.7308658361434937
      ],
      "samples": 15,
      "unit": "ns"
     },
     "oneshot": null,
     "prepare_cold": {
-     "mad": 334,
-     "max": 12500,
-     "median": 3875,
-     "min": 3208,
+     "mad": 84,
+     "max": 12375,
+     "median": 2917,
+     "min": 2833,
      "raw": [
-      12500,
-      3541,
-      3208,
-      4167,
-      3875
+      12375,
+      3375,
+      2917,
+      2833,
+      2875
      ],
      "samples": 5,
      "unit": "ns"
     },
     "prepare_warm": {
-     "mad": 6.052642822265625,
-     "max": 3404.7457275390625,
-     "median": 2422.875701904297,
-     "min": 2408.3150329589844,
+     "mad": 4.2203369140625,
+     "max": 2451.549530029297,
+     "median": 2442.609130859375,
+     "min": 2433.2275390625,
      "raw": [
-      2428.235382080078,
-      2421.911895751953,
-      2420.5398559570312,
-      2438.9368896484375,
-      2408.3150329589844,
-      2414.8712158203125,
-      2425.689697265625,
-      2436.34033203125,
-      2416.2012939453125,
-      2422.875701904297,
-      2416.8230590820312,
-      3404.7457275390625,
-      2464.014678955078,
-      2417.5809326171875,
-      2423.7467346191406
+      2436.5323181152344,
+      2446.8294677734375,
+      2435.045867919922,
+      2443.035125732422,
+      2443.2640075683594,
+      2441.5906372070312,
+      2447.0914001464844,
+      2445.7740783691406,
+      2442.609130859375,
+      2438.9801025390625,
+      2446.1886291503906,
+      2435.47314453125,
+      2451.549530029297,
+      2437.50634765625,
+      2433.2275390625
      ],
      "samples": 15,
      "unit": "ns"
     },
     "scalar": {
-     "mad": 3.704071044921875,
-     "max": 2379.8179626464844,
-     "median": 2374.81689453125,
-     "min": 2362.3759155273438,
+     "mad": 3.823577880859375,
+     "max": 2438.573211669922,
+     "median": 2354.199737548828,
+     "min": 2347.4629821777344,
      "raw": [
-      2375.4857482910156,
-      2370.3994750976562,
-      2378.019989013672,
-      2374.327362060547,
-      2376.2130737304688,
-      2369.3618774414062,
-      2374.81689453125,
-      2379.8179626464844,
-      2372.3373413085938,
-      2378.520965576172,
-      2366.5873107910156,
-      2379.217803955078,
-      2377.3193359375,
-      2362.3759155273438,
-      2362.8807067871094
+      2438.573211669922,
+      2423.474639892578,
+      2361.0280151367188,
+      2357.616424560547,
+      2385.5184020996094,
+      2350.163787841797,
+      2352.6751098632812,
+      2358.0233154296875,
+      2354.9410400390625,
+      2348.9850463867188,
+      2354.1514282226562,
+      2347.4629821777344,
+      2354.199737548828,
+      2351.4201049804688,
+      2353.99755859375
      ],
      "samples": 15,
      "unit": "ns"
@@ -204,158 +204,158 @@
    "linear_pressure": {
     "batch": {
      "1000": {
-      "mad": 16.5,
-      "max": 4404.083,
-      "median": 4303.375,
-      "min": 4241.667,
+      "mad": 17.20799999999963,
+      "max": 4397.25,
+      "median": 4307.625,
+      "min": 4269.125,
       "raw": [
-       4309.458,
-       4321.25,
-       4352.208,
-       4253.958,
-       4286.875,
-       4303.375,
-       4404.083,
-       4296.208,
-       4309.834,
-       4310.75,
-       4301.583,
-       4241.667,
-       4328.458,
-       4298.709,
-       4267
+       4276.375,
+       4324.042,
+       4302.209,
+       4342.5,
+       4288.916,
+       4335.667,
+       4290.417,
+       4300.291,
+       4307.625,
+       4297.834,
+       4315,
+       4330.917,
+       4269.125,
+       4318.25,
+       4397.25
       ],
       "samples": 15,
       "unit": "ns"
      },
      "100000": {
-      "mad": 22.140000000000327,
-      "max": 4719.47541,
-      "median": 4316.66459,
-      "min": 4289.46667,
+      "mad": 7.767079999999623,
+      "max": 4644.02209,
+      "median": 4321.84542,
+      "min": 4295.07583,
       "raw": [
-       4303.53042,
-       4297.33291,
-       4289.46667,
-       4296.52542,
-       4719.47541,
-       4320.98333,
-       4354.54125,
-       4347.25625,
-       4424.24666,
-       4709.19958,
-       4309.47125,
-       4294.52459,
-       4310.16959,
-       4316.66459,
-       4624.57
+       4324.405,
+       4644.02209,
+       4322.83209,
+       4314.86625,
+       4311.98584,
+       4320.30583,
+       4584.98375,
+       4314.79084,
+       4314.07834,
+       4317.36458,
+       4295.07583,
+       4583.93417,
+       4332.46209,
+       4332.76917,
+       4321.84542
       ],
       "samples": 15,
       "unit": "ns"
      },
      "1000000": {
-      "mad": 3.62708400000065,
-      "max": 4416.961833,
-      "median": 4362.172292,
-      "min": 4343.016291,
+      "mad": 2.7201249999998254,
+      "max": 4521.276708,
+      "median": 4358.35225,
+      "min": 4355.632125,
       "raw": [
-       4343.016291,
-       4358.545208,
-       4362.172292,
-       4362.22875,
-       4416.961833
+       4521.276708,
+       4410.311208,
+       4358.046959,
+       4355.632125,
+       4358.35225
       ],
       "samples": 5,
       "unit": "ns"
      }
     },
     "loop_overhead": {
-     "mad": 0.0031962990760803223,
-     "max": 3.7641177773475647,
-     "median": 3.7336076498031616,
-     "min": 3.726765513420105,
+     "mad": 0.00401836633682251,
+     "max": 5.531507194042206,
+     "median": 3.754692792892456,
+     "min": 3.74330335855484,
      "raw": [
-      3.7347848415374756,
-      3.7312284111976624,
-      3.740360379219055,
-      3.7273144125938416,
-      3.726765513420105,
-      3.7313649654388428,
-      3.736803948879242,
-      3.730843484401703,
-      3.731176257133484,
-      3.7434126138687134,
-      3.7302374839782715,
-      3.7364140152931213,
-      3.7336076498031616,
-      3.7567268013954163,
-      3.7641177773475647
+      3.757019877433777,
+      3.7506744265556335,
+      3.7495270371437073,
+      3.75432026386261,
+      3.7616764903068542,
+      5.531507194042206,
+      3.793157637119293,
+      3.780543804168701,
+      3.74330335855484,
+      3.7564685344696045,
+      3.754692792892456,
+      3.758626639842987,
+      3.7525395154953003,
+      3.7504459619522095,
+      3.7507762908935547
      ],
      "samples": 15,
      "unit": "ns"
     },
     "oneshot": null,
     "prepare_cold": {
-     "mad": 542,
-     "max": 12917,
+     "mad": 459,
+     "max": 10000,
      "median": 5584,
-     "min": 4833,
+     "min": 4875,
      "raw": [
-      12917,
-      5750,
-      5042,
+      10000,
+      5625,
+      5125,
       5584,
-      4833
+      4875
      ],
      "samples": 5,
      "unit": "ns"
     },
     "prepare_warm": {
-     "mad": 14.2669677734375,
-     "max": 6607.11669921875,
-     "median": 4338.4678955078125,
-     "min": 4306.208312988281,
+     "mad": 11.43646240234375,
+     "max": 4386.637390136719,
+     "median": 4346.974670410156,
+     "min": 4331.3446044921875,
      "raw": [
-      4329.289733886719,
-      4327.728271484375,
-      4327.7130126953125,
-      4352.73486328125,
-      4340.634704589844,
-      4307.3450927734375,
-      4306.208312988281,
-      6607.11669921875,
-      4453.3233642578125,
-      4463.4984130859375,
-      4320.381164550781,
-      4314.9210205078125,
-      4338.582336425781,
-      4341.585754394531,
-      4338.4678955078125
+      4345.428466796875,
+      4337.715148925781,
+      4334.7879638671875,
+      4346.5245361328125,
+      4386.637390136719,
+      4363.9552001953125,
+      4360.130310058594,
+      4346.974670410156,
+      4348.248779296875,
+      4358.4111328125,
+      4371.9583740234375,
+      4355.962097167969,
+      4335.4644775390625,
+      4331.3446044921875,
+      4340.5634765625
      ],
      "samples": 15,
      "unit": "ns"
     },
     "scalar": {
-     "mad": 9.417236328125,
-     "max": 4445.470153808594,
-     "median": 4338.874816894531,
-     "min": 4321.558654785156,
+     "mad": 12.336669921875,
+     "max": 4599.202453613281,
+     "median": 4323.9237060546875,
+     "min": 4303.0294189453125,
      "raw": [
-      4334.6761474609375,
-      4333.5850830078125,
-      4355.618835449219,
-      4321.99609375,
-      4445.470153808594,
-      4374.6668701171875,
-      4338.874816894531,
-      4321.558654785156,
-      4335.4898681640625,
-      4348.5107421875,
-      4374.440490722656,
-      4348.292053222656,
-      4330.240905761719,
-      4330.16455078125,
-      4340.421081542969
+      4303.092956542969,
+      4323.514343261719,
+      4341.041564941406,
+      4338.0330810546875,
+      4318.628967285156,
+      4323.9237060546875,
+      4327.5604248046875,
+      4332.0465087890625,
+      4311.5870361328125,
+      4303.0294189453125,
+      4321.7010498046875,
+      4353.401184082031,
+      4316.3477783203125,
+      4366.999328613281,
+      4599.202453613281
      ],
      "samples": 15,
      "unit": "ns"
@@ -364,158 +364,158 @@
    "linear_speed": {
     "batch": {
      "1000": {
-      "mad": 16.541000000000167,
-      "max": 3785.125,
-      "median": 3733.666,
-      "min": 3695.5,
+      "mad": 9.416000000000167,
+      "max": 3815.25,
+      "median": 3773.458,
+      "min": 3716,
       "raw": [
-       3749.833,
-       3750.417,
-       3699.25,
-       3718.167,
-       3717.125,
-       3785.125,
-       3723.75,
-       3782.416,
-       3720,
-       3743.583,
-       3728.541,
-       3695.5,
-       3733.666,
-       3782.791,
-       3766.833
+       3815.25,
+       3781.166,
+       3773.458,
+       3776.542,
+       3733.166,
+       3784.875,
+       3742.084,
+       3769.25,
+       3757.083,
+       3776.708,
+       3776.459,
+       3764.042,
+       3716,
+       3794.542,
+       3772.583
       ],
       "samples": 15,
       "unit": "ns"
      },
      "100000": {
-      "mad": 23.48290999999972,
-      "max": 4178.3525,
-      "median": 3766.55583,
-      "min": 3737.18583,
+      "mad": 10.473749999999654,
+      "max": 4129.33875,
+      "median": 3745.77834,
+      "min": 3730.17709,
       "raw": [
-       3780.96084,
-       3762.01,
-       4125.34541,
-       3825.22042,
-       3743.07292,
-       3766.55583,
-       3793.43875,
-       3767.99542,
-       4178.3525,
-       3737.18583,
-       3737.66416,
-       3756.32541,
-       3749.15541,
-       3745.33125,
-       4164.84916
+       3767.59834,
+       3735.30459,
+       3740.41667,
+       3748.85958,
+       4080.20459,
+       3745.77834,
+       3739.11167,
+       3734.90959,
+       3730.17709,
+       4129.33875,
+       3767.49792,
+       3737.59333,
+       3782.01375,
+       3755.025,
+       3740.74042
       ],
       "samples": 15,
       "unit": "ns"
      },
      "1000000": {
-      "mad": 14.835083999999824,
-      "max": 3818.956042,
-      "median": 3804.120958,
-      "min": 3735.946708,
+      "mad": 12.372083000000202,
+      "max": 3833.742333,
+      "median": 3761.660208,
+      "min": 3739.702875,
       "raw": [
-       3818.956042,
-       3809.465875,
-       3804.120958,
-       3735.946708,
-       3778.318042
+       3758.785708,
+       3739.702875,
+       3761.660208,
+       3833.742333,
+       3774.032291
       ],
       "samples": 5,
       "unit": "ns"
      }
     },
     "loop_overhead": {
-     "mad": 0.00627589225769043,
-     "max": 5.864769220352173,
-     "median": 3.75356525182724,
-     "min": 3.734131634235382,
+     "mad": 0.0051757097244262695,
+     "max": 3.868415951728821,
+     "median": 3.750905394554138,
+     "min": 3.7378469705581665,
      "raw": [
-      3.734131634235382,
-      3.7598411440849304,
-      3.750185191631317,
-      3.7586092948913574,
-      3.7445152401924133,
-      3.76986962556839,
-      3.752663731575012,
-      3.75356525182724,
-      3.745049238204956,
-      3.759220242500305,
-      3.7486602663993835,
-      5.864769220352173,
-      3.7842591404914856,
-      3.8038119673728943,
-      3.749902069568634
+      3.7474210262298584,
+      3.7586589455604553,
+      3.868415951728821,
+      3.752020537853241,
+      3.742535948753357,
+      3.752470016479492,
+      3.740141808986664,
+      3.7378469705581665,
+      3.743628680706024,
+      3.832052171230316,
+      3.750905394554138,
+      3.753719210624695,
+      3.745729684829712,
+      3.7458564043045044,
+      3.7520751357078552
      ],
      "samples": 15,
      "unit": "ns"
     },
     "oneshot": null,
     "prepare_cold": {
-     "mad": 4959,
-     "max": 106250,
-     "median": 35500,
-     "min": 20917,
+     "mad": 3542,
+     "max": 105125,
+     "median": 34792,
+     "min": 19916,
      "raw": [
-      35500,
-      30750,
-      106250,
-      20917,
-      40459
+      36209,
+      31250,
+      105125,
+      34792,
+      19916
      ],
      "samples": 5,
      "unit": "ns"
     },
     "prepare_warm": {
-     "mad": 14.71453857421875,
-     "max": 4514.795959472656,
-     "median": 4425.916015625,
-     "min": 4407.366394042969,
+     "mad": 41.570068359375,
+     "max": 10454.783081054688,
+     "median": 4606.24951171875,
+     "min": 4551.414489746094,
      "raw": [
-      4447.435974121094,
-      4478.337585449219,
-      4514.795959472656,
-      4425.916015625,
-      4440.4805908203125,
-      4411.201477050781,
-      4407.366394042969,
-      4415.7435302734375,
-      4432.3323974609375,
-      4412.106872558594,
-      4416.3538818359375,
-      4469.991027832031,
-      4449.775695800781,
-      4410.479248046875,
-      4424.535095214844
+      10454.783081054688,
+      5158.7371826171875,
+      4654.688537597656,
+      4623.359680175781,
+      4606.24951171875,
+      4779.457092285156,
+      4555.071533203125,
+      4551.414489746094,
+      4623.20458984375,
+      4582.697509765625,
+      4564.679443359375,
+      4569.463073730469,
+      4574.968994140625,
+      4551.762878417969,
+      4622.74169921875
      ],
      "samples": 15,
      "unit": "ns"
     },
     "scalar": {
-     "mad": 51.8646240234375,
-     "max": 4775.739013671875,
-     "median": 3852.996826171875,
-     "min": 3754.0308227539062,
+     "mad": 75.5284423828125,
+     "max": 5767.679870605469,
+     "median": 3852.6840209960938,
+     "min": 3741.6178588867188,
      "raw": [
-      4775.739013671875,
-      3950.3377075195312,
-      3865.9896850585938,
-      3889.7476196289062,
-      3852.996826171875,
-      3902.7557373046875,
-      3864.0848999023438,
-      3875.08642578125,
-      3801.91552734375,
-      3801.1322021484375,
-      3786.6312866210938,
-      3760.41162109375,
-      3754.0308227539062,
-      3773.8291015625,
-      3756.8029174804688
+      3859.9345092773438,
+      3868.8328857421875,
+      3852.4984130859375,
+      3875.4247436523438,
+      3845.0698852539062,
+      3852.6840209960938,
+      3855.6340942382812,
+      5767.679870605469,
+      3986.7681274414062,
+      3928.2124633789062,
+      3768.9895629882812,
+      3767.8909301757812,
+      3759.5596313476562,
+      3741.6178588867188,
+      3743.158935546875
      ],
      "samples": 15,
      "unit": "ns"
@@ -532,14 +532,14 @@
  "semantics": {
   "plain": {
    "accuracy": {
-    "answered": 83,
-    "bit_identical": 56,
-    "cases": 307,
+    "answered": 62,
+    "bit_identical": 43,
+    "cases": 262,
     "max_ulp": 4409024035195715600,
     "median_ulp": 0,
-    "over_1_ulp": 27,
+    "over_1_ulp": 19,
     "tolerance_ulp": 4,
-    "unsupported": 224,
+    "unsupported": 200,
     "worst": [
      {
       "got": "5.684341886080802e-14",
@@ -561,18 +561,18 @@
      },
      {
       "got": "28.3495",
-      "id": "hw-018",
+      "id": "ind-007",
       "ulp": 6509108837,
       "want": "28.349523125"
      },
      {
-      "got": "28.3495",
-      "id": "ind-007",
-      "ulp": 6509108837,
-      "want": "28.349523125"
+      "got": "45.359199999999994",
+      "id": "hw-017",
+      "ulp": 5207287070,
+      "want": "45.359237"
      }
     ],
-    "wrong": 27
+    "wrong": 19
    },
    "cases": {
     "must_convert": [
@@ -635,7 +635,7 @@
      },
      {
       "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit s1, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3,",
+      "detail": "Error: cannot translate 's-1': a character is not part of a unit token",
       "id": "dv-base-008",
       "outcome": "unsupported"
      },
@@ -683,7 +683,7 @@
      },
      {
       "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit , use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3, c",
+      "detail": "Error: cannot translate 'Ω': a character is not part of a unit token",
       "id": "dv-base-016",
       "outcome": "unsupported"
      },
@@ -759,15 +759,6 @@
      {
       "category": "dimvexa_vector",
       "got": "1000",
-      "id": "dv-base-027",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "mt -> kg",
-      "want": "1000.0"
-     },
-     {
-      "category": "dimvexa_vector",
-      "got": "1000",
       "id": "dv-base-028",
       "outcome": "correct",
       "ulp": 0,
@@ -779,24 +770,6 @@
       "detail": "Error: Unsupported unit MJ, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3,",
       "id": "dv-base-029",
       "outcome": "unsupported"
-     },
-     {
-      "category": "temperature",
-      "got": "273.15",
-      "id": "dv-base-030",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "C -> K",
-      "want": "273.15"
-     },
-     {
-      "category": "temperature",
-      "got": "212",
-      "id": "dv-base-031",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "C -> F",
-      "want": "212.0"
      },
      {
       "category": "dimvexa_vector",
@@ -833,7 +806,7 @@
      },
      {
       "category": "temperature",
-      "detail": "Error: Unsupported unit delta_degF, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb,",
+      "detail": "Error: cannot translate 'ΔK': a character is not part of a unit token",
       "id": "dv-base-037",
       "outcome": "unsupported"
      },
@@ -971,7 +944,7 @@
      },
      {
       "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit , use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3, c",
+      "detail": "Error: Unsupported unit ‰, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3, ",
       "id": "dv-base-061",
       "outcome": "unsupported"
      },
@@ -983,12 +956,6 @@
       "ulp": 0,
       "used": "bar -> kPa",
       "want": "100.0"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit atm, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
-      "id": "dv-common-002",
-      "outcome": "unsupported"
      },
      {
       "category": "dimvexa_vector",
@@ -1019,12 +986,6 @@
      },
      {
       "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit lbf, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
-      "id": "dv-common-007",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
       "got": "6894.76000045014",
       "id": "dv-common-008",
       "outcome": "wrong_value",
@@ -1036,18 +997,6 @@
       "category": "dimvexa_vector",
       "detail": "Error: Unsupported unit lbf/in^2, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t",
       "id": "dv-common-009",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit cal_th, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, ",
-      "id": "dv-common-010",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit cal_IT, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, ",
-      "id": "dv-common-011",
       "outcome": "unsupported"
      },
      {
@@ -1076,24 +1025,6 @@
      },
      {
       "category": "dimvexa_vector",
-      "got": "25.399999187200024",
-      "id": "dv-common-016",
-      "outcome": "wrong_value",
-      "ulp": 228782854,
-      "used": "in -> mm",
-      "want": "25.4"
-     },
-     {
-      "category": "dimvexa_vector",
-      "got": "12",
-      "id": "dv-common-017",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "ft -> in",
-      "want": "12.0"
-     },
-     {
-      "category": "dimvexa_vector",
       "got": "3",
       "id": "dv-common-018",
       "outcome": "correct",
@@ -1109,24 +1040,6 @@
       "ulp": 226495025,
       "used": "mi -> m",
       "want": "1609.344"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit nmi, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
-      "id": "dv-common-020",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit ft_us_survey, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, l",
-      "id": "dv-common-021",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit mi_us_survey, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, l",
-      "id": "dv-common-022",
-      "outcome": "unsupported"
      },
      {
       "category": "dimvexa_vector",
@@ -1166,21 +1079,6 @@
      },
      {
       "category": "dimvexa_vector",
-      "got": "3.7854117954011186",
-      "id": "dv-common-028",
-      "outcome": "wrong_value",
-      "ulp": 25673037,
-      "used": "gal -> l",
-      "want": "3.785411784"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit gal_imp, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t,",
-      "id": "dv-common-029",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
       "got": "1",
       "id": "dv-common-030",
       "outcome": "correct",
@@ -1208,15 +1106,6 @@
      },
      {
       "category": "temperature",
-      "got": "0",
-      "id": "dv-common-034",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "F -> C",
-      "want": "0.0"
-     },
-     {
-      "category": "temperature",
       "got": "-40",
       "id": "dv-common-035",
       "outcome": "correct",
@@ -1235,12 +1124,6 @@
      },
      {
       "category": "temperature",
-      "detail": "Error: Unsupported unit delta_degF, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb,",
-      "id": "dv-common-037",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "temperature",
       "detail": "Error: Unsupported unit delta_degR, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb,",
       "id": "dv-common-038",
       "outcome": "unsupported"
@@ -1253,13 +1136,13 @@
      },
      {
       "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit °F, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3,",
+      "detail": "Error: cannot translate 'Δ°F': a character is not part of a unit token",
       "id": "dv-common-040",
       "outcome": "unsupported"
      },
      {
       "category": "dimvexa_vector",
-      "detail": "Error: Unsupported unit °R, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3,",
+      "detail": "Error: cannot translate 'Δ°R': a character is not part of a unit token",
       "id": "dv-common-041",
       "outcome": "unsupported"
      },
@@ -1288,6 +1171,12 @@
       "category": "dimvexa_vector",
       "detail": "Error: Unsupported unit yr_julian, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, ",
       "id": "dv-common-045",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "dimvexa_vector",
+      "detail": "Error: Unsupported unit ly, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3,",
+      "id": "dv-common-046",
       "outcome": "unsupported"
      },
      {
@@ -1775,30 +1664,6 @@
      },
      {
       "category": "si",
-      "got": "1000",
-      "id": "hw-001",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "km -> m",
-      "want": "1000.0"
-     },
-     {
-      "category": "si",
-      "got": "10",
-      "id": "hw-002",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "km/h -> m/s",
-      "want": "10.0"
-     },
-     {
-      "category": "si",
-      "detail": "Error: Unsupported unit MJ, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3,",
-      "id": "hw-003",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "si",
       "got": "10",
       "id": "hw-004",
       "outcome": "correct",
@@ -1810,12 +1675,6 @@
       "category": "si",
       "detail": "Error: Unsupported unit atm, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
       "id": "hw-005",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "si",
-      "detail": "Error: Unsupported unit m^3, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
-      "id": "hw-006",
       "outcome": "unsupported"
      },
      {
@@ -1838,15 +1697,6 @@
      },
      {
       "category": "si",
-      "got": "1000",
-      "id": "hw-009",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "mt -> kg",
-      "want": "1000.0"
-     },
-     {
-      "category": "si",
       "got": "39.37008",
       "id": "hw-010",
       "outcome": "wrong_value",
@@ -1861,45 +1711,6 @@
       "outcome": "unsupported"
      },
      {
-      "category": "si",
-      "detail": "Error: Unsupported unit N, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3, ",
-      "id": "hw-012",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "got": "25.399999187200024",
-      "id": "hw-013",
-      "outcome": "wrong_value",
-      "ulp": 228782854,
-      "used": "in -> mm",
-      "want": "25.4"
-     },
-     {
-      "category": "imperial_us",
-      "got": "0.3047999902464003",
-      "id": "hw-014",
-      "outcome": "wrong_value",
-      "ulp": 175705232,
-      "used": "ft -> m",
-      "want": "0.3048"
-     },
-     {
-      "category": "imperial_us",
-      "got": "1.6093439485009937",
-      "id": "hw-015",
-      "outcome": "wrong_value",
-      "ulp": 231930906,
-      "used": "mi -> km",
-      "want": "1.609344"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "Error: Unsupported unit nmi, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
-      "id": "hw-016",
-      "outcome": "unsupported"
-     },
-     {
       "category": "imperial_us",
       "got": "45.359199999999994",
       "id": "hw-017",
@@ -1907,21 +1718,6 @@
       "ulp": 5207287070,
       "used": "lb -> kg",
       "want": "45.359237"
-     },
-     {
-      "category": "imperial_us",
-      "got": "28.3495",
-      "id": "hw-018",
-      "outcome": "wrong_value",
-      "ulp": 6509108837,
-      "used": "oz -> g",
-      "want": "28.349523125"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "Error: Unsupported unit oz_troy, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t,",
-      "id": "hw-019",
-      "outcome": "unsupported"
      },
      {
       "category": "imperial_us",
@@ -1933,21 +1729,6 @@
       "category": "imperial_us",
       "detail": "Error: Unsupported unit ton_long, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t",
       "id": "hw-021",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "got": "3.7854117954011186",
-      "id": "hw-022",
-      "outcome": "wrong_value",
-      "ulp": 25673037,
-      "used": "gal -> l",
-      "want": "3.785411784"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "Error: Unsupported unit gal_imp, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t,",
-      "id": "hw-023",
       "outcome": "unsupported"
      },
      {
@@ -1970,66 +1751,9 @@
      },
      {
       "category": "imperial_us",
-      "detail": "Error: Unsupported unit ft_us_survey, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, l",
-      "id": "hw-027",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
       "detail": "Error: Unsupported unit mi_us_survey, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, l",
       "id": "hw-028",
       "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "Error: Unsupported unit cal_th, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, ",
-      "id": "hw-029",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "Error: Unsupported unit cal_IT, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, ",
-      "id": "hw-030",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "Error: Unsupported unit Btu, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
-      "id": "hw-031",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "Error: Unsupported unit Btu_th, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, ",
-      "id": "hw-032",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "Error: Unsupported unit hp_mech, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t,",
-      "id": "hw-033",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "Error: Unsupported unit hp_metric, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, ",
-      "id": "hw-034",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "Error: Unsupported unit lbf, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
-      "id": "hw-035",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "pressure",
-      "got": "6894.76000045014",
-      "id": "hw-036",
-      "outcome": "wrong_value",
-      "ulp": 2976687795,
-      "used": "psi -> Pa",
-      "want": "6894.757293168362"
      },
      {
       "category": "pressure",
@@ -2051,18 +1775,6 @@
      },
      {
       "category": "pressure",
-      "detail": "Error: Unsupported unit mmHg, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm",
-      "id": "hw-039",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "pressure",
-      "detail": "Error: Unsupported unit atm, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
-      "id": "hw-040",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "pressure",
       "detail": "Error: Unsupported unit atm, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
       "id": "hw-041",
       "outcome": "unsupported"
@@ -2081,12 +1793,6 @@
      },
      {
       "category": "process",
-      "detail": "Error: Unsupported unit kmol/h, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, ",
-      "id": "hw-044",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
       "detail": "Error: Unsupported unit lbmol/h, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t,",
       "id": "hw-045",
       "outcome": "unsupported"
@@ -2099,26 +1805,8 @@
      },
      {
       "category": "process",
-      "detail": "Error: Unsupported unit cP, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3,",
-      "id": "hw-047",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
-      "detail": "Error: Unsupported unit cSt, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
-      "id": "hw-048",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
       "detail": "Error: Unsupported unit cSt, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
       "id": "hw-049",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
-      "detail": "Error: Unsupported unit W/(m.K), use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t,",
-      "id": "hw-050",
       "outcome": "unsupported"
      },
      {
@@ -2131,12 +1819,6 @@
       "category": "process",
       "detail": "Error: Unsupported unit kJ/(kg.K), use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, ",
       "id": "hw-052",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
-      "detail": "Error: Unsupported unit Btu/(lb.delta_degF), use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt",
-      "id": "hw-053",
       "outcome": "unsupported"
      },
      {
@@ -2172,50 +1854,8 @@
      {
       "category": "process",
       "detail": "Error: Unsupported unit bbl, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
-      "id": "hw-059",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
-      "detail": "Error: Unsupported unit bbl, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3",
       "id": "hw-060",
       "outcome": "unsupported"
-     },
-     {
-      "category": "temperature",
-      "got": "273.15",
-      "id": "hw-061",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "C -> K",
-      "want": "273.15"
-     },
-     {
-      "category": "temperature",
-      "got": "212",
-      "id": "hw-062",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "C -> F",
-      "want": "212.0"
-     },
-     {
-      "category": "temperature",
-      "got": "-40",
-      "id": "hw-063",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "C -> F",
-      "want": "-40.0"
-     },
-     {
-      "category": "temperature",
-      "got": "0",
-      "id": "hw-064",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "F -> C",
-      "want": "0.0"
      },
      {
       "category": "temperature",
@@ -2234,15 +1874,6 @@
       "ulp": 6,
       "used": "K -> C",
       "want": "26.85"
-     },
-     {
-      "category": "temperature",
-      "got": "273.15",
-      "id": "hw-067",
-      "outcome": "correct",
-      "ulp": 0,
-      "used": "R -> K",
-      "want": "273.15"
      },
      {
       "category": "temperature",
@@ -2350,6 +1981,42 @@
       "category": "compound",
       "detail": "Error: Unsupported unit psi.in^2, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t",
       "id": "hw-083",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "dimensionless",
+      "detail": "Error: Unsupported unit mg/kg, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, m",
+      "id": "hw-084",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "dimensionless",
+      "detail": "Error: Unsupported unit %, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3, ",
+      "id": "hw-085",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "dimensionless",
+      "detail": "Error: Unsupported unit %, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3, ",
+      "id": "hw-086",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "dimensionless",
+      "detail": "Error: Unsupported unit %, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm3, ",
+      "id": "hw-087",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "limit",
+      "detail": "Error: Unsupported unit ly^3, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, mm",
+      "id": "hw-088",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "limit",
+      "detail": "Error: Unsupported unit psi^3, use one of: mm, cm, m, km, in, yd, ft-us, ft, mi, mm2, cm2, m2, ha, km2, in2, yd2, ft2, ac, mi2, mcg, mg, g, kg, mt, oz, lb, t, m",
+      "id": "hw-089",
       "outcome": "unsupported"
      },
      {
@@ -2844,6 +2511,22 @@
       "outcome": "refused"
      },
      {
+      "category": "kind",
+      "got": "6.283185307179586",
+      "group": "other",
+      "id": "ref-031",
+      "outcome": "silently_accepted",
+      "why_it_should_refuse": "a cycle rate and an angle per time differ by 2 pi per cycle; which one is meant is not for the library to guess"
+     },
+     {
+      "category": "kind",
+      "got": "0.15915494309189535",
+      "group": "other",
+      "id": "ref-032",
+      "outcome": "silently_accepted",
+      "why_it_should_refuse": "an angle per time is not a cycle rate (factor 2 pi)"
+     },
+     {
       "category": "dimension",
       "detail": "Error: Cannot convert incompatible measures of time and length",
       "group": "other",
@@ -2894,6 +2577,15 @@
       "W/(m2.K)",
       "mol/L",
       "kg/(m2.s)"
+     ]
+    },
+    "dimensionless": {
+     "known": 7,
+     "total": 10,
+     "unknown": [
+      "%",
+      "permille",
+      "ratio"
      ]
     },
     "dimvexa_seed_table": {
@@ -3136,17 +2828,23 @@
       "unsupported": 14,
       "wrong_value": 1
      },
+     "dimensionless": {
+      "correct": 0,
+      "total": 4,
+      "unsupported": 4,
+      "wrong_value": 0
+     },
      "dimvexa_vector": {
-      "correct": 19,
-      "total": 167,
-      "unsupported": 143,
-      "wrong_value": 5
+      "correct": 17,
+      "total": 156,
+      "unsupported": 136,
+      "wrong_value": 3
      },
      "imperial_us": {
       "correct": 0,
-      "total": 23,
-      "unsupported": 17,
-      "wrong_value": 6
+      "total": 7,
+      "unsupported": 6,
+      "wrong_value": 1
      },
      "independent": {
       "correct": 17,
@@ -3154,35 +2852,41 @@
       "unsupported": 15,
       "wrong_value": 8
      },
+     "limit": {
+      "correct": 0,
+      "total": 2,
+      "unsupported": 2,
+      "wrong_value": 0
+     },
      "pressure": {
       "correct": 0,
-      "total": 7,
-      "unsupported": 4,
-      "wrong_value": 3
+      "total": 4,
+      "unsupported": 2,
+      "wrong_value": 2
      },
      "process": {
       "correct": 0,
-      "total": 18,
-      "unsupported": 18,
+      "total": 12,
+      "unsupported": 12,
       "wrong_value": 0
      },
      "si": {
-      "correct": 6,
-      "total": 12,
-      "unsupported": 5,
+      "correct": 3,
+      "total": 6,
+      "unsupported": 2,
       "wrong_value": 1
      },
      "temperature": {
-      "correct": 12,
-      "total": 23,
-      "unsupported": 8,
+      "correct": 4,
+      "total": 14,
+      "unsupported": 7,
       "wrong_value": 3
      }
     },
-    "correct": 56,
-    "total": 307,
-    "unsupported": 224,
-    "wrong_value": 27
+    "correct": 43,
+    "total": 262,
+    "unsupported": 200,
+    "wrong_value": 19
    },
    "must_refuse": {
     "by_category": {
@@ -3201,8 +2905,8 @@
      "kind": {
       "not_applicable": 3,
       "refused": 2,
-      "silently_accepted": 0,
-      "total": 5
+      "silently_accepted": 2,
+      "total": 7
      },
      "missing_context": {
       "not_applicable": 0,
@@ -3221,35 +2925,35 @@
      "other": {
       "not_applicable": 3,
       "refused": 17,
-      "silently_accepted": 0,
-      "total": 20
+      "silently_accepted": 2,
+      "total": 22
      }
     },
     "not_applicable": 3,
     "refused": 25,
-    "silently_accepted": 2,
-    "total": 30
+    "silently_accepted": 4,
+    "total": 32
    }
   }
  },
  "startup": {
   "import_ms": {
-   "interpreter_baseline_ms": 26.798792,
-   "mad": 2.066500000000005,
-   "max": 34.044417,
-   "median": 10.051208000000003,
-   "min": 5.665708000000002,
+   "interpreter_baseline_ms": 26.495167,
+   "mad": 3.2077910000000003,
+   "max": 24.657916000000004,
+   "median": 9.178166000000001,
+   "min": 5.600542000000001,
    "raw": [
-    34.044417,
-    7.984707999999998,
-    10.119125000000004,
-    5.665708000000002,
-    10.051208000000003
+    24.657916000000004,
+    9.178166000000001,
+    5.970375000000001,
+    10.189667000000004,
+    5.600542000000001
    ],
    "samples": 5,
    "unit": "ms"
   },
   "package_bytes": 108230,
-  "peak_rss_kb": 94016
+  "peak_rss_kb": 95312
  }
 }

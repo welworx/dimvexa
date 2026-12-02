@@ -1,6 +1,6 @@
 {
- "corpus_id": "f6bba253b2a0c529",
- "date_utc": "2026-12-02T08:42:05Z",
+ "corpus_id": "b7785ce6a800dbaa",
+ "date_utc": "2026-12-02T10:07:12Z",
  "fixture": false,
  "kind": "library",
  "library": {
@@ -37,48 +37,48 @@
     "batch": {
      "1000": {
       "mad": 0,
-      "max": 0.125,
+      "max": 0.167,
       "median": 0.125,
       "min": 0.125,
-      "raw": [0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125],
+      "raw": [0.166, 0.125, 0.167, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125],
       "samples": 15,
       "unit": "ns"
      },
      "100000": {
-      "mad": 0.008750000000000008,
-      "max": 0.20667,
-      "median": 0.16625,
-      "min": 0.15708,
-      "raw": [0.15709, 0.20667, 0.17875, 0.16167, 0.16166, 0.17792, 0.15709, 0.1575, 0.15708, 0.15875, 0.16625, 0.18542, 0.17416, 0.16708, 0.16792],
+      "mad": 0.000010000000000010001,
+      "max": 0.15667,
+      "median": 0.15584,
+      "min": 0.15583,
+      "raw": [0.15583, 0.15583, 0.15625, 0.15583, 0.15625, 0.15584, 0.15584, 0.15625, 0.15583, 0.15583, 0.15583, 0.15667, 0.15584, 0.15625, 0.15583],
       "samples": 15,
       "unit": "ns"
      },
      "1000000": {
-      "mad": 0.00008299999999999974,
-      "max": 0.157542,
-      "median": 0.157459,
-      "min": 0.157125,
-      "raw": [0.1575, 0.157125, 0.157542, 0.157125, 0.157459],
+      "mad": 0.0000830000000000275,
+      "max": 0.159458,
+      "median": 0.156458,
+      "min": 0.156166,
+      "raw": [0.156541, 0.159458, 0.156458, 0.156166, 0.156375],
       "samples": 5,
       "unit": "ns"
      }
     },
     "loop_overhead": {
-     "mad": 0.0006702393293380737,
-     "max": 0.30030154436826706,
-     "median": 0.2955508753657341,
-     "min": 0.2895410433411598,
-     "raw": [0.30030154436826706, 0.29652565717697144, 0.29859505593776703, 0.294880636036396, 0.2955508753657341, 0.295933336019516, 0.2956421449780464, 0.29558998346328735, 0.29773326963186264, 0.2954142764210701, 0.2951985225081444, 0.29387200623750687, 0.2895410433411598, 0.2948852851986885, 0.2901001572608948],
+     "mad": 0.00039643049240112305,
+     "max": 0.313805416226387,
+     "median": 0.28789183124899864,
+     "min": 0.2871171273291111,
+     "raw": [0.2923749089241028, 0.313805416226387, 0.28828826174139977, 0.28789183124899864, 0.28725868836045265, 0.28736330568790436, 0.28764766827225685, 0.2871171273291111, 0.28784045204520226, 0.2880295105278492, 0.2878749147057533, 0.2882215194404125, 0.2878881059587002, 0.2886544279754162, 0.2884441055357456],
      "samples": 15,
      "unit": "ns"
     },
     "oneshot": null,
     "scalar": {
-     "mad": 0.0016866326332092285,
-     "max": 0.49180878698825836,
-     "median": 0.4597737789154053,
-     "min": 0.45753611624240875,
-     "raw": [0.45753611624240875, 0.4583364352583885, 0.49180878698825836, 0.48858827352523804, 0.4597737789154053, 0.4597582519054413, 0.4669216722249985, 0.45972131192684174, 0.4583798944950104, 0.46416527032852173, 0.4625686779618263, 0.45808714628219604, 0.458437018096447, 0.46028414368629456, 0.4618164822459221],
+     "mad": 0.0007220804691314697,
+     "max": 0.45975732058286667,
+     "median": 0.4583069384098053,
+     "min": 0.4568633958697319,
+     "raw": [0.45975732058286667, 0.45865246653556824, 0.457949623465538, 0.458432674407959, 0.4580933600664139, 0.4581032991409302, 0.45963314175605774, 0.4593140110373497, 0.4593956619501114, 0.4583069384098053, 0.4568633958697319, 0.45908552408218384, 0.4582693800330162, 0.45758485794067383, 0.45711640268564224],
      "samples": 15,
      "unit": "ns"
     }
@@ -90,49 +90,49 @@
    "linear_pressure": {
     "batch": {
      "1000": {
-      "mad": 0.0010000000000000009,
-      "max": 0.167,
+      "mad": 0.04100000000000001,
+      "max": 0.209,
       "median": 0.166,
       "min": 0.125,
-      "raw": [0.167, 0.167, 0.125, 0.167, 0.167, 0.125, 0.167, 0.167, 0.125, 0.125, 0.166, 0.167, 0.125, 0.125, 0.125],
+      "raw": [0.209, 0.208, 0.125, 0.167, 0.167, 0.125, 0.125, 0.166, 0.167, 0.125, 0.125, 0.167, 0.166, 0.125, 0.125],
       "samples": 15,
       "unit": "ns"
      },
      "100000": {
-      "mad": 0.00249000000000002,
-      "max": 0.17208,
-      "median": 0.16584,
-      "min": 0.16,
-      "raw": [0.16833, 0.17208, 0.16, 0.16125, 0.16042, 0.16541, 0.16667, 0.17, 0.16542, 0.16667, 0.16959, 0.16584, 0.16583, 0.16667, 0.16083],
+      "mad": 0.0024899999999999922,
+      "max": 0.17375,
+      "median": 0.16792,
+      "min": 0.16416,
+      "raw": [0.17375, 0.16959, 0.16792, 0.16416, 0.16417, 0.16625, 0.16542, 0.16833, 0.16416, 0.17, 0.16792, 0.17042, 0.17375, 0.16584, 0.17041],
       "samples": 15,
       "unit": "ns"
      },
      "1000000": {
-      "mad": 0.0007500000000000007,
-      "max": 0.170542,
-      "median": 0.169292,
-      "min": 0.166875,
-      "raw": [0.166875, 0.170542, 0.168542, 0.17, 0.169292],
+      "mad": 0.0011660000000000004,
+      "max": 0.1735,
+      "median": 0.170084,
+      "min": 0.16225,
+      "raw": [0.16225, 0.1735, 0.170084, 0.17125, 0.169625],
       "samples": 5,
       "unit": "ns"
      }
     },
     "loop_overhead": {
-     "mad": 0.0014291182160377502,
-     "max": 0.393451813608408,
-     "median": 0.2944890074431896,
-     "min": 0.2881937325000763,
-     "raw": [0.2883838787674904, 0.29374100267887115, 0.2915607765316963, 0.29398733749985695, 0.29591812565922737, 0.29471299052238464, 0.2948036417365074, 0.2946900203824043, 0.2975231036543846, 0.393451813608408, 0.3008951097726822, 0.2881937325000763, 0.2934381701052189, 0.2918032296001911, 0.2944890074431896],
+     "mad": 0.0006910376250743866,
+     "max": 0.4006619565188885,
+     "median": 0.28773195296525955,
+     "min": 0.28600994125008583,
+     "raw": [0.28949355334043503, 0.2882732078433037, 0.28739823028445244, 0.2880523279309273, 0.2879449166357517, 0.28600994125008583, 0.28704091534018517, 0.28711386770009995, 0.2874936908483505, 0.4006619565188885, 0.30018265172839165, 0.29111575707793236, 0.2869015261530876, 0.2868841402232647, 0.28773195296525955],
      "samples": 15,
      "unit": "ns"
     },
     "oneshot": null,
     "scalar": {
-     "mad": 0.46034933626651764,
-     "max": 1.7407328486442566,
-     "median": 0.9466276243329048,
-     "min": 0.477917805314064,
-     "raw": [0.4850691184401512, 0.4862782880663872, 0.9795809164643288, 0.7561842575669289, 0.4867849200963974, 0.477917805314064, 0.4803799092769623, 1.005362719297409, 1.4122426509857178, 0.9466276243329048, 0.8559456765651703, 1.4366889372467995, 1.7407328486442566, 1.4485297724604607, 1.130286917090416],
+     "mad": 0.3439451903104782,
+     "max": 1.5919003635644913,
+     "median": 0.8512387648224831,
+     "min": 0.47821521013975143,
+     "raw": [0.8512387648224831, 0.8119012489914894, 1.1951839551329613, 1.0277281254529953, 0.49203479290008545, 0.5503973588347435, 1.202556923031807, 0.8450532332062721, 0.5706390365958214, 1.5919003635644913, 1.359128698706627, 0.9765829890966415, 1.5588045790791512, 0.47821521013975143, 0.4820150062441826],
      "samples": 15,
      "unit": "ns"
     }
@@ -144,45 +144,45 @@
       "max": 0.125,
       "median": 0.125,
       "min": 0.083,
-      "raw": [0.125, 0.084, 0.125, 0.125, 0.125, 0.083, 0.125, 0.084, 0.125, 0.125, 0.083, 0.125, 0.083, 0.125, 0.125],
+      "raw": [0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.083, 0.125, 0.083, 0.125, 0.084, 0.125, 0.083, 0.125, 0.083],
       "samples": 15,
       "unit": "ns"
      },
      "100000": {
-      "mad": 0.0004099999999999937,
-      "max": 0.15875,
+      "mad": 0.0004200000000000037,
+      "max": 0.16,
       "median": 0.15709,
       "min": 0.15666,
-      "raw": [0.15708, 0.1575, 0.15666, 0.15708, 0.15708, 0.15708, 0.15708, 0.1575, 0.1575, 0.1575, 0.15875, 0.1575, 0.15667, 0.1575, 0.15709],
+      "raw": [0.15917, 0.15709, 0.15709, 0.15667, 0.15666, 0.15667, 0.15792, 0.15708, 0.15708, 0.15917, 0.1575, 0.15667, 0.16, 0.15667, 0.15709],
       "samples": 15,
       "unit": "ns"
      },
      "1000000": {
-      "mad": 0.0005000000000000004,
-      "max": 0.160625,
-      "median": 0.157375,
-      "min": 0.156792,
-      "raw": [0.157459, 0.156875, 0.160625, 0.156792, 0.157375],
+      "mad": 0.00020799999999998597,
+      "max": 0.157417,
+      "median": 0.157042,
+      "min": 0.156834,
+      "raw": [0.157042, 0.157417, 0.157, 0.157375, 0.156834],
       "samples": 5,
       "unit": "ns"
      }
     },
     "loop_overhead": {
-     "mad": 0.0005126893520355225,
-     "max": 0.4093407951295376,
-     "median": 0.29579006507992744,
-     "min": 0.2899783030152321,
-     "raw": [0.29592573270201683, 0.29782500863075256, 0.2961459867656231, 0.2960599958896637, 0.2954794690012932, 0.4093407951295376, 0.30083348974585533, 0.2957630604505539, 0.2952003851532936, 0.2952773757278919, 0.2899783030152321, 0.29182806611061096, 0.29359152540564537, 0.29579006507992744, 0.2960045821964741],
+     "mad": 0.00047124549746513367,
+     "max": 0.391361303627491,
+     "median": 0.2879624553024769,
+     "min": 0.2872830592095852,
+     "raw": [0.2886800393462181, 0.28828640282154083, 0.2872830592095852, 0.2914206124842167, 0.2879624553024769, 0.391361303627491, 0.29151327908039093, 0.2882109619677067, 0.28834352269768715, 0.2874011807143688, 0.28762655705213547, 0.2874278761446476, 0.28749120980501175, 0.28769703209400177, 0.2879258245229721],
      "samples": 15,
      "unit": "ns"
     },
     "oneshot": null,
     "scalar": {
-     "mad": 0.06678172200918198,
-     "max": 0.8375287652015686,
-     "median": 0.5456566214561462,
-     "min": 0.39342697709798813,
-     "raw": [0.6340751424431801, 0.39342697709798813, 0.4564303234219551, 0.6039670407772064, 0.5046989098191261, 0.49274756014347076, 0.4969155415892601, 0.6124383434653282, 0.6582761853933334, 0.60530224442482, 0.4064030945301056, 0.3949422389268875, 0.8375287652015686, 0.5456566214561462, 0.5520501509308815],
+     "mad": 0.0026887357234954834,
+     "max": 1.0734802708029747,
+     "median": 0.3910626620054245,
+     "min": 0.3868884742259979,
+     "raw": [0.39298925548791885, 0.39059731364250183, 0.4402318373322487, 0.9003228768706322, 1.0734802708029747, 0.9003666564822197, 0.3868884742259979, 0.388373926281929, 0.3913349211215973, 0.3910626620054245, 0.38996369391679764, 0.3909204751253128, 0.7178938686847687, 0.3906767815351486, 0.3881528973579407],
      "samples": 15,
      "unit": "ns"
     }
@@ -198,16 +198,16 @@
  "semantics": {
   "typed": {
    "accuracy": {
-    "answered": 33,
-    "bit_identical": 14,
-    "cases": 307,
+    "answered": 21,
+    "bit_identical": 8,
+    "cases": 262,
     "max_ulp": 4409024035195715600,
     "median_ulp": 4,
-    "over_1_ulp": 18,
+    "over_1_ulp": 12,
     "tolerance_ulp": 4,
-    "unsupported": 274,
+    "unsupported": 241,
     "worst": [],
-    "wrong": 15
+    "wrong": 9
    },
    "cases": {
     "must_convert": [
@@ -372,12 +372,6 @@
      {
       "category": "dimvexa_vector",
       "detail": "no typed unit pair compiled for this request",
-      "id": "dv-base-027",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
       "id": "dv-base-028",
       "outcome": "unsupported"
      },
@@ -386,22 +380,6 @@
       "detail": "no typed unit pair compiled for this request",
       "id": "dv-base-029",
       "outcome": "unsupported"
-     },
-     {
-      "category": "temperature",
-      "got": "273.15",
-      "id": "dv-base-030",
-      "outcome": "correct",
-      "ulp": 0,
-      "want": "273.15"
-     },
-     {
-      "category": "temperature",
-      "got": "211.99999999999983",
-      "id": "dv-base-031",
-      "outcome": "wrong_value",
-      "ulp": 6,
-      "want": "212.0"
      },
      {
       "category": "dimvexa_vector",
@@ -582,12 +560,6 @@
      {
       "category": "dimvexa_vector",
       "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-002",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
       "id": "dv-common-003",
       "outcome": "unsupported"
      },
@@ -611,12 +583,6 @@
      },
      {
       "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-007",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
       "got": "6894.757889515779",
       "id": "dv-common-008",
       "outcome": "wrong_value",
@@ -627,18 +593,6 @@
       "category": "dimvexa_vector",
       "detail": "no typed unit pair compiled for this request",
       "id": "dv-common-009",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-010",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-011",
       "outcome": "unsupported"
      },
      {
@@ -668,18 +622,6 @@
      {
       "category": "dimvexa_vector",
       "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-016",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-017",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
       "id": "dv-common-018",
       "outcome": "unsupported"
      },
@@ -687,24 +629,6 @@
       "category": "dimvexa_vector",
       "detail": "no typed unit pair compiled for this request",
       "id": "dv-common-019",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-020",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-021",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-022",
       "outcome": "unsupported"
      },
      {
@@ -740,18 +664,6 @@
      {
       "category": "dimvexa_vector",
       "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-028",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-029",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "dimvexa_vector",
-      "detail": "no typed unit pair compiled for this request",
       "id": "dv-common-030",
       "outcome": "unsupported"
      },
@@ -775,14 +687,6 @@
      },
      {
       "category": "temperature",
-      "got": "5.684341886080802e-14",
-      "id": "dv-common-034",
-      "outcome": "wrong_value",
-      "ulp": 4409024035195715600,
-      "want": "0.0"
-     },
-     {
-      "category": "temperature",
       "got": "-39.99999999999997",
       "id": "dv-common-035",
       "outcome": "correct",
@@ -793,12 +697,6 @@
       "category": "temperature",
       "detail": "no typed unit pair compiled for this request",
       "id": "dv-common-036",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "temperature",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "dv-common-037",
       "outcome": "unsupported"
      },
      {
@@ -847,6 +745,12 @@
       "category": "dimvexa_vector",
       "detail": "no typed unit pair compiled for this request",
       "id": "dv-common-045",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "dimvexa_vector",
+      "detail": "no typed unit pair compiled for this request",
+      "id": "dv-common-046",
       "outcome": "unsupported"
      },
      {
@@ -1331,28 +1235,6 @@
      },
      {
       "category": "si",
-      "got": "1000.0",
-      "id": "hw-001",
-      "outcome": "correct",
-      "ulp": 0,
-      "want": "1000.0"
-     },
-     {
-      "category": "si",
-      "got": "10.0",
-      "id": "hw-002",
-      "outcome": "correct",
-      "ulp": 0,
-      "want": "10.0"
-     },
-     {
-      "category": "si",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-003",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "si",
       "detail": "no typed unit pair compiled for this request",
       "id": "hw-004",
       "outcome": "unsupported"
@@ -1361,12 +1243,6 @@
       "category": "si",
       "detail": "no typed unit pair compiled for this request",
       "id": "hw-005",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "si",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-006",
       "outcome": "unsupported"
      },
      {
@@ -1384,12 +1260,6 @@
      {
       "category": "si",
       "detail": "no typed unit pair compiled for this request",
-      "id": "hw-009",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "si",
-      "detail": "no typed unit pair compiled for this request",
       "id": "hw-010",
       "outcome": "unsupported"
      },
@@ -1397,40 +1267,6 @@
       "category": "si",
       "detail": "no typed unit pair compiled for this request",
       "id": "hw-011",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "si",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-012",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-013",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "got": "0.3048",
-      "id": "hw-014",
-      "outcome": "correct",
-      "ulp": 0,
-      "want": "0.3048"
-     },
-     {
-      "category": "imperial_us",
-      "got": "1.609344",
-      "id": "hw-015",
-      "outcome": "correct",
-      "ulp": 0,
-      "want": "1.609344"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-016",
       "outcome": "unsupported"
      },
      {
@@ -1444,18 +1280,6 @@
      {
       "category": "imperial_us",
       "detail": "no typed unit pair compiled for this request",
-      "id": "hw-018",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-019",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
       "id": "hw-020",
       "outcome": "unsupported"
      },
@@ -1463,18 +1287,6 @@
       "category": "imperial_us",
       "detail": "no typed unit pair compiled for this request",
       "id": "hw-021",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-022",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-023",
       "outcome": "unsupported"
      },
      {
@@ -1498,64 +1310,8 @@
      {
       "category": "imperial_us",
       "detail": "no typed unit pair compiled for this request",
-      "id": "hw-027",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
       "id": "hw-028",
       "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-029",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-030",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-031",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-032",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-033",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-034",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "imperial_us",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-035",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "pressure",
-      "got": "6894.757889515779",
-      "id": "hw-036",
-      "outcome": "wrong_value",
-      "ulp": 655690920,
-      "want": "6894.757293168362"
      },
      {
       "category": "pressure",
@@ -1567,18 +1323,6 @@
       "category": "pressure",
       "detail": "no typed unit pair compiled for this request",
       "id": "hw-038",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "pressure",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-039",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "pressure",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-040",
       "outcome": "unsupported"
      },
      {
@@ -1602,12 +1346,6 @@
      {
       "category": "process",
       "detail": "no typed unit pair compiled for this request",
-      "id": "hw-044",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
-      "detail": "no typed unit pair compiled for this request",
       "id": "hw-045",
       "outcome": "unsupported"
      },
@@ -1620,25 +1358,7 @@
      {
       "category": "process",
       "detail": "no typed unit pair compiled for this request",
-      "id": "hw-047",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-048",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
-      "detail": "no typed unit pair compiled for this request",
       "id": "hw-049",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-050",
       "outcome": "unsupported"
      },
      {
@@ -1651,12 +1371,6 @@
       "category": "process",
       "detail": "no typed unit pair compiled for this request",
       "id": "hw-052",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-053",
       "outcome": "unsupported"
      },
      {
@@ -1692,46 +1406,8 @@
      {
       "category": "process",
       "detail": "no typed unit pair compiled for this request",
-      "id": "hw-059",
-      "outcome": "unsupported"
-     },
-     {
-      "category": "process",
-      "detail": "no typed unit pair compiled for this request",
       "id": "hw-060",
       "outcome": "unsupported"
-     },
-     {
-      "category": "temperature",
-      "got": "273.15",
-      "id": "hw-061",
-      "outcome": "correct",
-      "ulp": 0,
-      "want": "273.15"
-     },
-     {
-      "category": "temperature",
-      "got": "211.99999999999983",
-      "id": "hw-062",
-      "outcome": "wrong_value",
-      "ulp": 6,
-      "want": "212.0"
-     },
-     {
-      "category": "temperature",
-      "got": "-40.000000000000114",
-      "id": "hw-063",
-      "outcome": "wrong_value",
-      "ulp": 16,
-      "want": "-40.0"
-     },
-     {
-      "category": "temperature",
-      "got": "5.684341886080802e-14",
-      "id": "hw-064",
-      "outcome": "wrong_value",
-      "ulp": 4409024035195715600,
-      "want": "0.0"
      },
      {
       "category": "temperature",
@@ -1748,12 +1424,6 @@
       "outcome": "wrong_value",
       "ulp": 6,
       "want": "26.85"
-     },
-     {
-      "category": "temperature",
-      "detail": "no typed unit pair compiled for this request",
-      "id": "hw-067",
-      "outcome": "unsupported"
      },
      {
       "category": "temperature",
@@ -1851,6 +1521,42 @@
       "category": "compound",
       "detail": "no typed unit pair compiled for this request",
       "id": "hw-083",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "dimensionless",
+      "detail": "no typed unit pair compiled for this request",
+      "id": "hw-084",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "dimensionless",
+      "detail": "no typed unit pair compiled for this request",
+      "id": "hw-085",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "dimensionless",
+      "detail": "no typed unit pair compiled for this request",
+      "id": "hw-086",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "dimensionless",
+      "detail": "no typed unit pair compiled for this request",
+      "id": "hw-087",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "limit",
+      "detail": "no typed unit pair compiled for this request",
+      "id": "hw-088",
+      "outcome": "unsupported"
+     },
+     {
+      "category": "limit",
+      "detail": "no typed unit pair compiled for this request",
+      "id": "hw-089",
       "outcome": "unsupported"
      },
      {
@@ -2272,6 +1978,18 @@
       "outcome": "not_applicable"
      },
      {
+      "category": "kind",
+      "detail": "uom has no string interface: the programmer picks types at compile time",
+      "id": "ref-031",
+      "outcome": "not_applicable"
+     },
+     {
+      "category": "kind",
+      "detail": "uom has no string interface: the programmer picks types at compile time",
+      "id": "ref-032",
+      "outcome": "not_applicable"
+     },
+     {
       "category": "dimension",
       "detail": "uom has no string interface: the programmer picks types at compile time",
       "id": "ref-026",
@@ -2308,6 +2026,11 @@
      "known": 2,
      "total": 11,
      "unknown": ["kg/m3", "g/cm3", "lb/ft3", "N/m2", "J/(mol.K)", "kg.m2/s2", "W/(m2.K)", "mol/L", "kg/(m2.s)"]
+    },
+    "dimensionless": {
+     "known": 0,
+     "total": 10,
+     "unknown": ["%", "permille", "ppm", "ratio", "rad", "deg", "arcmin", "arcsec", "grad", "Hz"]
     },
     "dimvexa_seed_table": {
      "known": 10,
@@ -2348,18 +2071,18 @@
    "must_convert": {
     "by_category": {
     },
-    "correct": 18,
-    "total": 307,
-    "unsupported": 274,
-    "wrong_value": 15
+    "correct": 12,
+    "total": 262,
+    "unsupported": 241,
+    "wrong_value": 9
    },
    "must_refuse": {
     "by_category": {
     },
-    "not_applicable": 30,
+    "not_applicable": 32,
     "refused": 0,
     "silently_accepted": 0,
-    "total": 30
+    "total": 32
    }
   }
  },
