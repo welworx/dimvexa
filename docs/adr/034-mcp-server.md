@@ -1,6 +1,6 @@
 # ADR-034: An MCP server for LLM clients: a `dimvexa-mcp` crate, read-only, config per call
 
-Status: Proposed (owner to confirm)
+Status: Accepted (confirmed by the owner, 2026-12-02)
 
 ## Context
 
@@ -84,12 +84,16 @@ files in `docs/schemas/`. `profiles`, `density` and `config` are arguments of th
 need a vocabulary (`convert`, `convert_batch`, `find_unit`, `describe_unit`, `calc`; `profiles`
 also of `validate_config`).
 
-Confirmed by the requester in conversation on 2026-12-02 (to be confirmed by the owner when
-accepting this ADR): a documented, versioned compact schema; free-text hints; the `result`
+Confirmed by the requester in conversation on 2026-12-02, and accepted with the ADR by the owner
+the same day: a documented, versioned compact schema; free-text hints; the `result`
 detail level with its marker; stdio first; no session-level config; `calc` in scope; the
 hand-written JSON reader.
 
 ## Open sub-decisions
+
+The ADR is accepted. OPEN 1 to 3 are decided (below). OPEN 4 keeps its recommendation (no cache)
+until a measurement says otherwise, and OPEN 5 (an HTTP transport) is not built and not decided:
+accepting the ADR does not decide them.
 
 * **OPEN 1: resolved.** `dimvexa mcp` is a subcommand of `dimvexa-cli` that hands standard input
   and output to `dimvexa_mcp::serve` (the requester confirmed it on 2026-12-02). It takes no

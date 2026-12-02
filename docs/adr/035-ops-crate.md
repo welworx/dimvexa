@@ -1,6 +1,6 @@
 # ADR-035: The operations behind the commands live once, in `dimvexa-ops`; the CLI and the MCP server call it
 
-Status: Proposed (owner to confirm)
+Status: Accepted (confirmed by the owner, 2026-12-02)
 
 ## Context
 
