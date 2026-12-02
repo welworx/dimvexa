@@ -16,3 +16,5 @@ __pycache__/
 /bindings/wasm/target
 /bindings/wasm/pkg
 /bindings/excel/dist
+
+.DS_Store
