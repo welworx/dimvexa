@@ -31,8 +31,9 @@ conversation.
    commas, no duplicate keys, no lone surrogates, no control characters in strings), with caps
    on depth (32), members of an object (256), items of an array (10 000), the length of a number
    (64 characters) and of a line (1 MiB). It keeps a number as its source text, so no value
-   passes through `f64`. `serde_json` would be safer to trust but is a first dependency with a
-   large tree (OPEN 2).
+   passes through `f64`. `serde_json` was considered and rejected: a first dependency with a
+   large tree, against ADR-003. It is fuzzed (`fuzz/`) and covered by hostile-input tests; the
+   fuzz target is still to be added.
 3. **Transport: stdio**, one JSON-RPC 2.0 message per line, protocol version 2025-06-18 (older
    2025-03-26 and 2024-11-05 are answered with the version the client asked for). Batches are not
    supported (removed from the protocol in 2025-06-18). A Streamable HTTP transport is out of
@@ -73,19 +74,28 @@ config), `find_unit`, `describe_unit`, `list_profiles`, `validate_config`, `calc
 
 Confirmed by the requester in conversation on 2026-12-02 (to be confirmed by the owner when
 accepting this ADR): a documented, versioned compact schema; free-text hints; the `result`
-detail level with its marker; stdio first; no session-level config; `calc` in scope.
+detail level with its marker; stdio first; no session-level config; `calc` in scope; the
+hand-written JSON reader.
 
 ## Open sub-decisions
 
 * **OPEN 1: the subcommand.** Recommended: `dimvexa mcp` in `dimvexa-cli`, wiring stdio to
   `dimvexa-mcp::serve`, with its own help page, guide section and `check-docs` entries (the
   `api-change` skill). Not in this change: the library and its tests come first.
-* **OPEN 2: JSON reader or `serde_json`.** Recommended: the written reader, fuzzed
-  (`fuzz/`) and covered by hostile-input tests. Switching later changes one module.
-* **OPEN 3: the convert flow is written twice.** `dimvexa-mcp` repeats the CLI's few steps (parse,
-  `Conversion::between`, density fallback, render). A test runs the CLI and compares the `full`
-  output, so they cannot drift unseen. Recommended: move the shared steps into one crate when
-  the second consumer after the bindings and the CLI lands.
+* **OPEN 2: decided**, no longer open: the hand-written reader (point 2). The number is kept
+  so the references to it stay valid.
+* **OPEN 3: the convert flow is written twice.** The steps of `dimvexa convert` (parse the value
+  and both units, `Conversion::between`, the density fallback, `apply_exact`, the decimal, and the
+  `dimvexa.convert/3` object) live in `crates/dimvexa-cli/src/convert.rs`, in private modules that
+  take the CLI's `Args` and read config files from disk. `dimvexa-mcp` cannot reuse them: it
+  takes config as text, and once `dimvexa mcp` exists `dimvexa-cli` depends on `dimvexa-mcp`, so
+  `dimvexa-mcp` cannot depend on `dimvexa-cli` (only as a dev-dependency, which is how the test
+  uses it). So the steps are written again in `crates/dimvexa-mcp/src/convert.rs`. A test runs
+  the CLI and compares the `full` output byte for byte (success and errors), so the two cannot
+  drift unseen; the hints and the compact object are only in the MCP crate. Recommended: move the
+  steps and the `dimvexa.convert/3` rendering out of the CLI into one library crate that both
+  call, in a change of its own with the CLI snapshots as the guard. Not done here: it edits the
+  CLI, and this change is meant to add a crate, not to touch the existing command.
 * **OPEN 4: cost of a fresh registry per call.** `dimvexa::registry()` builds the table on
   every call. Measured in the test run of this change (debug build, not a benchmark): the 13
   protocol tests, about 25 conversions each with a fresh registry, take 0.01 s in all, so the cost is
@@ -98,7 +108,7 @@ detail level with its marker; stdio first; no session-level config; `calc` in sc
 An LLM client gets exact, cited conversions and loud errors it can act on, at a small token cost,
 and can bring its own vocabulary or density for one call without a file on disk. The tool
 descriptions are an API: they are tested like one. The cost is a new crate to keep in step with
-the CLI JSON (OPEN 3), a parser to maintain (OPEN 2) and a second place where error hints are
+the CLI JSON (OPEN 3), a parser to maintain (point 2) and a second place where error hints are
 written. Forbidden by this ADR: a tool that writes a file, edits the tables, updates the binary
 or derives a number from an equation of state; a config that survives its call; any state shared
 between sessions.
