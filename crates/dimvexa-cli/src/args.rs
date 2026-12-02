@@ -3,8 +3,9 @@
 // Private module: `pub` here is crate-visible, and the two visibility lints disagree about it.
 #![allow(unreachable_pub)]
 
-use crate::calc::CalcRequest;
+use crate::calc::CalcCommand;
 use dimvexa_calc::Notation;
+use dimvexa_ops::calc::CalcRequest;
 
 /// Parsed command line.
 pub struct Args {
@@ -44,7 +45,7 @@ pub enum Parsed {
         json: bool,
     },
     /// `dimvexa calc EXPRESSION ...`.
-    Calc(CalcRequest),
+    Calc(CalcCommand),
     /// `dimvexa update [--check] [--yes]`.
     Update {
         check: bool,
@@ -324,14 +325,16 @@ pub fn parse_calc(
             }
         }
     }
-    let request = CalcRequest {
-        expression: rest.join(" "),
-        vars: named,
-        to,
-        exact,
+    let request = CalcCommand {
+        request: CalcRequest {
+            expression: rest.join(" "),
+            vars: named,
+            to,
+            exact,
+            notation,
+            autoprefix,
+        },
         json,
-        notation,
-        autoprefix,
     };
     Ok((Parsed::Calc(request), configs))
 }

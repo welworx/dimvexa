@@ -3,19 +3,13 @@
 // Private module: `pub` here is crate-visible, and the two visibility lints disagree about it.
 #![allow(unreachable_pub)]
 
-use crate::json::json_error;
-use dimvexa::{Error, registry};
+use dimvexa::Error;
 use dimvexa_config::Config;
+use dimvexa_ops::json::json_error;
+use dimvexa_ops::load::ProfileError;
 use std::io::Write;
 
-/// A registry with the user's configs applied, and which configs those were.
-pub struct Loaded {
-    /// The registry, the names, units and constants in effect (shared with the bindings).
-    pub lib: dimvexa_config::Loaded,
-    /// `(origin, content hash)` of each config, in the order given. The origin is the file
-    /// path, or `bundled:NAME` for a config that ships with dimvexa.
-    pub configs: Vec<(String, String)>,
-}
+pub use dimvexa_ops::load::Loaded;
 
 /// Why the registry could not be built.
 pub enum LoadError {
@@ -52,44 +46,29 @@ pub fn read_config(file: &str) -> Result<String, LoadError> {
 /// Reads one `--config` value: a shipped config by name, or a file by path (ADR-014). A bare
 /// word is always a shipped name; a file called `us` is written `./us`.
 pub fn read_spec(spec: &str) -> Result<Config, LoadError> {
-    let config = if dimvexa_config::is_path(spec) {
+    if dimvexa_config::is_path(spec) {
         let text = read_config(spec)?;
-        Config::parse(&text, spec).map_err(LoadError::Lib)?
-    } else {
-        dimvexa_config::bundled(spec).map_or_else(
-            || {
-                Err(LoadError::Io(format!(
-                    "no config named '{spec}'; shipped configs: {} (a file needs a path, for example ./{spec} or {spec}.toml)",
-                    bundled_names()
-                )))
-            },
-            |b| b.config().map_err(LoadError::Lib),
-        )?
-    };
-    // A built-in constant cannot be redefined: a user-defined pi would change every angle.
-    let builtin: Vec<&str> = dimvexa::CONSTANTS.iter().map(|c| c.id).collect();
-    dimvexa_config::reject_builtin_constants(&config, &builtin).map_err(LoadError::Lib)?;
-    Ok(config)
+        return dimvexa_ops::load::parse_config(&text, spec).map_err(LoadError::Lib);
+    }
+    dimvexa_ops::load::bundled_config(spec).map_err(|e| match e {
+        ProfileError::Lib(e) => LoadError::Lib(e),
+        _ => LoadError::Io(format!(
+            "no config named '{spec}'; shipped configs: {} (a file needs a path, for example ./{spec} or {spec}.toml)",
+            bundled_names()
+        )),
+    })
 }
 
 pub fn bundled_names() -> String {
-    dimvexa_config::BUNDLED
-        .iter()
-        .map(|b| b.name)
-        .collect::<Vec<_>>()
-        .join(", ")
+    dimvexa_ops::load::bundled_names().join(", ")
 }
 
 pub fn load(config_specs: &[String]) -> Result<Loaded, LoadError> {
-    let reg = registry().map_err(LoadError::Lib)?;
-    let (mut parsed, mut configs) = (Vec::new(), Vec::new());
+    let mut parsed = Vec::new();
     for spec in config_specs {
-        let cfg = read_spec(spec)?;
-        configs.push((cfg.origin().to_string(), cfg.hash().to_string()));
-        parsed.push(cfg);
+        parsed.push(read_spec(spec)?);
     }
-    let l = dimvexa_config::load(reg, &parsed, dimvexa::CONSTANTS).map_err(LoadError::Lib)?;
-    Ok(Loaded { lib: l, configs })
+    dimvexa_ops::load::load(&parsed).map_err(LoadError::Lib)
 }
 
 /// Prints one `warning:` line per entry a later config replaced from an earlier one, on stderr

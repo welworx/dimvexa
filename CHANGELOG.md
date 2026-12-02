@@ -9,6 +9,10 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ### Added
 - `dimvexa-mcp` (ADR-034, beta, Proposed): an MCP server for LLM clients. One tool, `convert`: exact, cited conversion with `detail` `result` (one line, with a marker when a config, density or measured value was used), `compact` (the default; new schema `dimvexa.mcp-convert/1`, `docs/schemas/dimvexa.mcp-convert-1.schema.json`) or `full` (the unchanged `dimvexa.convert/3` object, compared with the CLI by a test). `profiles` (shipped configs by name), `density` and an inline TOML `config` apply to one call and are dropped: nothing is stored and no path is read. Read-only, no dependency, strict JSON reader with caps. `serve(reader, writer)` and `handle_line(line)` are the entry points; the `dimvexa mcp` subcommand is not in this version (ADR-034, OPEN 1).
+- `dimvexa-ops` (ADR-035, beta, Proposed): the operations behind the commands (`convert`, `calc`, `units`, `configs`, `constants`, `version`, loading a config from text or by shipped name) as library functions with their JSON documents, shared by the CLI and the MCP server. It reads no file.
+
+### Changed
+- `dimvexa-cli` calls `dimvexa-ops` for the operations and the JSON documents of its commands (ADR-035). No output changes: the CLI tests and snapshots are untouched. `schema_id` moved to `crates/dimvexa-ops/src/json.rs`, and `cargo xtask check-docs` reads it there.
 
 ## [0.12.1] - 2026-12-02
 

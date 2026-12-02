@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dimvexa.com/schemas/dimvexa.mcp-find-1.schema.json",
+  "title": "dimvexa.mcp-find/1",
+  "description": "The result of the MCP tool `find_unit` (ADR-034): the units that match, best first.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "query",
+        "total",
+        "units",
+        "ambiguous",
+        "resolved",
+        "config",
+        "warnings"
+      ],
+      "properties": {
+        "schema": {
+          "const": "dimvexa.mcp-find/1"
+        },
+        "ok": {
+          "const": true
+        },
+        "query": {
+          "type": "string"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many units match; `units` holds at most `limit` of them."
+        },
+        "units": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "symbol",
+              "name",
+              "group"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "What to type in a conversion."
+              },
+              "symbol": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "description": "Best match first; letter case counts (`kN` finds the kilonewton before the knot `kn`)."
+        },
+        "ambiguous": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "symbol",
+                "candidates",
+                "note"
+              ],
+              "properties": {
+                "symbol": {
+                  "type": "string"
+                },
+                "candidates": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "note": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "Set when the query is a symbol with several meanings that no config of this call resolves: choose one of the candidates. Letter case counts (`A` is the ampere, not the symbol `a`)."
+        },
+        "config": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "resolved": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "name",
+                "unit",
+                "file",
+                "line"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "file": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer"
+                }
+              },
+              "additionalProperties": false
+            }
+          ],
+          "description": "Set when a config of this call makes the query mean one unit (`ton` under us-customary): it is then not ambiguous."
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "error"
+      ],
+      "properties": {
+        "schema": {
+          "const": "dimvexa.mcp-find/1"
+        },
+        "ok": {
+          "const": false
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "A stable code of Error::ALL_CODES, or `usage` (a name or a number the call got wrong)."
+            },
+            "message": {
+              "type": "string"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Unit ids to choose from for an ambiguous symbol."
+            },
+            "suggestions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Close matches, or the names that would have been valid."
+            },
+            "hint": {
+              "type": "string",
+              "description": "Free text for the model: what to do next. May change between releases; not part of the contract."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

@@ -29,6 +29,7 @@ dependencies = [
  "dimvexa-config",
  "dimvexa-core",
  "dimvexa-data",
+ "dimvexa-ops",
  "dimvexa-units",
 ]
 
@@ -61,6 +62,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "dimvexa-ops"
+version = "0.12.1"
+dependencies = [
+ "dimvexa",
+ "dimvexa-calc",
+ "dimvexa-config",
+]
+
+[[package]]
 name = "dimvexa-testkit"
 version = "0.12.1"
 dependencies = [
@@ -86,4 +96,5 @@ name = "xtask"
 version = "0.12.1"
 dependencies = [
  "dimvexa-core",
+ "dimvexa-ops",
 ]

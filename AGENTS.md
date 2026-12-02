@@ -116,7 +116,8 @@ committed.
 | `crates/dimvexa` | facade crate (re-exports core + data) |
 | `crates/dimvexa-calc` | exact calculation with core quantities (ADR-027): `Calc` add, sub, weighted_mean, pow, scale, eq, cmp, to_unit; temperature states and rises; beta; the core stays conversion-only; not re-exported by the facade |
 | `crates/dimvexa-units` | typed unit enums (ADR-032): `Power`, `Energy`, `Mass`, ... one enum per unit group, generated from the tables by `build.rs`; `Prefixed<T>` for a prefix; no conversion logic of its own; `ton_refrigeration` is left out (KL-37); not re-exported by the facade |
-| `crates/dimvexa-cli` | `dimvexa convert`, `calc`, `units`, `configs`, `constants`, `update` (self-update, ADR-015); no conversion logic of its own; one module per concern in `src/` (`args`, `help`, `json`, `color`, `load`, `convert`, `calc`, `units`, `configs`, `constants`, `update`); snapshots in `tests/snapshots` |
+| `crates/dimvexa-ops` | the operations behind the commands as library functions with their JSON documents (ADR-035), shared by the CLI and the MCP server: `convert`, `calc`, `units`, `configs`, `constants`, `version`, `load` (configs from text or by shipped name, never a file), `json` (`schema_id`, `json_error`); no conversion logic of its own, reads no file; not re-exported by the facade |
+| `crates/dimvexa-cli` | `dimvexa convert`, `calc`, `units`, `configs`, `constants`, `update` (self-update, ADR-015); no conversion logic of its own, and no JSON document of its own (they are in `dimvexa-ops`); one module per concern in `src/` (`args`, `help`, `json` (the `--pretty` printer), `color`, `load`, `convert`, `calc`, `units`, `configs`, `constants`, `update`); snapshots in `tests/snapshots` |
 | `crates/dimvexa-mcp` | MCP server for LLM clients (ADR-034): `serve`, `handle_line`; JSON-RPC over stdio lines, strict capped JSON reader (`json.rs`), argument check from one table (`spec.rs`), the `convert` tool (`convert.rs`); read-only, config per call, no conversion logic of its own; tests in `tests/protocol.rs`; not re-exported by the facade |
 | `crates/dimvexa-testkit` | test helpers; differential, exact-path, property, overflow and zero-allocation tests |
 | `xtask` | `ci`, `check-docs`, `validate-data`, `update-data-hash`, `bench-check`, `bench-impact`, `bench-release`, `bench-matrix` |
@@ -169,7 +170,7 @@ Read the matching skill in `skills/<name>/SKILL.md` (`.claude/skills` is a symli
   passes locally but fails in CI (a different toolchain, OS or lock state) means the local
   gate is missing something: add it to `cargo xtask ci` or the hook, not only a fix.
 * Keep error codes stable (`Error::ALL_CODES`); adding a field to the JSON schema is allowed
-  within the current schema version (`dimvexa.convert/3`, `dimvexa.calc/1`, `dimvexa.units/5`, `dimvexa.configs/3`, `dimvexa.constants/1`);
+  within the current schema version (`dimvexa.convert/3`, `dimvexa.calc/1`, `dimvexa.units/5`, `dimvexa.configs/3`, `dimvexa.constants/1`, `dimvexa.version/1`, `dimvexa.mcp-convert/1`, `dimvexa.mcp-batch/1`, `dimvexa.mcp-find/1`, `dimvexa.mcp-validate/1`);
   removing or renaming one needs a new version (ADR-014 did that for `/2`).
 * The CLI help is part of the interface. A new or changed command, option, config, JSON schema,
   exit code or error behaviour updates, in the same change: the overview (`HELP`) and the page

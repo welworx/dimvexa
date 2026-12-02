@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! JSON helpers: escaping, the schema ids, error objects and the `--pretty` printer.
+//! The `--pretty` printer. The JSON documents themselves come from `dimvexa-ops`.
 // Private module: `pub` here is crate-visible, and the two visibility lints disagree about it.
 #![allow(unreachable_pub)]
 
@@ -145,93 +145,4 @@ pub fn pretty_json(line: &str) -> String {
         }
         _ => line.to_string(),
     }
-}
-
-/// Escapes a string for JSON.
-pub fn json_string(s: &str) -> String {
-    let mut out = String::with_capacity(s.len().saturating_add(2));
-    out.push('"');
-    for c in s.chars() {
-        match c {
-            '"' => out.push_str("\\\""),
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\r' => out.push_str("\\r"),
-            '\t' => out.push_str("\\t"),
-            c if u32::from(c) < 0x20 => {
-                let _ = write!(out, "\\u{:04x}", u32::from(c));
-            }
-            c => out.push(c),
-        }
-    }
-    out.push('"');
-    out
-}
-
-/// An `f64` as text (`dimvexa_calc::format_f64`, shared with the bindings): the shortest text
-/// that reads back, exponent form for very large and very small magnitudes; valid JSON.
-pub fn f64_text(x: f64) -> String {
-    dimvexa_calc::format_f64(x)
-}
-
-/// The JSON schema id of a command: `dimvexa.convert/3`, `dimvexa.calc/1`, `dimvexa.units/5`, `dimvexa.configs/3`, `dimvexa.constants/1`.
-pub fn schema_id(command: &str) -> String {
-    // One arm per command: `cargo xtask check-docs` reads the versions from these arms, so the
-    // equal bodies of `configs` and the default (`convert`) stay separate.
-    #[allow(clippy::match_same_arms)]
-    let version = match command {
-        "calc" => 1,
-        "constants" => 1,
-        "configs" => 3,
-        "units" => 5,
-        _ => 3,
-    };
-    format!("{}.{command}/{version}", dimvexa::PROJECT_NAME)
-}
-
-pub fn json_error(
-    schema: &str,
-    code: &str,
-    message: &str,
-    candidates: &[String],
-    suggestions: &[String],
-) -> String {
-    let mut s = format!(
-        "{{\"schema\":{},\"ok\":false,\"error\":{{\"code\":{},\"message\":{}",
-        json_string(&schema_id(schema)),
-        json_string(code),
-        json_string(message)
-    );
-    if !candidates.is_empty() {
-        let list: Vec<String> = candidates.iter().map(|c| json_string(c)).collect();
-        let _ = write!(s, ",\"candidates\":[{}]", list.join(","));
-    }
-    if !suggestions.is_empty() {
-        let list: Vec<String> = suggestions.iter().map(|c| json_string(c)).collect();
-        let _ = write!(s, ",\"suggestions\":[{}]", list.join(","));
-    }
-    s.push_str("}}");
-    s
-}
-
-/// The JSON array of the warnings (`[]` when there are none), so a script sees what a later
-/// config replaced.
-pub fn warnings_json(warnings: &[String]) -> String {
-    let items: Vec<String> = warnings.iter().map(|w| json_string(w)).collect();
-    format!("[{}]", items.join(","))
-}
-
-/// JSON array of the configs used: `[{"file":..,"hash":..}]`.
-pub fn configs_json(configs: &[(String, String)]) -> String {
-    let items: Vec<String> = configs
-        .iter()
-        .map(|(f, h)| {
-            format!(
-                "{{\"file\":{},\"hash\":{}}}",
-                json_string(f),
-                json_string(h)
-            )
-        })
-        .collect();
-    format!("[{}]", items.join(","))
 }

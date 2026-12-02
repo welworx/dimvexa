@@ -44,12 +44,13 @@ use crate::calc::run_calc;
 use crate::color::{ColorWhen, TextKind, colorize_diagnostics, paint_with, take_color_option};
 use crate::configs::run_configs;
 use crate::constants::run_constants;
-use crate::convert::{compute, density_note, fail, render_json, render_text};
+use crate::convert::{fail, render_text};
 use crate::help::{USAGE, about, command_help, help_text};
-use crate::json::{json_error, pretty_json};
+use crate::json::pretty_json;
 use crate::load::{load, print_warnings, report_load_error};
 use crate::units::run_units;
-use dimvexa_config::DensityError;
+use dimvexa_ops::convert::{compute, density_note, render_json, resolve_density};
+use dimvexa_ops::json::json_error;
 use std::io::Write;
 
 /// Runs the command line `args` (without the program name), writing to `out` and `err`.
@@ -213,39 +214,26 @@ fn run_convert(
     print_warnings(&loaded, err);
     let density = match &args.density {
         None => None,
-        Some(spec) => match loaded.lib.resolve_density(spec) {
+        Some(spec) => match resolve_density(&loaded, spec, "--const: ") {
             Ok(d) => Some(d),
-            Err(e) => {
-                let (code, message, candidates, suggestions, status) = match &e {
-                    DensityError::Unknown { message: m, known } => {
-                        ("usage", m.clone(), Vec::new(), known.clone(), 2)
-                    }
-                    DensityError::Lib(e) => (
-                        e.code(),
-                        format!("--const: {e}"),
-                        e.candidates().to_vec(),
-                        e.suggestions().to_vec(),
-                        1,
-                    ),
-                    _ => (
-                        "usage",
-                        "unusable density".to_string(),
-                        Vec::new(),
-                        Vec::new(),
-                        2,
-                    ),
-                };
+            Err(r) => {
                 if args.json {
-                    let line = json_error("convert", code, &message, &candidates, &suggestions);
+                    let line = json_error(
+                        "convert",
+                        &r.code,
+                        &r.message,
+                        &r.candidates,
+                        &r.suggestions,
+                    );
                     let _ = writeln!(out, "{line}");
                 } else {
-                    let _ = writeln!(err, "error[{code}]: {message}");
+                    let _ = writeln!(err, "error[{}]: {}", r.code, r.message);
                 }
-                return status;
+                return if r.usage { 2 } else { 1 };
             }
         },
     };
-    match compute(args, &loaded, density.as_ref()) {
+    match compute(&loaded, &args.value, &args.from, &args.to, density.as_ref()) {
         Ok(outcome) => {
             let text = if args.json {
                 match render_json(&outcome) {
@@ -253,11 +241,11 @@ fn run_convert(
                     Err(e) => return fail(args, &e, out, err),
                 }
             } else {
-                render_text(&outcome, color)
+                render_text(&outcome, args.exact, color)
             };
             let _ = writeln!(out, "{text}");
             if !args.json {
-                match (outcome.density, &args.density) {
+                match (outcome.density.as_ref(), &args.density) {
                     (Some(b), _) => {
                         let _ = writeln!(err, "{}", density_note(b));
                     }
@@ -280,7 +268,8 @@ fn run_convert(
 mod tests {
     use super::*;
     use crate::color::colorize_diagnostics;
-    use crate::json::{f64_text, json_string, pretty_json};
+    use crate::json::pretty_json;
+    use dimvexa_ops::json::{f64_text, json_string};
 
     fn run_str(args: &[&str]) -> (u8, String, String) {
         let (mut out, mut err) = (Vec::new(), Vec::new());

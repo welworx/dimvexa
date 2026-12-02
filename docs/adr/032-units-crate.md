@@ -14,7 +14,7 @@ None of them is changed.
 * Everything needed is public already: `UnitDef` tables in `dimvexa-data` (`UNITS`),
   `Registry::conversion` and `Conversion::apply`. The tables give each unit its dimension, kind
   and prefix mode. The group of a unit ("power", "energy", ...) is derived from the dimension in
-  `group_name` in `crates/dimvexa-cli/src/units.rs`; it is presentation only and the core has no
+  `group_name` in `crates/dimvexa-ops/src/units.rs` (moved there from the CLI by ADR-035); it is presentation only and the core has no
   group.
 * The shipped tables have 165 units in 30 dimensions (groups). 39 units take SI prefixes, 126 do
   not. No two units of one group collide after CamelCase conversion of their ids.

@@ -1,0 +1,22 @@
+[package]
+name = "dimvexa-ops"
+description = "The operations behind the dimvexa commands (convert, calc, units, configs, constants) as library functions, with their JSON documents. Shared by the CLI and the MCP server. Exact factors. Loud failures. Zero guessing."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+documentation.workspace = true
+readme = "README.md"
+authors.workspace = true
+keywords.workspace = true
+categories.workspace = true
+
+[dependencies]
+dimvexa = { workspace = true }
+dimvexa-calc = { workspace = true }
+dimvexa-config = { workspace = true }
+
+[lints]
+workspace = true

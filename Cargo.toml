@@ -9,6 +9,7 @@ members = [
     "crates/dimvexa",
     "crates/dimvexa-testkit",
     "crates/dimvexa-cli",
+    "crates/dimvexa-ops",
     "crates/dimvexa-mcp",
     "xtask",
 ]
@@ -21,6 +22,7 @@ default-members = [
     "crates/dimvexa",
     "crates/dimvexa-testkit",
     "crates/dimvexa-cli",
+    "crates/dimvexa-ops",
     "crates/dimvexa-mcp",
 ]
 # extras/ holds the network-only dev tooling (proptest, criterion, iai-callgrind,
@@ -50,6 +52,7 @@ dimvexa-calc = { version = "0.12.1", path = "crates/dimvexa-calc" }
 dimvexa-units = { version = "0.12.1", path = "crates/dimvexa-units" }
 dimvexa = { version = "0.12.1", path = "crates/dimvexa" }
 dimvexa-testkit = { version = "0.12.1", path = "crates/dimvexa-testkit" }
+dimvexa-ops = { version = "0.12.1", path = "crates/dimvexa-ops" }
 dimvexa-mcp = { version = "0.12.1", path = "crates/dimvexa-mcp" }
 
 [workspace.lints.rust]
