@@ -10,8 +10,8 @@
   "must_convert_independent": 40,
   "must_refuse": 30
  },
- "dimvexa_data_hash": "fnv1a64:c47595d4b25323ae",
- "dimvexa_data_version": 38,
+ "dimvexa_data_hash": "fnv1a64:3ca7d10ae65e6d2f",
+ "dimvexa_data_version": 39,
  "files": {
   "coverage.json": "705bb32c8c1af058e06f79d09fddf7e4a67ea76c167901e46816fa961a1f1726",
   "must_convert.json": "d62b84aecd6e635d3c0afb60a4ec10ddae39d681a973c0353c05f3fd349bb58c",
