@@ -136,16 +136,4 @@ units = [
 
 [[list]]
 category = "dimensionless"
-units = [
-    "%",
-    "permille",
-    "ppm",
-    "ratio",
-    "rad",
-    "deg",
-    "arcmin",
-    "arcsec",
-    "grad",
-    "Hz",
-]
-
+units = ["%", "permille", "ppm", "ratio", "rad", "deg", "arcmin", "arcsec", "grad", "Hz"]

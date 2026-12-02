@@ -718,4 +718,3 @@ value = "1"
 from = "psi^3"
 to = "Pa^3"
 source = "psi = 0.45359237 kg x 9.80665 m/s2 / (0.0254 m)^2 (NIST SP 811), cubed; Dimvexa KL-31"
-
