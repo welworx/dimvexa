@@ -879,4 +879,41 @@ mod tests {
         );
         assert_eq!(first.get("ok"), Some(&Value::Bool(true)));
     }
+
+    /// A value whose decimal overflows `u128` while its `f64` exists (about 0.5, with a
+    /// denominator of 2^127 - 1): the conversion works, the 15 digits cannot be written.
+    const NO_DECIMAL: &str =
+        "85070591730234615865843651857942052863/170141183460469231731687303715884105727";
+
+    #[test]
+    fn an_item_whose_decimal_overflows_is_reported_in_place_and_the_others_survive() {
+        let items = format!(
+            r#"[{{"value":"1","from":"in","to":"mm"}},{{"value":"{NO_DECIMAL}","from":"m","to":"m"}},{{"value":"2","from":"in","to":"mm"}}]"#
+        );
+        // the single conversion fails as a whole, with a code
+        let (text, is_error) = call(&format!(
+            r#"{{"value":"{NO_DECIMAL}","from":"m","to":"m","detail":"result"}}"#
+        ));
+        assert!(is_error, "{text}");
+        assert!(text.contains("\"code\":\"overflow\""), "{text}");
+        for detail in ["result", "compact", "full"] {
+            let (text, is_error) = batch(&format!(r#"{{"items":{items},"detail":"{detail}"}}"#));
+            assert!(!is_error, "{detail}: the call as a whole works: {text}");
+            assert!(
+                text.contains("25.4") && text.contains("50.8"),
+                "{detail}: {text}"
+            );
+            assert!(
+                text.contains("overflow"),
+                "{detail}: the item says why: {text}"
+            );
+        }
+        let (text, _) = batch(&format!(r#"{{"items":{items}}}"#));
+        assert!(text.contains("\"failed\":1"), "{text}");
+        let v = parse(&text).unwrap();
+        let results = v.get("results").and_then(Value::as_array).unwrap();
+        assert_eq!(results[0].get("ok"), Some(&Value::Bool(true)));
+        assert_eq!(results[1].get("ok"), Some(&Value::Bool(false)));
+        assert_eq!(results[2].get("ok"), Some(&Value::Bool(true)));
+    }
 }

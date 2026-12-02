@@ -148,12 +148,16 @@ impl Param {
             (Kind::Text, Value::String(s))
             | (Kind::TextOrNumber, Value::String(s) | Value::Number(s)) => self.check_text(s),
             (Kind::Flag, Value::Bool(_)) => Ok(()),
-            (Kind::Integer { min, max }, Value::Number(s) | Value::String(s)) => s
-                .parse::<u32>()
-                .ok()
-                .filter(|n| (min..=max).contains(n))
-                .map(|_| ())
-                .ok_or_else(|| format!("`{name}` must be an integer from {min} to {max}")),
+            (Kind::Integer { min, max }, Value::Number(s) | Value::String(s)) => {
+                // digits only: no sign, no fraction, no exponent
+                let digits = !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
+                digits
+                    .then(|| s.parse::<u32>().ok())
+                    .flatten()
+                    .filter(|n| (min..=max).contains(n))
+                    .map(|_| ())
+                    .ok_or_else(|| format!("`{name}` must be an integer from {min} to {max}"))
+            }
             (Kind::TextList, Value::Array(items)) => {
                 self.check_count(items.len())?;
                 for item in items {
@@ -361,6 +365,9 @@ mod tests {
         assert!(err(r#"{"a":"1","n":"6"}"#).contains("integer from 1 to 5"));
         assert!(err(r#"{"a":"1","n":true}"#).contains("integer from 1 to 5"));
         assert!(err(r#"{"a":"1","n":2.5}"#).contains("integer from 1 to 5"));
+        assert!(err(r#"{"a":"1","n":"+3"}"#).contains("integer from 1 to 5"));
+        assert!(err(r#"{"a":"1","n":1e0}"#).contains("integer from 1 to 5"));
+        assert!(err(r#"{"a":"1","n":""}"#).contains("integer from 1 to 5"));
         assert!(
             err(&format!(
                 r#"{{"a":"1","map":{{"{}":"1"}}}}"#,

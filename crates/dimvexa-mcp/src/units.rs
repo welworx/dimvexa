@@ -249,6 +249,18 @@ mod tests {
     }
 
     #[test]
+    fn find_does_not_report_a_unit_the_group_filter_excludes() {
+        let (text, _) =
+            find_call(r#"{"query":"ton","profiles":["us-customary"],"group":"volume"}"#);
+        assert!(text.contains("\"resolved\":null"), "{text}");
+        assert!(
+            text.contains("\"ambiguous\":null"),
+            "still not ambiguous in this call: {text}"
+        );
+        assert!(!text.contains("ton_short"), "{text}");
+    }
+
+    #[test]
     fn describe_gives_the_units_document() {
         let (text, is_error) = describe_call(r#"{"unit":"psi"}"#);
         assert!(!is_error, "{text}");

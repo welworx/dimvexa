@@ -571,11 +571,11 @@ pub fn find(loaded: &Loaded, query: &str, group: Option<&str>, limit: usize) -> 
     let mut hits: Vec<Hit> = ranked.into_iter().map(|(_, _, h)| h).collect();
     // What the query means in this call comes first: a prefixed spelling (`km`, `kN`), or a name
     // that a config maps to a unit.
-    let meant = unit_detail(reg, &loaded.lib.units, &loaded.lib.mappings, exact).ok();
-    if let Some(d) = meant
-        .as_ref()
-        .filter(|d| want.as_ref().is_none_or(|w| *w == d.group))
-    {
+    let detail = unit_detail(reg, &loaded.lib.units, &loaded.lib.mappings, exact).ok();
+    // a name a config maps is not ambiguous in this call, whatever group is asked for
+    let mapped = detail.as_ref().is_some_and(|d| d.mapping.is_some());
+    let meant = detail.filter(|d| want.as_ref().is_none_or(|w| *w == d.group));
+    if let Some(d) = &meant {
         let hit = Hit {
             symbol: d.symbol.clone().unwrap_or_else(|| d.id.clone()),
             name: d.name.clone().unwrap_or_else(|| d.id.clone()),
@@ -595,7 +595,7 @@ pub fn find(loaded: &Loaded, query: &str, group: Option<&str>, limit: usize) -> 
     });
     let total = hits.len();
     hits.truncate(limit);
-    let ambiguous = if resolved.is_some() {
+    let ambiguous = if mapped {
         None
     } else {
         dimvexa::AMBIGUOUS

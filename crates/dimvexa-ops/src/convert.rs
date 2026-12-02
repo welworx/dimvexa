@@ -364,3 +364,39 @@ pub fn hints(e: &Error, from_text: &str, to_text: &str) -> Vec<Hint> {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// About 0.5 with a denominator of 2^127 - 1: the remainder times ten does not fit.
+    const NO_DECIMAL: &str =
+        "85070591730234615865843651857942052863/170141183460469231731687303715884105727";
+
+    #[test]
+    fn a_value_can_convert_and_still_have_no_decimal() {
+        let loaded = crate::load::load(&[]).unwrap();
+        let o = compute(&loaded, NO_DECIMAL, "m", "m", None).unwrap();
+        assert!(
+            (o.approx - 0.5).abs() < 1e-12,
+            "the f64 exists: {}",
+            o.approx
+        );
+        assert_eq!(decimal(&o).unwrap_err().code(), "overflow");
+        // so the whole document cannot be written either, and says the same
+        assert_eq!(render_json(&o).unwrap_err().code(), "overflow");
+    }
+
+    #[test]
+    fn the_kinds_of_decimal_are_told_apart() {
+        let loaded = crate::load::load(&[]).unwrap();
+        let kind = |value: &str, from: &str, to: &str| {
+            decimal(&compute(&loaded, value, from, to, None).unwrap())
+                .unwrap()
+                .1
+        };
+        assert_eq!(kind("1", "m", "cm"), Digits::Whole);
+        assert_eq!(kind("1", "in", "yd"), Digits::CutOff);
+        assert_eq!(kind("1", "rad", "deg"), Digits::FromF64);
+    }
+}
