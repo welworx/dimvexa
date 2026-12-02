@@ -281,27 +281,3 @@ fn known_limitation_kl_35_a_temperature_point_cannot_be_squared() {
         "85936.9225 K^2"
     );
 }
-
-/// KL-37: `ton_refrigeration` is a table unit (group power) that `dimvexa_units::Power` leaves out
-/// on purpose (ADR-032, decision 6).
-#[test]
-fn known_limitation_kl_37_power_has_no_ton_refrigeration() {
-    let reg = registry().unwrap();
-    assert!(
-        reg.get("ton_refrigeration").is_some(),
-        "the core and the CLI still know it"
-    );
-    assert!(
-        dimvexa_units::Power::ALL
-            .iter()
-            .all(|p| p.id() != "ton_refrigeration"),
-        "KL-37 fixed? then remove it from EXCLUDED in crates/dimvexa-units/build.rs and delete the entry"
-    );
-    assert_eq!(
-        "ton_refrigeration"
-            .parse::<dimvexa_units::Power>()
-            .unwrap_err()
-            .code(),
-        "refused"
-    );
-}

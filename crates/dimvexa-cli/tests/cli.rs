@@ -658,7 +658,7 @@ fn units_groups_lists_only_the_groups() {
 
 /// ADR-032: the groups of `dimvexa-units` are the groups of `dimvexa units --groups`, with the
 /// same number of units. The CLI has one `temperature` group; the crate splits points and
-/// differences, and leaves `ton_refrigeration` out (KL-37).
+/// differences.
 #[test]
 fn units_groups_match_the_dimvexa_units_crate() {
     let r = dimvexa(&["units", "--groups"]);
@@ -680,11 +680,9 @@ fn units_groups_match_the_dimvexa_units_crate() {
         } else {
             g.group
         };
-        let excluded =
-            usize::from(name == "power" && dimvexa_units::EXCLUDED == ["ton_refrigeration"]);
         match crate_groups.iter_mut().find(|(n, _)| n == name) {
             Some((_, n)) => *n += g.ids.len(),
-            None => crate_groups.push((name.to_string(), g.ids.len() + excluded)),
+            None => crate_groups.push((name.to_string(), g.ids.len())),
         }
     }
     crate_groups.sort();

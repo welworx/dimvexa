@@ -95,7 +95,6 @@ itself (SP 811 note 12 is used).
 
 | ID | Limitation | When you see it | Why it is not fixed yet | Idea for the fix |
 |---|---|---|---|---|
-| KL-37 | `ton_refrigeration` is in the unit tables (group power) but has no variant in `dimvexa_units::Power`: the crate leaves it out on purpose. | `Power` has no `TonRefrigeration`; `convert 1 ton_refrigeration kW` still works in the CLI and the core. | The owner does not need it, and it is easily read as a mass ton. Pinned by `known_limitation_kl_37_power_has_no_ton_refrigeration`. | Remove the id from the exclusion list in the crate's `build.rs` and delete this entry. |
 
 ## Not built yet (decisions, not limitations)
 
