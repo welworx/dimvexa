@@ -88,6 +88,16 @@ class Corpus(unittest.TestCase):
         for c in cases:
             self.assertRegex(c["value"], r"^-?[0-9]+(\.[0-9]+)?([eE][+-]?[0-9]+)?$", c["id"])
 
+    def test_translation_keeps_permille_and_refuses_to_drop_characters(self):
+        # The 0.12.1 run read `‰` as the empty unit (dimensionless): pint answered 1e6 for
+        # 1 permille in ppm instead of 1000, because `findall` skipped the character.
+        sys.path.insert(0, str(BENCH / "python"))
+        import common
+        self.assertEqual(common.translate_expr("‰", {"units": {}}), "‰")
+        self.assertEqual(common.translate_expr("‰/s", {"units": {}}), "‰/s")
+        with self.assertRaises(ValueError):
+            common.translate_expr("ΔK", {"units": {}})
+
     def test_refuse_list_names_the_required_cases(self):
         cases = json.loads((BENCH / "corpus" / "must_refuse.json").read_text())["cases"]
         text = json.dumps(cases)

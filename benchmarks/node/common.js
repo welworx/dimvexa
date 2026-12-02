@@ -92,9 +92,15 @@ function translateExpr(expr, cfg) {
   if (Object.prototype.hasOwnProperty.call(units, expr)) return units[expr];
   const ops = cfg.ops || {};
   const pow = cfg.pow || '^';
-  const re = /[A-Za-z_°µ%][A-Za-z_0-9°µ%]*|\d+|[./*()^ ]/g;
+  const re = /[A-Za-z_°µ%‰][A-Za-z_0-9°µ%‰]*|\d+|[./*()^ ]/g;
   const out = [];
-  for (const tok of expr.match(re) || []) {
+  const tokens = expr.match(re) || [];
+  if (tokens.join('') !== expr) {
+    // `match` skips what it cannot match; a dropped character once turned `‰` into the empty
+    // unit and made js-quantities answer 1e6 instead of 1000 (0.12.1 run).
+    throw new Error(`cannot translate '${expr}': a character is not part of a unit token`);
+  }
+  for (const tok of tokens) {
     if (Object.prototype.hasOwnProperty.call(units, tok)) out.push(units[tok]);
     else if (Object.prototype.hasOwnProperty.call(ops, tok)) out.push(ops[tok]);
     else if (/^[A-Za-z_]+\d$/.test(tok)) {
