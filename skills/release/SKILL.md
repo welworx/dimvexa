@@ -20,7 +20,8 @@ PyPI and npm (`docs/releasing.md`).
    `bindings/wasm/Cargo.toml` and the Excel manifest `bindings/excel/manifest.xml`
    (`<Version>` = the version plus `.0`), then refresh the root `Cargo.lock` (`cargo update --workspace`) and both bindings' `Cargo.lock` (`cargo update
    --workspace` in `bindings/wasm` and `bindings/python`; a stale lock fails the release build,
-   which uses `--locked`). All versions must be equal: `scripts/check-versions.sh`. Check the
+   which uses `--locked`) and the benchmark runner's `benchmarks/runners/dimvexa-rs/Cargo.lock`
+   (`cargo update --workspace` there; `benchmarks/run_all.sh` builds it with `--locked`). All versions must be equal: `scripts/check-versions.sh`. Check the
    locks with `cargo metadata --locked --format-version 1 --manifest-path bindings/<x>/Cargo.toml`;
    for Python run it from `bindings/python` (`cd bindings/python && cargo metadata --locked
    --format-version 1`), because the `[patch.crates-io]` of its `.cargo/config.toml`, which

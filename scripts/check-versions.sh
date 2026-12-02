@@ -19,6 +19,10 @@ for c in dimvexa-core dimvexa-data dimvexa-config dimvexa-calc dimvexa-units dim
   v=$(sed -n "s/^$c = { version = \"\([^\"]*\)\".*/\1/p" Cargo.toml)
   check "Cargo.toml [workspace.dependencies] $c" "$v"
 done
+# The benchmark runner is its own workspace: its Cargo.lock names the crates by path, so a version
+# bump leaves it stale, and benchmarks/run_all.sh builds it with --locked.
+runner=$(awk '/^name = "dimvexa"$/{getline; split($0,a,"\""); print a[2]; exit}' benchmarks/runners/dimvexa-rs/Cargo.lock)
+check "benchmarks/runners/dimvexa-rs/Cargo.lock (dimvexa)" "$runner"
 manifest=$(sed -n 's|.*<Version>\(.*\)</Version>.*|\1|p' bindings/excel/manifest.xml | head -n 1)
 check "bindings/excel/manifest.xml <Version> (workspace version plus .0)" "${manifest%.0}"
 for c in dimvexa dimvexa-config; do
