@@ -734,12 +734,13 @@ conversion to SI) needs no code of its own for the common steps. What `dimvexa-c
 | Point versus difference (temperature, angle) | `UnitExpr::kind()` and `Error::KindMismatch` |
 | Exact factor and offset to the coherent SI unit | `UnitExpr::factor()`, `offset()`, `shape()`, or in one step `UnitExpr::to_si() -> Conversion` |
 | Build a conversion from them | `Conversion::linear(factor)`, `Conversion::affine(factor, offset)`, `inverse()`, `apply(f64)`; from SI back: `to_si()?.inverse()` |
+| Parse a unit that must have a given dimension and kind, with one consistent error | `Registry::parse_as(text, dim, kind)`: `unexpected_dimension` (expected and found dimension, units that fit) or `kind_mismatch` |
 | Loud errors | `DimensionMismatch`, `KindMismatch`, ambiguous-name errors, all with stable codes |
 | All table units with their dimension | `Registry::units()`, `Unit::dim()` and `Unit::prefixes()` |
 | The units of one dimension and kind, with their valid prefixed spellings (`W`, `kW`, `MW`) | `Registry::units_of(dim, kind)`, which yields `UnitSpelling` values |
 | All SI prefixes | `all_prefixes()` and `SI_PREFIXES` |
 
-`to_si` and `units_of` are the two newest rows. `to_si` refuses what `Conversion::affine` refuses
+`to_si`, `units_of` and `parse_as` are the newest rows. `to_si` refuses what `Conversion::affine` refuses
 (an offset together with a power of ten or pi, KL-25), and so does its `inverse`. A prefixed
 spelling is only listed when the registry reads it back as that prefix and unit, so `kW` is
 listed and `khp_mech` is not.

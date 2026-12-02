@@ -53,6 +53,9 @@ pub struct Registry {
     lowered: HashMap<String, Vec<String>>,
 }
 
+/// How many units [`Registry::parse_as`] names in the error for a wrong dimension.
+const SUGGESTION_LIMIT: usize = 8;
+
 /// One spelling of a registered unit, from [`Registry::units_of`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct UnitSpelling<'a> {
@@ -607,6 +610,63 @@ impl Registry {
     /// [`resolve`](Self::resolve).
     pub fn parse(&self, input: &str) -> Result<UnitExpr> {
         self.resolve(&Expr::parse(input)?)
+    }
+
+    /// Parses a unit expression that must have the dimension `dim` and the kind `kind`, for
+    /// example the unit of a field that is a power (`kg*m^2/s^3`, `W`, `kW`, `GJ/h`).
+    ///
+    /// A wrong dimension is [`Error::UnexpectedDimension`] and names the expected dimension,
+    /// the dimension found and up to eight table units that fit (from
+    /// [`units_of`](Self::units_of), unprefixed). The right dimension with another kind (a
+    /// temperature difference where a point is required) is [`Error::KindMismatch`].
+    ///
+    /// # Errors
+    ///
+    /// Parse and resolution errors of [`parse`](Self::parse), [`Error::UnexpectedDimension`],
+    /// [`Error::KindMismatch`].
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use dimvexa_core::{Dim, Kind, PrefixMode, Ratio, Registry, Unit};
+    /// let mut reg = Registry::new();
+    /// reg.register(Unit::linear("m", Dim::M, Ratio::ONE)?.with_prefixes(PrefixMode::Si))?;
+    /// reg.register(Unit::linear("g", Dim::KG, Ratio::new(1, 1000)?)?.with_prefixes(PrefixMode::Si))?;
+    /// assert!(reg.parse_as("km", Dim::M, Kind::Plain).is_ok());
+    /// let e = reg.parse_as("kg", Dim::M, Kind::Plain).unwrap_err();
+    /// assert_eq!(e.code(), "unexpected_dimension");
+    /// assert_eq!(e.suggestions(), ["m"]);
+    /// # Ok::<(), dimvexa_core::Error>(())
+    /// ```
+    pub fn parse_as(&self, input: &str, dim: Dim, kind: Kind) -> Result<UnitExpr> {
+        let unit = self.parse(input)?;
+        if unit.dim() != dim {
+            let suggestions = self
+                .units_of(dim, kind)
+                .filter(|s| s.prefix.is_none())
+                .take(SUGGESTION_LIMIT)
+                .map(|s| s.spelling)
+                .collect();
+            return Err(Error::UnexpectedDimension {
+                input: input.to_string(),
+                expected: dim,
+                got: unit.dim(),
+                suggestions,
+            });
+        }
+        if unit.kind() != kind {
+            return Err(Error::KindMismatch {
+                from: unit.kind(),
+                to: kind,
+                operation: "parse_as",
+                suggestions: unit
+                    .difference_symbol()
+                    .map(str::to_string)
+                    .into_iter()
+                    .collect(),
+            });
+        }
+        Ok(unit)
     }
 
     /// Prepares the conversion between two unit expressions (parse and compose once).

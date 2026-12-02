@@ -285,3 +285,34 @@ fn units_of_a_dimension_lists_prefixed_spellings_and_to_si_inverts() {
     assert_eq!(kw.apply(2.0), 2000.0);
     assert_eq!(kw.inverse().unwrap().apply(2000.0), 2.0);
 }
+
+#[test]
+fn parse_as_accepts_the_dimension_and_names_units_that_fit() {
+    use dimvexa_core::{Dim, Kind};
+    let reg = dimvexa_data::registry().unwrap();
+    let power = Dim::new([1, 2, -3, 0, 0, 0, 0]);
+    for ok in ["W", "kW", "GJ/h", "kg*m^2/s^3"] {
+        assert!(reg.parse_as(ok, power, Kind::Plain).is_ok(), "{ok}");
+    }
+    let e = reg.parse_as("kg", power, Kind::Plain).unwrap_err();
+    assert_eq!(e.code(), "unexpected_dimension");
+    assert_eq!(
+        e.to_string().split(" (").next().unwrap(),
+        "expected a unit of dimension [kg m^2 s^-3], got 'kg' of dimension [kg]"
+    );
+    assert!(e.suggestions().iter().any(|s| s == "W"), "{e}");
+    assert!(e.suggestions().len() <= 8);
+    // right dimension, wrong kind: a point where an interval is required
+    let point = Kind::AbsoluteTemperature;
+    assert!(reg.parse_as("degC", Dim::K, point).is_ok());
+    let e = reg.parse_as("delta_degC", Dim::K, point).unwrap_err();
+    assert_eq!(e.code(), "kind_mismatch");
+    // a wrong dimension for a temperature suggests temperature units, not every unit
+    let e = reg.parse_as("m", Dim::K, point).unwrap_err();
+    assert!(e.suggestions().iter().any(|s| s == "degC"), "{e}");
+    // an unknown unit stays an unknown unit
+    assert_eq!(
+        reg.parse_as("zork", power, Kind::Plain).unwrap_err().code(),
+        "unknown_unit"
+    );
+}

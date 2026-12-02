@@ -69,6 +69,20 @@ pub enum Error {
         /// Dimension of the target.
         to: Dim,
     },
+    /// A unit expression was required to have a given dimension and has another one, as in
+    /// [`Registry::parse_as`](crate::Registry::parse_as). Unlike
+    /// [`DimensionMismatch`](Self::DimensionMismatch) it is not about converting two units but
+    /// about one unit that does not fit its place. Code `unexpected_dimension`.
+    UnexpectedDimension {
+        /// The text that was parsed.
+        input: String,
+        /// The dimension that was required.
+        expected: Dim,
+        /// The dimension the text has.
+        got: Dim,
+        /// Units of the required dimension to use instead (may be empty).
+        suggestions: Vec<String>,
+    },
     /// The two units have the same dimension but incompatible kinds, for example an
     /// absolute temperature and a temperature difference. Code `kind_mismatch`.
     KindMismatch {
@@ -133,6 +147,7 @@ impl Error {
         "ambiguous_symbol",
         "ambiguous_expression",
         "dimension_mismatch",
+        "unexpected_dimension",
         "kind_mismatch",
         "overflow",
         "unrepresentable",
@@ -162,6 +177,7 @@ impl Error {
             Self::AmbiguousSymbol { .. } => "ambiguous_symbol",
             Self::AmbiguousExpression { .. } => "ambiguous_expression",
             Self::DimensionMismatch { .. } => "dimension_mismatch",
+            Self::UnexpectedDimension { .. } => "unexpected_dimension",
             Self::KindMismatch { .. } => "kind_mismatch",
             Self::Overflow { .. } => "overflow",
             Self::Unrepresentable { .. } => "unrepresentable",
@@ -190,6 +206,7 @@ impl Error {
         match self {
             Self::AmbiguousSymbol { candidates, .. } => candidates,
             Self::UnknownUnit { suggestions, .. }
+            | Self::UnexpectedDimension { suggestions, .. }
             | Self::KindMismatch { suggestions, .. }
             | Self::Refused { suggestions, .. } => suggestions,
             _ => &[],
@@ -205,6 +222,24 @@ impl Error {
             _ => &[],
         }
     }
+}
+
+/// The message of [`Error::UnexpectedDimension`].
+fn write_unexpected_dimension(
+    f: &mut fmt::Formatter<'_>,
+    input: &str,
+    expected: Dim,
+    got: Dim,
+    suggestions: &[String],
+) -> fmt::Result {
+    write!(
+        f,
+        "expected a unit of dimension [{expected}], got '{input}' of dimension [{got}]"
+    )?;
+    if !suggestions.is_empty() {
+        write!(f, " (for example {})", suggestions.join(", "))?;
+    }
+    Ok(())
 }
 
 impl fmt::Display for Error {
@@ -245,6 +280,12 @@ impl fmt::Display for Error {
                     "dimension mismatch: [{from}] cannot be converted to [{to}]"
                 )
             }
+            Self::UnexpectedDimension {
+                input,
+                expected,
+                got,
+                suggestions,
+            } => write_unexpected_dimension(f, input, *expected, *got, suggestions),
             Self::KindMismatch {
                 from,
                 to,
