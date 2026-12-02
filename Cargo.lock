@@ -29,6 +29,7 @@ dependencies = [
  "dimvexa-config",
  "dimvexa-core",
  "dimvexa-data",
+ "dimvexa-mcp",
  "dimvexa-ops",
  "dimvexa-units",
 ]

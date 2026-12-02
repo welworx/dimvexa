@@ -26,7 +26,7 @@ let reply = dimvexa_mcp::handle_line(request).unwrap_or_default();
 assert!(reply.contains("18.92705892 L"));
 ```
 
-`serve(reader, writer)` runs the protocol over any `BufRead` and `Write`. The `dimvexa mcp`
-subcommand that wires it to standard input and output is not in this version (ADR-034, OPEN 1).
+`serve(reader, writer)` runs the protocol over any `BufRead` and `Write`. The command line wires
+it to standard input and output: `dimvexa mcp` (for example `claude mcp add dimvexa -- dimvexa mcp`).
 
 Licensed under MIT OR Apache-2.0.

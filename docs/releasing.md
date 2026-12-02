@@ -84,10 +84,9 @@ workflow is untested. If trusted publishing cannot be set up there, store a
   match the branch. Its trusted publisher still has to be added (repository `welworx/dimvexa`,
   workflow `release.yml`, environment `release`) before a release can publish it through the
   workflow. The next release publishes `dimvexa-units` at the new workspace version.
-* `dimvexa-ops` (ADR-035) is a new crate that `dimvexa-cli` depends on. Before the release that
-  contains it, the owner publishes its first version by hand (as for `dimvexa-calc` and
-  `dimvexa-units`) and adds its trusted publisher (repository `welworx/dimvexa`, workflow
-  `release.yml`, environment `release`); otherwise the publish loop stops at `dimvexa-cli`.
-  `dimvexa-mcp` is not in the loop: it stays `publish = false` until the `dimvexa mcp` subcommand
-  exists (ADR-034, OPEN 1).
+* `dimvexa-ops` (ADR-035) and `dimvexa-mcp` (ADR-034) are new crates that `dimvexa-cli` depends
+  on (ops, then mcp, then cli in the publish loop). Before the release that contains them, the
+  owner publishes the first version of each by hand (as for `dimvexa-calc` and `dimvexa-units`)
+  and adds its trusted publisher (repository `welworx/dimvexa`, workflow `release.yml`,
+  environment `release`); otherwise the publish loop stops at the first crate that is missing.
 * The Python and npm packages do not wait for each other, only for crates.io.

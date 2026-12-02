@@ -7,6 +7,7 @@
 //! dimvexa calc EXPRESSION [--var NAME=VALUE]... [--to UNIT] [OPTIONS]   an equation with units
 //! dimvexa units [--groups | GROUP | UNIT] [--json]  list units by quantity, one group, or one unit
 //! dimvexa configs [NAME_OR_PATH] [--json]          what the shipped configs (or a file) contain
+//! dimvexa mcp                                      serve the units to an LLM client over MCP (ADR-034)
 //! ```
 //!
 //! This crate contains **no conversion logic**: it parses arguments, calls the public
@@ -34,6 +35,7 @@ mod convert;
 mod help;
 mod json;
 mod load;
+mod mcp;
 mod units;
 mod update;
 
@@ -48,10 +50,11 @@ use crate::convert::{fail, render_text};
 use crate::help::{USAGE, about, command_help, help_text};
 use crate::json::pretty_json;
 use crate::load::{load, print_warnings, report_load_error};
+use crate::mcp::run_mcp;
 use crate::units::run_units;
 use dimvexa_ops::convert::{compute, density_note, render_json, resolve_density};
 use dimvexa_ops::json::json_error;
-use std::io::Write;
+use std::io::{BufRead, Write};
 
 /// Runs the command line `args` (without the program name), writing to `out` and `err`.
 /// Returns the process exit code.
@@ -66,6 +69,22 @@ where
 pub fn run_with<I>(args: I, out: &mut dyn Write, err: &mut dyn Write, color: Color) -> u8
 where
     I: IntoIterator<Item = String>,
+{
+    run_with_input(args, &mut std::io::empty(), out, err, color)
+}
+
+/// Like [`run_with`], with the stream `input` for the one command that reads standard input
+/// (`dimvexa mcp`); the others never touch it.
+pub fn run_with_input<I, R>(
+    args: I,
+    input: &mut R,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+    color: Color,
+) -> u8
+where
+    I: IntoIterator<Item = String>,
+    R: BufRead,
 {
     let mut args: Vec<String> = args.into_iter().collect();
     let mut color = color;
@@ -107,7 +126,7 @@ where
         }
         args.append(&mut rest);
         let mut buffered = Vec::new();
-        let code = run_with(args, &mut buffered, err, color);
+        let code = run_with_input(args, input, &mut buffered, err, color);
         let text = String::from_utf8_lossy(&buffered);
         for line in text.lines() {
             let _ = writeln!(out, "{}", pretty_json(line));
@@ -115,10 +134,10 @@ where
         return code;
     }
     if !color.err {
-        return run_inner(args, out, err, color);
+        return run_inner(args, input, out, err, color);
     }
     let mut buffered = Vec::new();
-    let code = run_inner(args, out, &mut buffered, color);
+    let code = run_inner(args, input, out, &mut buffered, color);
     let text = String::from_utf8_lossy(&buffered);
     let _ = write!(err, "{}", colorize_diagnostics(&text));
     code
@@ -151,9 +170,16 @@ fn print_version(out: &mut dyn Write) -> u8 {
     0
 }
 
-fn run_inner<I>(args: I, out: &mut dyn Write, err: &mut dyn Write, color: Color) -> u8
+fn run_inner<I, R>(
+    args: I,
+    input: &mut R,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+    color: Color,
+) -> u8
 where
     I: IntoIterator<Item = String>,
+    R: BufRead,
 {
     let args: Vec<String> = args.into_iter().collect();
     let (parsed, config_files) = match parse_args(&args) {
@@ -193,7 +219,8 @@ where
                 err,
             );
         }
-        Parsed::Update { check, yes } => return update::run(check, yes, out, err),
+        Parsed::Update { check, yes } => return update::run(check, yes, input, out, err),
+        Parsed::Mcp => return run_mcp(input, out, err),
         Parsed::Convert(a) => a,
     };
     run_convert(&args, &config_files, color.out, out, err)

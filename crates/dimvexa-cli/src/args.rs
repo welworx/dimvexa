@@ -51,6 +51,8 @@ pub enum Parsed {
         check: bool,
         yes: bool,
     },
+    /// `dimvexa mcp`: serve the MCP protocol on standard input and output (ADR-034).
+    Mcp,
     /// `--help`, or `help COMMAND`, or `COMMAND --help`; `None` is the overview.
     Help(Option<&'static str>),
     Version,
@@ -506,7 +508,7 @@ pub fn help_topic(positional: &[&str]) -> Result<Option<&'static str>, String> {
     };
     if is_help_word && words.len() > 1 {
         return Err(
-            "'help' takes one command: convert, calc, units, configs, constants or update"
+            "'help' takes one command: convert, calc, units, configs, constants, update or mcp"
                 .to_string(),
         );
     }
@@ -518,11 +520,12 @@ pub fn help_topic(positional: &[&str]) -> Result<Option<&'static str>, String> {
         Some("configs") => Some("configs"),
         Some("constants") => Some("constants"),
         Some("update") => Some("update"),
+        Some("mcp") => Some("mcp"),
         // `dimvexa 10 m km --help`: help for the conversion that was being typed.
         Some(_) if !is_help_word => Some("convert"),
         Some(other) => {
             return Err(format!(
-                "no help for '{other}'; commands: convert, calc, units, configs, constants, update"
+                "no help for '{other}'; commands: convert, calc, units, configs, constants, update, mcp"
             ));
         }
     })
@@ -573,16 +576,14 @@ pub fn parse_args(all: &[String]) -> Result<(Parsed, Vec<String>), UsageError> {
         );
         return parse_update(misused, schema, (want_check, want_yes), configs);
     }
-    if want_check || want_yes {
-        return Err(usage("'--check' and '-y' only apply to 'update'".into()));
+    let calc_options =
+        ValueOptions::calc_only(&opts.vars, opts.to.as_ref(), opts.notation, opts.autoprefix);
+    if let Some(message) = misplaced_options(&positional, (want_check, want_yes), calc_options) {
+        return Err(usage(message.into()));
     }
-    let is_calc = positional.first() == Some(&"calc");
-    if !is_calc
-        && ValueOptions::calc_only(&opts.vars, opts.to.as_ref(), opts.notation, opts.autoprefix)
-    {
-        return Err(usage(
-            "'--var', '--to', '--sci' and '--autoprefix' only apply to 'calc'".into(),
-        ));
+    if let Some((&"mcp", rest)) = positional.split_first() {
+        let misused = !rest.is_empty() || exact || want_json || want_groups;
+        return parse_mcp(misused || opts.density.is_some(), configs, &usage);
     }
     if let Some((&"calc", rest)) = positional.split_first() {
         let misused = want_groups || opts.density.is_some();
@@ -640,6 +641,38 @@ fn parse_update(
 ) -> Result<(Parsed, Vec<String>), UsageError> {
     check_update_args(bad_flag, bad_option, schema)?;
     Ok((Parsed::Update { check, yes }, configs))
+}
+
+/// An option of one command given to another: the usage message, if there is one.
+fn misplaced_options(
+    positional: &[&str],
+    (want_check, want_yes): (bool, bool),
+    calc_options: bool,
+) -> Option<&'static str> {
+    if want_check || want_yes {
+        return Some("'--check' and '-y' only apply to 'update'");
+    }
+    let is_calc = positional.first() == Some(&"calc");
+    (!is_calc && calc_options)
+        .then_some("'--var', '--to', '--sci' and '--autoprefix' only apply to 'calc'")
+}
+
+/// `mcp`: the server takes no arguments and no options (a config is part of a call to a tool).
+fn parse_mcp(
+    misused: bool,
+    configs: Vec<String>,
+    usage: &dyn Fn(String) -> UsageError,
+) -> Result<(Parsed, Vec<String>), UsageError> {
+    if misused || !configs.is_empty() {
+        // text on standard error, whatever format was asked for: `mcp` has no JSON document
+        let mut error = usage(
+            "'mcp' takes no arguments and no options: a config is passed with each call"
+                .to_string(),
+        );
+        error.json = false;
+        return Err(error);
+    }
+    Ok((Parsed::Mcp, configs))
 }
 
 /// `[convert] VALUE FROM TO`.

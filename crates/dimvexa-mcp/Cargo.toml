@@ -12,8 +12,6 @@ readme = "README.md"
 authors.workspace = true
 keywords.workspace = true
 categories.workspace = true
-# Not published until the `dimvexa mcp` subcommand and the release wiring exist (ADR-034, OPEN 1).
-publish = false
 
 [dependencies]
 dimvexa = { workspace = true }

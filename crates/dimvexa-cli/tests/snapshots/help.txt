@@ -7,10 +7,11 @@ Usage:
   dimvexa configs [NAME_OR_PATH] [--json]
   dimvexa constants [NAME] [--config NAME_OR_PATH]... [--json]
   dimvexa update [--check] [-y]
+  dimvexa mcp
 
 Converts VALUE from unit FROM to unit TO. Ambiguous input is an error.
 Run 'dimvexa COMMAND --help' (convert, calc, units, configs, constants,
-update) for details.
+update, mcp) for details.
 
 Examples:
   dimvexa convert 10 m/s km/h
@@ -48,6 +49,8 @@ Commands:
   update --check   only report whether a newer release exists; exit 0 up to
                    date, 3 newer release available, 1 error
   update -y        do not ask "Update to vX.Y.Z? [y/N]" first (also --yes)
+  mcp              serve the units to an LLM client over MCP, on standard input
+                   and output (see: dimvexa mcp --help)
 
 Options:
   --exact          print the exact result and its decimal: a fraction, with pi

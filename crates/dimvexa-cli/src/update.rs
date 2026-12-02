@@ -406,8 +406,15 @@ pub struct Env<'a> {
     pub exe: &'a Path,
 }
 
-/// Runs `dimvexa update [--check] [--yes]` on the real system.
-pub fn run(check: bool, yes: bool, out: &mut dyn Write, err: &mut dyn Write) -> u8 {
+/// Runs `dimvexa update [--check] [--yes]` on the real system. `input` is standard input, which
+/// the caller already holds: taking the lock again here would never return.
+pub fn run(
+    check: bool,
+    yes: bool,
+    input: &mut dyn BufRead,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+) -> u8 {
     let Some(target) = release_target() else {
         let _ = writeln!(
             err,
@@ -436,8 +443,7 @@ pub fn run(check: bool, yes: bool, out: &mut dyn Write, err: &mut dyn Write) -> 
         windows: cfg!(windows),
         exe: &exe,
     };
-    let stdin = std::io::stdin();
-    update_with(&Curl, &env, check, yes, &mut stdin.lock(), out, err)
+    update_with(&Curl, &env, check, yes, input, out, err)
 }
 
 /// The update flow against any [`Net`]. Returns the exit code: 0 done or up to date, 1 error,

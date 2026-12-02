@@ -29,7 +29,7 @@ conversation.
    `mcp-validate/1`, `version/1`). The two that exist only to be read by a model,
    `dimvexa.mcp-convert/1` and `dimvexa.mcp-batch/1`, are laid out here from facts that
    `dimvexa-ops` computes (the decimal and its kind, the exactness, the sources). Its entry point takes a reader and a writer, so it is tested without a
-   process. A later `dimvexa mcp` subcommand of `dimvexa-cli` only wires standard input and
+   process. The `dimvexa mcp` subcommand of `dimvexa-cli` only wires standard input and
    output to it (OPEN 1).
 2. **No dependency.** The JSON reader is written for this crate (`json.rs`): strict (no trailing
    commas, no duplicate keys, no lone surrogates, no control characters in strings), with caps
@@ -91,9 +91,11 @@ hand-written JSON reader.
 
 ## Open sub-decisions
 
-* **OPEN 1: the subcommand.** Recommended: `dimvexa mcp` in `dimvexa-cli`, wiring stdio to
-  `dimvexa-mcp::serve`, with its own help page, guide section and `check-docs` entries (the
-  `api-change` skill). Not in this change: the library and its tests come first.
+* **OPEN 1: resolved.** `dimvexa mcp` is a subcommand of `dimvexa-cli` that hands standard input
+  and output to `dimvexa_mcp::serve` (the requester confirmed it on 2026-12-02). It takes no
+  arguments and no options: a config is part of a call to a tool. It has its own help page, a
+  section of the guide and a test over a real pipe. `dimvexa-mcp` is a normal crate that
+  `dimvexa-cli` depends on, so it is published before it (`release.yml`, `docs/releasing.md`).
 * **OPEN 2: decided**, no longer open: the hand-written reader (point 2). The number is kept
   so the references to it stay valid.
 * **OPEN 3: resolved.** The convert flow is not written twice: it moved into `dimvexa-ops`

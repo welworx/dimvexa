@@ -15,7 +15,7 @@ description: Use when changing a public item, an error code, the CLI output or t
 * The CLI holds no conversion logic: it calls the library and `dimvexa-ops` (`crates/dimvexa-cli/src/`, one module per command). A JSON document is written once, in `crates/dimvexa-ops/src/` (ADR-035), and printed by both the CLI and the MCP server.
   Update the snapshots deliberately (see the `tests` skill).
 * Update the CLI help in the same change: the overview and the page of the command concerned
-  (`HELP`, `HELP_CONVERT`, `HELP_UNITS`, `HELP_CONFIGS`, `HELP_CONSTANTS`, `HELP_UPDATE`), with working examples, in
+  (`HELP`, `HELP_CONVERT`, `HELP_UNITS`, `HELP_CONFIGS`, `HELP_CONSTANTS`, `HELP_UPDATE`, `HELP_MCP`), with working examples, in
   at most 80 columns. A new command gets its own page and an entry in `HELP_PAGES` in `cli.rs`.
 * Update `CHANGELOG.md` (Added, Changed, Fixed) and the docs that mention the item.
 * Once a release exists, run `cargo semver-checks` against it; before that, review the diff of
