@@ -7,7 +7,7 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ## [Unreleased]
 
-## [0.13.0] - 2026-12-02
+## [0.12.1] - 2026-12-02
 
 ### Added
 - `Power::TonRefrigeration` in `dimvexa-units`: the exclusion of `ton_refrigeration` (KL-37) is lifted (ADR-032, decision 6 amended), so every table unit has a variant and the exclusion list is empty.
