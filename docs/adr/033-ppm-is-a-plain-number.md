@@ -1,4 +1,4 @@
-# ADR-032: Bare `ppm` is the plain number 10^-6, like `%`; no ppmw, ppmv or ppmmol
+# ADR-033: Bare `ppm` is the plain number 10^-6, like `%`; no ppmw, ppmv or ppmmol
 
 Status: Proposed (owner to confirm)
 

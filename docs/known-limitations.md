@@ -91,6 +91,12 @@ itself (SP 811 note 12 is used).
 | KL-35 | A temperature point cannot be raised to a power: `(20 degC)^2` is refused (`refused`), where a user might expect 400 degC^2 (a square of a Celsius number). This is a decision, not a proven truth: a Celsius or Fahrenheit point is an offset scale, so its square means nothing physical (`(20 degC)^2` and `(293.15 K)^2` are different numbers), and the refusal keeps a silent wrong result out. It may be too strict for equations that use the Celsius number as a plain coefficient, and the rule may be implemented wrongly or incompletely (the same rule covers a point in a product or denominator, `R * 27 degC`, `1 / 20 degC` and `20 degC / 300 K`, which are refused as ambiguous). A unit power is different and is accepted: `20 degC^2` is `20 delta_degC^2` (the interval, as in `kJ/(kg*degC)`). | `(20 degC)^2`, `sqrt(20 degC)`, `R * 27 degC`. | Owner decision, 2026-11-18: refuse rather than guess; the workarounds are explicit. | Allow the square of a point as a plain number if a real equation needs it; until then write `(20 delta_degC)^2` (a difference), `20 degC.to(K)^2` (kelvin), or `(20)^2` with the number alone. |
 | KL-36 | Without `--sci`, `--autoprefix` chooses the prefix from the exact value, and the printed `f64` of a value within 1e-16 of the next prefix can show 1000 in the chosen unit (`999.99999999999999999 m --autoprefix` is `1000… m`). With `--sci=N` the prefix comes from the rounded number and this does not happen. | A value within the `f64` rounding of 1000 of a unit. | The plain text is the shortest `f64` that reads back. | Choose the prefix from the shown `f64` too. |
 
+## Typed unit enums (ADR-032)
+
+| ID | Limitation | When you see it | Why it is not fixed yet | Idea for the fix |
+|---|---|---|---|---|
+| KL-37 | `ton_refrigeration` is in the unit tables (group power) but has no variant in `dimvexa_units::Power`: the crate leaves it out on purpose. | `Power` has no `TonRefrigeration`; `convert 1 ton_refrigeration kW` still works in the CLI and the core. | The owner does not need it, and it is easily read as a mass ton. Pinned by `known_limitation_kl_37_power_has_no_ton_refrigeration`. | Remove the id from the exclusion list in the crate's `build.rs` and delete this entry. |
+
 ## Not built yet (decisions, not limitations)
 
 The molar-mass constant is planned in [ADR-009](adr/009-user-config.md) and

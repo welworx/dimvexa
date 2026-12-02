@@ -94,7 +94,7 @@ Not in the table on purpose:
   `dimvexa calc "5 ppm.to(%)"` prints `0.0005 %`; a number glued to `%` is an error (`%^2` is the
   power). Whether a fraction is by mass, by volume or by amount of substance is the name of the
   quantity, not part of a unit, so there is no `ppmw`, `ppmv` or `wt%` and no conversion between
-  those bases (ADR-032, ADR-001).
+  those bases (ADR-033, ADR-001).
 * **Angles** have limitations of their own: see [Angles and pi](#angles-and-pi).
 * **Not yet:** `rev` and `rpm`, information (`bit`, `B`), logarithmic units
   (`dB`, `Np`), the parsec, and months (see [a unit of your own](#example-a-unit-of-your-own)). Open a *Unit

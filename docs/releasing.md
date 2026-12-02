@@ -18,7 +18,7 @@ publishes all of them from `main`.
    `plan` (is `vX.Y.Z` already tagged? if so everything else is skipped) -> `verify`
    (`cargo xtask ci`) -> wheels (Linux x86_64/aarch64, macOS arm64/x86_64, Windows), sdist,
    npm package, Excel add-in (built and tested with the real WASM), crates package check -> **approval of the `release` environment** ->
-   crates.io (core, data, config, dimvexa, calc, cli; the order is dependency order and is checked by `scripts/check-versions.sh`) -> PyPI and npm -> tag `vX.Y.Z` and GitHub release
+   crates.io (core, data, config, dimvexa, calc, units, cli; the order is dependency order and is checked by `scripts/check-versions.sh`) -> PyPI and npm -> tag `vX.Y.Z` and GitHub release
    (with the CLI binaries and `dimvexa-excel-addin-X.Y.Z.zip`).
 4. A failed run can be re-run: versions already on a registry are skipped (a release that stopped half way through the crates, for example `dimvexa-cli` before `dimvexa-calc`, is finished by re-running the run after the fix is on `main`, or with `workflow_dispatch`). The tag is created
    last, so it also marks a complete release.
@@ -79,4 +79,9 @@ workflow is untested. If trusted publishing cannot be set up there, store a
   the registry settings before relying on it for a new package.
 * crates.io `dimvexa-calc` 0.10.0 was published by hand on 2026-11-16 (the first version of a
   new crate); its trusted publisher is set up (owner, 2026-11-16).
+* crates.io `dimvexa-units` 0.11.1 was published by hand on 2026-12-01 (the first version of a
+  new crate, ADR-032), from the branch before the merge; the files of the published package
+  match the branch. Its trusted publisher still has to be added (repository `welworx/dimvexa`,
+  workflow `release.yml`, environment `release`) before a release can publish it through the
+  workflow. The next release publishes `dimvexa-units` at the new workspace version.
 * The Python and npm packages do not wait for each other, only for crates.io.

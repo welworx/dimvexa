@@ -653,6 +653,41 @@ fn units_groups_lists_only_the_groups() {
     assert!(v.get("group").is_some());
 }
 
+/// ADR-032: the groups of `dimvexa-units` are the groups of `dimvexa units --groups`, with the
+/// same number of units. The CLI has one `temperature` group; the crate splits points and
+/// differences, and leaves `ton_refrigeration` out (KL-37).
+#[test]
+fn units_groups_match_the_dimvexa_units_crate() {
+    let r = dimvexa(&["units", "--groups"]);
+    assert_eq!(r.code, 0);
+    let mut cli: Vec<(String, usize)> = r
+        .stdout
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+        .map(|l| {
+            let (name, n) = l.split_once('\t').unwrap();
+            (name.to_string(), n.parse().unwrap())
+        })
+        .collect();
+    cli.sort();
+    let mut crate_groups: Vec<(String, usize)> = Vec::new();
+    for g in dimvexa_units::GROUPS {
+        let name = if g.group == "temperature_difference" {
+            "temperature"
+        } else {
+            g.group
+        };
+        let excluded =
+            usize::from(name == "power" && dimvexa_units::EXCLUDED == ["ton_refrigeration"]);
+        match crate_groups.iter_mut().find(|(n, _)| n == name) {
+            Some((_, n)) => *n += g.ids.len(),
+            None => crate_groups.push((name.to_string(), g.ids.len() + excluded)),
+        }
+    }
+    crate_groups.sort();
+    assert_eq!(cli, crate_groups);
+}
+
 #[test]
 fn units_shows_the_details_of_one_unit() {
     let r = dimvexa(&["units", "psi"]);
@@ -4784,7 +4819,7 @@ fn percent_per_mille_ratio_and_ppm_are_plain_numbers() {
     assert_eq!(dimvexa(&["1", "ppm", "%"]).stdout.trim(), "0.0001 %");
     assert_eq!(dimvexa(&["1", "ppm", "mg/kg"]).stdout.trim(), "1 mg/kg");
     assert_eq!(dimvexa(&["1", "\u{2030}", "ppm"]).stdout.trim(), "1000 ppm");
-    // the basis (mass, volume, mole) is not part of a unit symbol (ADR-032)
+    // the basis (mass, volume, mole) is not part of a unit symbol (ADR-033)
     for name in ["ppmw", "ppmv", "ppmmol"] {
         assert_eq!(dimvexa(&["1", name, "%"]).code, 1, "{name}");
     }

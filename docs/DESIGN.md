@@ -34,7 +34,7 @@ Each unit has a `Kind` on top of its dimension.
 |---|---|---|
 | Temperature | `AbsTemperature`, `TempDifference` | abs − abs = diff; abs + diff = abs; abs + abs is an error. Temperature inside compound units (kJ/(kg·K)) is always the difference kind |
 | Pressure | none (`Pa`, `bar` and `psi` are plain) | a plain pressure unit does not say whether it is absolute, gauge or a difference. dimvexa ships no gauge units (ADR-023): the caller states the ambient pressure with a config unit that has an `offset` (ADR-022) |
-| Composition | `MassFraction`, `MoleFraction`, `VolumeFraction`, concentrations | not convertible to each other without composition data. `%` and `ppm` are plain numbers (ADR-032): the basis (mass, volume, mole) belongs to the quantity, not to a unit symbol |
+| Composition | `MassFraction`, `MoleFraction`, `VolumeFraction`, concentrations | not convertible to each other without composition data. `%` and `ppm` are plain numbers (ADR-033): the basis (mass, volume, mole) belongs to the quantity, not to a unit symbol |
 | Angle and cycle | `Angle`, `Cycle` | angle stays dimensionless (ADR-007). `rad/s` and `Hz` do not convert (they differ by 2 pi per cycle, ADR-020); each converts to a plain `1/s` |
 
 ### 3.3 Conversion shapes

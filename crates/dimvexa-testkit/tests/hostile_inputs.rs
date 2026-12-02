@@ -220,6 +220,40 @@ fn parsing_unit_expressions_never_panics() {
     );
 }
 
+/// ADR-032: the typed unit enums read text with `FromStr`. Hostile text is an error with a stable
+/// code, never a panic, and a read that succeeds prints and reads back the same.
+#[test]
+fn reading_typed_units_never_panics() {
+    use dimvexa_units::{Mass, Power, Prefixed, Temperature};
+    let mut read = 0_usize;
+    eprintln!("seed {}", seed());
+    let mut all = inputs();
+    all.extend(["W", "kW", "kg", "degC", "ton", "ton_refrigeration"].map(String::from));
+    all.push("k".repeat(100_000));
+    for (i, text) in all.iter().enumerate() {
+        eprintln!("case {i}: {:?}", text.chars().take(80).collect::<String>());
+        match text.parse::<Prefixed<Power>>() {
+            Ok(p) => {
+                read += 1;
+                assert_eq!(p.to_string().parse::<Prefixed<Power>>(), Ok(p), "case {i}");
+            }
+            Err(e) => assert_stable(&e, text),
+        }
+        for e in [
+            text.parse::<Power>().err(),
+            text.parse::<Mass>().err(),
+            text.parse::<Temperature>().err(),
+            text.parse::<Prefixed<Mass>>().err(),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            assert_stable(&e, text);
+        }
+    }
+    assert!(read >= 2, "only {read} inputs were read as a power");
+}
+
 #[test]
 fn building_and_applying_conversions_never_panics() {
     let reg = registry().unwrap();
