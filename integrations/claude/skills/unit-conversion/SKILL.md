@@ -28,7 +28,7 @@ $ dimvexa units ton_short
 
 * An ambiguous symbol (`gal`, `ton`) is an error that lists the candidates. Ask the user which one they mean; never pick one.
 * Mass to volume needs a density the user gave. Pass it (`--const`, or `density` in the MCP call) and repeat the stated density in your answer.
-* Report the result with its unit. A leading `≈` means it is not exact; keep it. Use `--exact` or `describe_unit` when the user asks for the source or exactness.
+* Report the result with its unit. Keep every marker of inexactness (`≈`, a trailing `…`, `[measured; …]`) and any `note:` line. Use `--exact` or `describe_unit` when the user asks for the source or exactness.
 * On any error, show the error code and message. Do not retry with a changed input unless the user agrees.
 
 ## Red flags
@@ -38,4 +38,4 @@ $ dimvexa units ton_short
 | "I know 1 gal is 3.785 L" | Run the conversion; `gal` is ambiguous. |
 | Choosing a density for the user | Ask for it, or ask them to state the conditions. |
 | Rounding the output before quoting it | Quote it as printed. |
-| Dropping the `≈` | Keep it; it marks an inexact result. |
+| Dropping `≈`, `…` or a `note:` line | Keep them; they mark an inexact or assumed result. |

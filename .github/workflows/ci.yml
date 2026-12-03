@@ -32,7 +32,8 @@ env:
 
 jobs:
   # Decides whether the build and test jobs are needed. A pull request that changes only Markdown
-  # outside the crates, the bindings and docs/guide.md (whose examples are tested) runs the cheap
+  # outside the crates and the bindings, and other than README.md, docs/guide.md and
+  # docs/known-limitations.md (tests in dimvexa-cli read those three) runs the cheap
   # jobs and `cargo xtask ci check-docs`, and skips the rest. Everything else, and every push to
   # main, merge-queue run or manual run, runs in full. `ci-success` lists the skippable jobs.
   changes:
@@ -55,10 +56,10 @@ jobs:
         run: |
           docs_only=false
           if [ "$EVENT" = "pull_request" ]; then
-            files=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+            files=$(git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA")
             echo "$files"
             if [ -n "$files" ] && ! echo "$files" | grep -qvE '\.md$' \
-               && ! echo "$files" | grep -qE '^(crates|bindings)/|^docs/guide\.md$'; then
+               && ! echo "$files" | grep -qE '^(crates|bindings)/|^(README|docs/guide|docs/known-limitations)\.md$'; then
               docs_only=true
             fi
           fi
@@ -257,8 +258,6 @@ jobs:
         run: |
           "$(go env GOPATH)/bin/gitleaks" git --redact --no-banner .
 
-  # The only check branch protection needs. A needed job must have succeeded; "skipped" is
-  # accepted only for jobs listed in ALLOW_SKIPPED (none today).
   excel:
     needs: changes
     if: needs.changes.outputs.docs_only != 'true'
@@ -307,6 +306,8 @@ jobs:
           path: excel-out/*.zip
           if-no-files-found: error
 
+  # The only check branch protection needs. A needed job must have succeeded; "skipped" is
+  # accepted only for jobs listed in ALLOW_SKIPPED (the jobs a Markdown-only change skips).
   ci-success:
     name: ci-success
     if: always()
@@ -324,7 +325,7 @@ jobs:
             ($allow | split(",")) as $ok
             | to_entries[]
             | select(.value.result != "success"
-                     and (.value.result != "skipped" or ([.key] | inside($ok) | not)))
+                     and (.value.result != "skipped" or (.key as $k | $ok | index($k) == null)))
             | "\(.key)=\(.value.result)"')
           if [ -n "$bad" ]; then
             echo "::error::not successful: $bad"
