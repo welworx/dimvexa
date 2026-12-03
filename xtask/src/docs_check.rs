@@ -142,7 +142,7 @@ fn files_under(dir: &Path, out: &mut Vec<PathBuf>) {
 /// Schema ids such as `dimvexa.convert/3` named in a text, sorted and de-duplicated.
 fn schema_ids(text: &str) -> Vec<String> {
     let mut out = Vec::new();
-    for cmd in ["convert", "calc", "units", "configs", "constants"] {
+    for (cmd, _) in dimvexa_ops::json::SCHEMAS {
         let head = format!("dimvexa.{cmd}/");
         for (at, _) in text.match_indices(&head) {
             let rest = text.get(at.saturating_add(head.len())..).unwrap_or("");
@@ -157,39 +157,13 @@ fn schema_ids(text: &str) -> Vec<String> {
     out
 }
 
-/// The schema ids the CLI really emits, read from the arms of `fn schema_id` (not from comments).
-fn emitted_schema_ids(cli: &str) -> Vec<String> {
-    let mut out = Vec::new();
-    let mut inside = false;
-    for line in cli.lines().map(str::trim) {
-        if line
-            .trim_start_matches("pub(crate) ")
-            .trim_start_matches("pub ")
-            .starts_with("fn schema_id")
-        {
-            inside = true;
-            continue;
-        }
-        if inside && line.starts_with("format!") {
-            break;
-        }
-        if !inside {
-            continue;
-        }
-        let Some((pat, num)) = line.split_once("=>") else {
-            continue;
-        };
-        let num: String = num.chars().filter(char::is_ascii_digit).collect();
-        let pat = pat.trim();
-        let name = if pat == "_" {
-            Some("convert")
-        } else {
-            pat.strip_prefix('"').and_then(|p| p.strip_suffix('"'))
-        };
-        if let (Some(name), false) = (name, num.is_empty()) {
-            out.push(format!("dimvexa.{name}/{num}"));
-        }
-    }
+/// The schema ids the library really writes, from the one table in `dimvexa-ops` (not from
+/// comments), sorted.
+fn emitted_schema_ids() -> Vec<String> {
+    let mut out: Vec<String> = dimvexa_ops::json::SCHEMAS
+        .iter()
+        .map(|(name, _)| dimvexa_ops::json::schema_id(name))
+        .collect();
     out.sort();
     out
 }
@@ -197,22 +171,26 @@ fn emitted_schema_ids(cli: &str) -> Vec<String> {
 /// Facts that are written in several places must agree, and a few rules must stay enforced.
 fn consistency(root: &Path, agents: &str, errors: &mut Vec<String>) {
     // The JSON schema versions in AGENTS.md and the api-change skill equal those of the CLI.
-    let cli_text = read_sources(&root.join("crates/dimvexa-cli/src"));
-    let cli = emitted_schema_ids(&cli_text);
-    if cli.is_empty() {
-        errors.push("crates/dimvexa-cli/src: cannot find the arms of `fn schema_id`".to_string());
-    }
+    // The ids come from `dimvexa_ops::json::SCHEMAS` (ADR-035); the text of the front ends, of
+    // the library and of the docs may only name ids that exist, at the version that exists.
+    let cli = emitted_schema_ids();
+    let cli_text = [
+        read_sources(&root.join("crates/dimvexa-cli/src")),
+        read_sources(&root.join("crates/dimvexa-ops/src")),
+        read_sources(&root.join("crates/dimvexa-mcp/src")),
+    ]
+    .join("\n");
     let mentioned = schema_ids(&cli_text);
     if mentioned != cli {
         errors.push(format!(
-            "crates/dimvexa-cli/src: schema ids in comments and help {mentioned:?} differ from `fn schema_id` {cli:?}"
+            "crates/dimvexa-{{cli,ops,mcp}}/src: schema ids in comments and help {mentioned:?} differ from `SCHEMAS` {cli:?}"
         ));
     }
     for f in ["AGENTS.md", "skills/api-change/SKILL.md"] {
         let named = schema_ids(&read(&root.join(f)));
         if named != cli {
             errors.push(format!(
-                "{f}: schema versions {named:?} differ from crates/dimvexa-cli/src {cli:?}"
+                "{f}: schema versions {named:?} differ from `SCHEMAS` in crates/dimvexa-ops/src {cli:?}"
             ));
         }
     }
@@ -482,15 +460,13 @@ mod tests {
     }
 
     #[test]
-    fn reads_schema_ids_from_the_match_arms() {
-        let cli = "fn schema_id(c: &str) -> String {\n    let version = match c {\n        \"units\" => 4,\n        _ => 3,\n    };\n    format!(\"x\")\n}\n";
+    fn reads_schema_ids_from_the_table_and_from_text() {
+        let emitted = emitted_schema_ids();
+        assert!(emitted.contains(&"dimvexa.convert/3".to_string()));
+        assert_eq!(emitted.len(), dimvexa_ops::json::SCHEMAS.len());
         assert_eq!(
-            emitted_schema_ids(cli),
-            vec!["dimvexa.convert/3", "dimvexa.units/4"]
-        );
-        assert_eq!(
-            schema_ids("see dimvexa.units/4 and dimvexa.units/4"),
-            vec!["dimvexa.units/4"]
+            schema_ids("see dimvexa.units/5 and dimvexa.units/5 and dimvexa.mcp-find/1"),
+            vec!["dimvexa.mcp-find/1", "dimvexa.units/5"]
         );
     }
 

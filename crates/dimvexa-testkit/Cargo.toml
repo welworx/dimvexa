@@ -21,6 +21,8 @@ dimvexa-data = { workspace = true }
 dimvexa-config = { workspace = true }
 dimvexa-calc = { workspace = true }
 dimvexa-units = { workspace = true }
+dimvexa-mcp = { workspace = true }
+dimvexa-ops = { workspace = true }
 
 [lints.rust]
 # The counting allocator needs `unsafe impl GlobalAlloc`. Unsafe is denied everywhere

@@ -12,6 +12,7 @@ Usage:
   dimvexa configs [NAME_OR_PATH] [--json]
   dimvexa constants [NAME] [--config NAME_OR_PATH]... [--json]
   dimvexa update [--check] [-y]
+  dimvexa mcp
 
 Run 'dimvexa --help' for commands, options and examples.
 ";
@@ -26,10 +27,11 @@ Usage:
   dimvexa configs [NAME_OR_PATH] [--json]
   dimvexa constants [NAME] [--config NAME_OR_PATH]... [--json]
   dimvexa update [--check] [-y]
+  dimvexa mcp
 
 Converts VALUE from unit FROM to unit TO. Ambiguous input is an error.
 Run 'dimvexa COMMAND --help' (convert, calc, units, configs, constants,
-update) for details.
+update, mcp) for details.
 
 Examples:
   dimvexa convert 10 m/s km/h
@@ -67,6 +69,8 @@ Commands:
   update --check   only report whether a newer release exists; exit 0 up to
                    date, 3 newer release available, 1 error
   update -y        do not ask \"Update to vX.Y.Z? [y/N]\" first (also --yes)
+  mcp              serve the units to an LLM client over MCP, on standard input
+                   and output (see: dimvexa mcp --help)
 
 Options:
   --exact          print the exact result and its decimal: a fraction, with pi
@@ -336,6 +340,31 @@ Exit codes: 0 up to date, updated, or declined at the prompt; 1 error; 2 usage
 error; --check exits 3 when a newer release exists.
 ";
 
+/// `dimvexa mcp --help`.
+pub const HELP_MCP: &str = "\
+dimvexa mcp - serve units to an LLM client over the Model Context Protocol
+
+Usage:
+  dimvexa mcp
+
+Reads one JSON-RPC 2.0 request per line on standard input and answers on
+standard output (MCP 2025-06-18, stdio); nothing else is written there, and
+messages for a person go to standard error. It ends when standard input does.
+
+Tools, all read-only: convert, convert_batch, find_unit, describe_unit,
+list_profiles, validate_config, calc, version. A config (profiles, config,
+density) is passed with each call and used for that call only: nothing is
+stored and no file is read or written (docs/adr/034-mcp-server.md).
+
+Examples:
+  dimvexa mcp
+
+Add it to Claude Code:
+  claude mcp add dimvexa -- dimvexa mcp
+
+Exit codes: 0 when standard input ends, 1 on an I/O error, 2 usage error.
+";
+
 /// Shown after the project facts; the long form is `docs/licensing.md`.
 pub const DISCLAIMER: &str = "\
 Provided as is, without warranty. Unit factors and sources can contain errors:
@@ -362,6 +391,7 @@ pub fn command_help(topic: &str) -> &'static str {
         "configs" => HELP_CONFIGS,
         "constants" => HELP_CONSTANTS,
         "update" => HELP_UPDATE,
+        "mcp" => HELP_MCP,
         _ => HELP_CONVERT,
     }
 }

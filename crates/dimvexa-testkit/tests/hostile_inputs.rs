@@ -399,3 +399,96 @@ fn a_decimal_exponent_is_kept_up_to_the_cap_and_refused_beyond_it() {
         assert_eq!(s.parse::<Ratio>().unwrap_err().code(), "overflow", "{s}");
     }
 }
+
+/// ADR-034: the MCP server takes text from an LLM. Every hostile input, as a value, a unit, a
+/// config, a search, an expression and so on, in every tool, gets a one-line reply: a result with a stable code, or an invalid-params error for
+/// an argument that breaks a cap. Never a panic, never a hang.
+#[test]
+fn the_mcp_tools_never_panic() {
+    fn call(tool: &str, args: &str) -> String {
+        let line = format!(
+            r#"{{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{{"name":"{tool}","arguments":{args}}}}}"#
+        );
+        dimvexa_mcp::handle_line(&line).unwrap_or_default()
+    }
+    let (mut results, mut errors) = (0_usize, 0_usize);
+    eprintln!("seed {}", seed());
+    // `convert` gets every input; the other tools (seven, ten calls per input) the hand-written
+    // cases and the first of the seeded junk, to keep the run short.
+    for (i, text) in inputs().iter().enumerate() {
+        eprintln!("case {i}: {text:?}");
+        let quoted = dimvexa_ops::json::json_string(text);
+        let t = quoted
+            .strip_prefix('"')
+            .and_then(|q| q.strip_suffix('"'))
+            .unwrap_or(&quoted);
+        let mut calls = vec![
+            (
+                "convert",
+                format!(r#"{{"value":"{t}","from":"m","to":"km"}}"#),
+            ),
+            (
+                "convert",
+                format!(r#"{{"value":"1","from":"{t}","to":"{t}"}}"#),
+            ),
+            (
+                "convert",
+                format!(r#"{{"value":"1","from":"m","to":"km","config":"{t}","density":"{t}"}}"#),
+            ),
+        ];
+        if i < 1200 {
+            calls.extend([
+                (
+                    "convert_batch",
+                    format!(
+                        r#"{{"items":[{{"value":"{t}","from":"{t}","to":"{t}"}}],"config":"{t}"}}"#
+                    ),
+                ),
+                ("find_unit", format!(r#"{{"query":"{t}","group":"{t}"}}"#)),
+                ("find_unit", format!(r#"{{"query":"{t}"}}"#)),
+                ("describe_unit", format!(r#"{{"unit":"{t}"}}"#)),
+                ("list_profiles", format!(r#"{{"name":"{t}"}}"#)),
+                (
+                    "validate_config",
+                    format!(r#"{{"config":"{t}","profiles":["{t}"]}}"#),
+                ),
+                (
+                    "calc",
+                    format!(r#"{{"expression":"{t}","vars":{{"x":"{t}"}},"to":"{t}"}}"#),
+                ),
+            ]);
+        }
+        for (tool, args) in calls {
+            let reply = call(tool, &args);
+            assert!(
+                reply.starts_with(r#"{"jsonrpc":"2.0","id":1,"#),
+                "case {i} ({text:?}): {reply}"
+            );
+            assert!(
+                !reply.contains(['\n', '\r']),
+                "case {i} ({text:?}): {reply:?}"
+            );
+            if reply.contains(r#""isError":true"#) {
+                errors += 1;
+                let marker = r#"\"code\":\""#;
+                let at = reply.find(marker).map(|p| p + marker.len());
+                let code = at
+                    .and_then(|p| reply.get(p..))
+                    .and_then(|rest| rest.split(r#"\""#).next())
+                    .unwrap_or_default();
+                assert!(
+                    Error::ALL_CODES.contains(&code) || code == "usage",
+                    "case {i} ({text:?}): code {code:?} is not stable"
+                );
+            } else if reply.contains(r#""isError":false"#) {
+                results += 1;
+            } else {
+                assert!(reply.contains("-32602"), "case {i} ({text:?}): {reply}");
+            }
+        }
+    }
+    assert!(
+        results >= 10 && errors >= 3000,
+        "reached {results} results and {errors} errors; the test went quiet"
+    );
+}

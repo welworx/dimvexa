@@ -126,16 +126,16 @@ on a networked machine.
 
 ## Status of the runners
 
-Latest full run: 2026-12-02, for release 0.12.1 on an Apple M2 Mac, see [`benchmarks/comparison/v0.12.1.md`](benchmarks/comparison/v0.12.1.md); the run for 0.11.0 is [`benchmarks/comparison/v0.11.0.md`](benchmarks/comparison/v0.11.0.md), the run for 0.5.0 is [`benchmarks/comparison/v0.5.0.md`](benchmarks/comparison/v0.5.0.md) (earlier dated runs:
+Latest full run: 2026-12-02 to 2026-12-03 (UTC), for release 0.13.0 on an Apple M2 Mac, see [`benchmarks/comparison/v0.13.0.md`](benchmarks/comparison/v0.13.0.md); the run for 0.12.1 is [`benchmarks/comparison/v0.12.1.md`](benchmarks/comparison/v0.12.1.md), the run for 0.11.0 is [`benchmarks/comparison/v0.11.0.md`](benchmarks/comparison/v0.11.0.md), the run for 0.5.0 is [`benchmarks/comparison/v0.5.0.md`](benchmarks/comparison/v0.5.0.md) (earlier dated runs:
 [`benchmarks/comparison/history/`](benchmarks/comparison/history/)) for
 the summary, the caveats and the cases where Dimvexa is slower, and
-[`benchmarks/comparison/comparison.md`](benchmarks/comparison/comparison.md) for every table. One run on one machine each (a shared VM for 0.5.0, an Apple M2 Mac for 0.11.0 and 0.12.1):
-indicative; the 0.12.1, 0.11.0 and 0.5.0 runs do not support a "fastest" claim (it lists the rows Dimvexa does not win).
+[`benchmarks/comparison/comparison.md`](benchmarks/comparison/comparison.md) for every table. One run on one machine each (a shared VM for 0.5.0, an Apple M2 Mac for 0.11.0, 0.12.1 and 0.13.0):
+indicative; the 0.13.0, 0.12.1, 0.11.0 and 0.5.0 runs do not support a "fastest" claim (it lists the rows Dimvexa does not win).
 
 | Runner | Run on a networked machine |
 |---|---|
 | Corpus generator, report generator | yes |
-| Corpus with 40 independent cases and the refusal groups | yes: the 0.12.1 run (corpus `b7785ce6a800dbaa`, 262 must-convert and 32 must-refuse cases; the 0.11.0 run had 302 and 30) reran every library and Dimvexa on it |
+| Corpus with 40 independent cases and the refusal groups | yes: the 0.13.0 and 0.12.1 runs (corpus `b7785ce6a800dbaa`, 262 must-convert and 32 must-refuse cases; the 0.11.0 run had 302 and 30) reran every library and Dimvexa on it |
 | Dimvexa, Rust API, and Rust ceilings | yes, full run |
 | Dimvexa CLI (spawn per conversion) | yes, full run |
 | uom (needed a one-line fix to compile) | yes, 20 typed pairs only |

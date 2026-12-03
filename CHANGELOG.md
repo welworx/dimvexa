@@ -7,6 +7,16 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-02
+
+### Added
+- `dimvexa mcp`: the MCP server of `dimvexa-mcp` on standard input and output, for LLM clients (`claude mcp add dimvexa -- dimvexa mcp`). It takes no arguments and no options; a config is passed with each call to a tool. New help page and guide section; `dimvexa-mcp` is now published (before `dimvexa-cli`).
+- `dimvexa-mcp` (ADR-034, beta; a 0.12.1 was published by hand to claim the name): an MCP server for LLM clients, read-only, over any reader and writer (`serve`, `handle_line`). Eight tools: `convert`, `convert_batch` (up to 1000 items under one config; a failed item is reported in its place), `find_unit`, `describe_unit`, `list_profiles`, `validate_config`, `calc` and `version`. `convert` answers with `detail` `result` (the shortest text, with a marker when a config, density or measured value was used), `compact` (the default) or `full` (the unchanged `dimvexa.convert/3` object). `profiles` (shipped configs by name), `density` and an inline TOML `config` apply to one call and are dropped: nothing is stored and no path is read. No dependency; a strict JSON reader with caps. New schemas, each with a file in `docs/schemas/`: `dimvexa.mcp-convert/1`, `dimvexa.mcp-batch/1`, `dimvexa.mcp-find/1`, `dimvexa.mcp-validate/1`, `dimvexa.version/1`.
+- `dimvexa-ops` (ADR-035, beta; a 0.12.1 was published by hand to claim the name): the operations behind the commands (`convert`, `calc`, `units`, `configs`, `constants`, `version`, loading a config from text or by shipped name) as library functions with their JSON documents, shared by the CLI and the MCP server. It reads no file.
+
+### Changed
+- `dimvexa-cli` calls `dimvexa-ops` for the operations and the JSON documents of its commands (ADR-035). No output changes: the CLI tests and snapshots are untouched. `schema_id` moved to `crates/dimvexa-ops/src/json.rs`, and `cargo xtask check-docs` reads it there.
+
 ## [0.12.1] - 2026-12-02
 
 ### Added

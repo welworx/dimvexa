@@ -1,0 +1,191 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dimvexa.com/schemas/dimvexa.mcp-batch-1.schema.json",
+  "title": "dimvexa.mcp-batch/1",
+  "description": "The compact result of the MCP tool `convert_batch` (ADR-034). With `detail: full` each item of `results` is a dimvexa.convert/3 object instead; `detail: result` returns one line of text per item, not JSON. The call fails as a whole (the error branch) only when the config, a profile or the density is refused; a failed item is reported in its place and counted in `failed`.",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "failed",
+        "results"
+      ],
+      "properties": {
+        "schema": {
+          "const": "dimvexa.mcp-batch/1"
+        },
+        "ok": {
+          "const": true
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many items failed."
+        },
+        "results": {
+          "type": "array",
+          "description": "One entry per item, in order.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "ok",
+                  "result",
+                  "exact",
+                  "exactness"
+                ],
+                "properties": {
+                  "ok": {
+                    "const": true
+                  },
+                  "result": {
+                    "type": "string",
+                    "description": "The value and the unit, for example `25.4 mm`."
+                  },
+                  "exact": {
+                    "type": "string"
+                  },
+                  "exactness": {
+                    "enum": [
+                      "defined",
+                      "measured"
+                    ]
+                  },
+                  "assumptions": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "What is true of this item only: a density it used, a rounded decimal."
+                  }
+                },
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "required": [
+                  "ok",
+                  "error"
+                ],
+                "properties": {
+                  "ok": {
+                    "const": false
+                  },
+                  "error": {
+                    "type": "object",
+                    "required": [
+                      "code",
+                      "message"
+                    ],
+                    "properties": {
+                      "code": {
+                        "type": "string",
+                        "description": "A stable code of Error::ALL_CODES, or `usage` (a name or a number the call got wrong)."
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "candidates": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Unit ids to choose from for an ambiguous symbol."
+                      },
+                      "suggestions": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Close matches, or the names that would have been valid."
+                      },
+                      "hint": {
+                        "type": "string",
+                        "description": "Free text for the model: what to do next. May change between releases; not part of the contract."
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The primary sources of all items, once."
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The configs applied and what they replaced, and a density that no item used; they hold for every item."
+        },
+        "data_version": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "required": [
+        "schema",
+        "ok",
+        "error"
+      ],
+      "properties": {
+        "schema": {
+          "const": "dimvexa.mcp-batch/1"
+        },
+        "ok": {
+          "const": false
+        },
+        "error": {
+          "type": "object",
+          "required": [
+            "code",
+            "message"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "description": "A stable code of Error::ALL_CODES, or `usage` (a name or a number the call got wrong)."
+            },
+            "message": {
+              "type": "string"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Unit ids to choose from for an ambiguous symbol."
+            },
+            "suggestions": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Close matches, or the names that would have been valid."
+            },
+            "hint": {
+              "type": "string",
+              "description": "Free text for the model: what to do next. May change between releases; not part of the contract."
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  ]
+}

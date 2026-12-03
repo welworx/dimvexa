@@ -11,6 +11,7 @@ self-update. Every command and output shown here is checked by the test suite
 - [Finding a unit](#finding-a-unit)
 - [Names and densities: `--config`](#names-and-densities---config)
 - [Angles and pi](#angles-and-pi)
+- [An LLM client: `dimvexa mcp`](#an-llm-client-dimvexa-mcp)
 - [Updating](#updating)
 
 ## Getting help
@@ -744,6 +745,30 @@ conversion to SI) needs no code of its own for the common steps. What `dimvexa-c
 (an offset together with a power of ten or pi, KL-25), and so does its `inverse`. A prefixed
 spelling is only listed when the registry reads it back as that prefix and unit, so `kW` is
 listed and `khp_mech` is not.
+
+## An LLM client: `dimvexa mcp`
+
+`dimvexa mcp` runs a [Model Context Protocol](https://modelcontextprotocol.io) server on standard
+input and output, so an LLM client converts units with exact, cited factors instead of guessing:
+
+```console
+$ claude mcp add dimvexa -- dimvexa mcp
+```
+
+It has eight tools, all read-only: `convert`, `convert_batch`, `find_unit`, `describe_unit`,
+`list_profiles`, `validate_config`, `calc` and `version`. A symbol that has several meanings
+(`gal`, `ton`) is an error that lists the candidates, never a guess. A config (`profiles`,
+`config`, `density`) is passed with each call and used for that call only: the server stores
+nothing and reads and writes no file. A request is one JSON object on a line, the answer one
+line; the client does the rest:
+
+```console
+$ echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"convert","arguments":{"value":"5","from":"gal_us","to":"L","detail":"result"}}}' | dimvexa mcp
+{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"18.92705892 L"}],"isError":false}}
+```
+
+The results have versioned schemas (`docs/schemas/dimvexa.mcp-*.schema.json`). See
+[ADR-034](adr/034-mcp-server.md).
 
 ## Updating
 

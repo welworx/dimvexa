@@ -9,6 +9,8 @@ members = [
     "crates/dimvexa",
     "crates/dimvexa-testkit",
     "crates/dimvexa-cli",
+    "crates/dimvexa-ops",
+    "crates/dimvexa-mcp",
     "xtask",
 ]
 default-members = [
@@ -20,6 +22,8 @@ default-members = [
     "crates/dimvexa",
     "crates/dimvexa-testkit",
     "crates/dimvexa-cli",
+    "crates/dimvexa-ops",
+    "crates/dimvexa-mcp",
 ]
 # extras/ holds the network-only dev tooling (proptest, criterion, iai-callgrind,
 # and others). It is a separate workspace so the main workspace builds offline.
@@ -28,7 +32,7 @@ default-members = [
 exclude = ["extras", "fuzz", "benchmarks", "bindings"]
 
 [workspace.package]
-version = "0.12.1"
+version = "0.13.0"
 edition = "2024"
 rust-version = "1.85"
 license = "MIT OR Apache-2.0"
@@ -41,13 +45,15 @@ keywords = ["units", "unit-conversion", "dimensional-analysis", "science", "engi
 categories = ["science", "mathematics"]
 
 [workspace.dependencies]
-dimvexa-core = { version = "0.12.1", path = "crates/dimvexa-core" }
-dimvexa-data = { version = "0.12.1", path = "crates/dimvexa-data" }
-dimvexa-config = { version = "0.12.1", path = "crates/dimvexa-config" }
-dimvexa-calc = { version = "0.12.1", path = "crates/dimvexa-calc" }
-dimvexa-units = { version = "0.12.1", path = "crates/dimvexa-units" }
-dimvexa = { version = "0.12.1", path = "crates/dimvexa" }
-dimvexa-testkit = { version = "0.12.1", path = "crates/dimvexa-testkit" }
+dimvexa-core = { version = "0.13.0", path = "crates/dimvexa-core" }
+dimvexa-data = { version = "0.13.0", path = "crates/dimvexa-data" }
+dimvexa-config = { version = "0.13.0", path = "crates/dimvexa-config" }
+dimvexa-calc = { version = "0.13.0", path = "crates/dimvexa-calc" }
+dimvexa-units = { version = "0.13.0", path = "crates/dimvexa-units" }
+dimvexa = { version = "0.13.0", path = "crates/dimvexa" }
+dimvexa-testkit = { version = "0.13.0", path = "crates/dimvexa-testkit" }
+dimvexa-ops = { version = "0.13.0", path = "crates/dimvexa-ops" }
+dimvexa-mcp = { version = "0.13.0", path = "crates/dimvexa-mcp" }
 
 [workspace.lints.rust]
 unsafe_code = "forbid"

@@ -6,6 +6,7 @@ use std::process::ExitCode;
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
+    let stdin = std::io::stdin();
     let stdout = std::io::stdout();
     let stderr = std::io::stderr();
     let mut out = stdout.lock();
@@ -19,7 +20,7 @@ fn main() -> ExitCode {
         out: allowed && (force || stdout.is_terminal()),
         err: allowed && (force || stderr.is_terminal()),
     };
-    let code = dimvexa_cli::run_with(args, &mut out, &mut err, color);
+    let code = dimvexa_cli::run_with_input(args, &mut stdin.lock(), &mut out, &mut err, color);
     let _ = out.flush();
     ExitCode::from(code)
 }

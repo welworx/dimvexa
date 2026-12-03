@@ -1,6 +1,6 @@
 # Releasing
 
-One version number for everything: the five Rust crates (crates.io), the Python package
+One version number for everything: the Rust crates (crates.io), the Python package
 `dimvexa` (PyPI), the npm package `@dimvexa/wasm` and the Excel add-in (its manifest carries the
 same version plus a fourth part `.0`, as Office requires). `.github/workflows/release.yml` builds and
 publishes all of them from `main`.
@@ -10,7 +10,8 @@ publishes all of them from `main`.
 1. Follow the `release` skill (`skills/release/SKILL.md`): bump the version in
    `Cargo.toml`, `bindings/python/Cargo.toml` (also its `dimvexa = "x.y.z"` dependency) and
    `bindings/wasm/Cargo.toml` and `bindings/excel/manifest.xml` (`<Version>X.Y.Z.0</Version>`),
-   refresh the root `Cargo.lock` and both bindings' `Cargo.lock`, update `CHANGELOG.md`.
+   refresh the root `Cargo.lock`, both bindings' `Cargo.lock` and `benchmarks/runners/dimvexa-rs/Cargo.lock`,
+   update `CHANGELOG.md`.
 2. `scripts/check-versions.sh` prints the version if every file agrees, and fails otherwise. It
    also runs on every pull request (the `excel add-in` job in `ci.yml`), so a forgotten bump is
    caught before the release.
@@ -18,7 +19,7 @@ publishes all of them from `main`.
    `plan` (is `vX.Y.Z` already tagged? if so everything else is skipped) -> `verify`
    (`cargo xtask ci`) -> wheels (Linux x86_64/aarch64, macOS arm64/x86_64, Windows), sdist,
    npm package, Excel add-in (built and tested with the real WASM), crates package check -> **approval of the `release` environment** ->
-   crates.io (core, data, config, dimvexa, calc, units, cli; the order is dependency order and is checked by `scripts/check-versions.sh`) -> PyPI and npm -> tag `vX.Y.Z` and GitHub release
+   crates.io (core, data, config, dimvexa, calc, units, ops, mcp, cli; the order is dependency order and is checked by `scripts/check-versions.sh`) -> PyPI and npm -> tag `vX.Y.Z` and GitHub release
    (with the CLI binaries and `dimvexa-excel-addin-X.Y.Z.zip`).
 4. A failed run can be re-run: versions already on a registry are skipped (a release that stopped half way through the crates, for example `dimvexa-cli` before `dimvexa-calc`, is finished by re-running the run after the fix is on `main`, or with `workflow_dispatch`). The tag is created
    last, so it also marks a complete release.
@@ -84,4 +85,12 @@ workflow is untested. If trusted publishing cannot be set up there, store a
   match the branch. Its trusted publisher still has to be added (repository `welworx/dimvexa`,
   workflow `release.yml`, environment `release`) before a release can publish it through the
   workflow. The next release publishes `dimvexa-units` at the new workspace version.
+* crates.io `dimvexa-ops` 0.12.1 and `dimvexa-mcp` 0.12.1 were published by hand on 2026-12-02
+  (the first versions of new crates, ADR-035 and ADR-034), from the branch before the merge, at
+  commit `de3c692` with a clean tree; the files of both packages are identical to the repository
+  at that commit. Their trusted publishers (repository `welworx/dimvexa`, workflow `release.yml`,
+  environment `release`) must be set up before a release can publish them through the workflow;
+  without that the publish loop stops at `dimvexa-ops`. The next release publishes both at the new
+  workspace version, in the order ops, mcp, cli. `dimvexa-cli` 0.12.1 on crates.io predates
+  `dimvexa mcp`: the subcommand reaches crates.io with the next version.
 * The Python and npm packages do not wait for each other, only for crates.io.

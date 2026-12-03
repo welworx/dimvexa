@@ -386,8 +386,10 @@ jobs:
         run: |
           # Dependency order (scripts/check-versions.sh checks it): dimvexa-cli depends on
           # dimvexa-calc since 0.11.0, so calc comes first, and dev-depends on dimvexa-units since
-          # 0.12.0 (ADR-032), so units come before cli too.
-          for c in dimvexa-core dimvexa-data dimvexa-config dimvexa dimvexa-calc dimvexa-units dimvexa-cli; do
+          # 0.12.0 (ADR-032), so units come before cli too. It depends on dimvexa-ops (ADR-035) and on
+          # dimvexa-mcp (ADR-034, the `dimvexa mcp` command), which depends on ops: ops, then mcp,
+          # then cli.
+          for c in dimvexa-core dimvexa-data dimvexa-config dimvexa dimvexa-calc dimvexa-units dimvexa-ops dimvexa-mcp dimvexa-cli; do
             code=$(curl -s -o /dev/null -w '%{http_code}' -A "dimvexa-release (github.com/${{ github.repository }})" \
               "https://crates.io/api/v1/crates/$c/$VERSION")
             if [ "$code" = 200 ]; then echo "$c $VERSION is already on crates.io: skipped"; continue; fi

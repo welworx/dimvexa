@@ -7,6 +7,7 @@
 //! dimvexa calc EXPRESSION [--var NAME=VALUE]... [--to UNIT] [OPTIONS]   an equation with units
 //! dimvexa units [--groups | GROUP | UNIT] [--json]  list units by quantity, one group, or one unit
 //! dimvexa configs [NAME_OR_PATH] [--json]          what the shipped configs (or a file) contain
+//! dimvexa mcp                                      serve the units to an LLM client over MCP (ADR-034)
 //! ```
 //!
 //! This crate contains **no conversion logic**: it parses arguments, calls the public
@@ -34,6 +35,7 @@ mod convert;
 mod help;
 mod json;
 mod load;
+mod mcp;
 mod units;
 mod update;
 
@@ -44,13 +46,15 @@ use crate::calc::run_calc;
 use crate::color::{ColorWhen, TextKind, colorize_diagnostics, paint_with, take_color_option};
 use crate::configs::run_configs;
 use crate::constants::run_constants;
-use crate::convert::{compute, density_note, fail, render_json, render_text};
+use crate::convert::{fail, render_text};
 use crate::help::{USAGE, about, command_help, help_text};
-use crate::json::{json_error, pretty_json};
+use crate::json::pretty_json;
 use crate::load::{load, print_warnings, report_load_error};
+use crate::mcp::run_mcp;
 use crate::units::run_units;
-use dimvexa_config::DensityError;
-use std::io::Write;
+use dimvexa_ops::convert::{compute, density_note, render_json, resolve_density};
+use dimvexa_ops::json::json_error;
+use std::io::{BufRead, Write};
 
 /// Runs the command line `args` (without the program name), writing to `out` and `err`.
 /// Returns the process exit code.
@@ -65,6 +69,22 @@ where
 pub fn run_with<I>(args: I, out: &mut dyn Write, err: &mut dyn Write, color: Color) -> u8
 where
     I: IntoIterator<Item = String>,
+{
+    run_with_input(args, &mut std::io::empty(), out, err, color)
+}
+
+/// Like [`run_with`], with the stream `input` for the one command that reads standard input
+/// (`dimvexa mcp`); the others never touch it.
+pub fn run_with_input<I, R>(
+    args: I,
+    input: &mut R,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+    color: Color,
+) -> u8
+where
+    I: IntoIterator<Item = String>,
+    R: BufRead,
 {
     let mut args: Vec<String> = args.into_iter().collect();
     let mut color = color;
@@ -106,7 +126,7 @@ where
         }
         args.append(&mut rest);
         let mut buffered = Vec::new();
-        let code = run_with(args, &mut buffered, err, color);
+        let code = run_with_input(args, input, &mut buffered, err, color);
         let text = String::from_utf8_lossy(&buffered);
         for line in text.lines() {
             let _ = writeln!(out, "{}", pretty_json(line));
@@ -114,10 +134,10 @@ where
         return code;
     }
     if !color.err {
-        return run_inner(args, out, err, color);
+        return run_inner(args, input, out, err, color);
     }
     let mut buffered = Vec::new();
-    let code = run_inner(args, out, &mut buffered, color);
+    let code = run_inner(args, input, out, &mut buffered, color);
     let text = String::from_utf8_lossy(&buffered);
     let _ = write!(err, "{}", colorize_diagnostics(&text));
     code
@@ -150,9 +170,16 @@ fn print_version(out: &mut dyn Write) -> u8 {
     0
 }
 
-fn run_inner<I>(args: I, out: &mut dyn Write, err: &mut dyn Write, color: Color) -> u8
+fn run_inner<I, R>(
+    args: I,
+    input: &mut R,
+    out: &mut dyn Write,
+    err: &mut dyn Write,
+    color: Color,
+) -> u8
 where
     I: IntoIterator<Item = String>,
+    R: BufRead,
 {
     let args: Vec<String> = args.into_iter().collect();
     let (parsed, config_files) = match parse_args(&args) {
@@ -192,7 +219,8 @@ where
                 err,
             );
         }
-        Parsed::Update { check, yes } => return update::run(check, yes, out, err),
+        Parsed::Update { check, yes } => return update::run(check, yes, input, out, err),
+        Parsed::Mcp => return run_mcp(input, out, err),
         Parsed::Convert(a) => a,
     };
     run_convert(&args, &config_files, color.out, out, err)
@@ -213,39 +241,26 @@ fn run_convert(
     print_warnings(&loaded, err);
     let density = match &args.density {
         None => None,
-        Some(spec) => match loaded.lib.resolve_density(spec) {
+        Some(spec) => match resolve_density(&loaded, spec, "--const: ") {
             Ok(d) => Some(d),
-            Err(e) => {
-                let (code, message, candidates, suggestions, status) = match &e {
-                    DensityError::Unknown { message: m, known } => {
-                        ("usage", m.clone(), Vec::new(), known.clone(), 2)
-                    }
-                    DensityError::Lib(e) => (
-                        e.code(),
-                        format!("--const: {e}"),
-                        e.candidates().to_vec(),
-                        e.suggestions().to_vec(),
-                        1,
-                    ),
-                    _ => (
-                        "usage",
-                        "unusable density".to_string(),
-                        Vec::new(),
-                        Vec::new(),
-                        2,
-                    ),
-                };
+            Err(r) => {
                 if args.json {
-                    let line = json_error("convert", code, &message, &candidates, &suggestions);
+                    let line = json_error(
+                        "convert",
+                        &r.code,
+                        &r.message,
+                        &r.candidates,
+                        &r.suggestions,
+                    );
                     let _ = writeln!(out, "{line}");
                 } else {
-                    let _ = writeln!(err, "error[{code}]: {message}");
+                    let _ = writeln!(err, "error[{}]: {}", r.code, r.message);
                 }
-                return status;
+                return if r.usage { 2 } else { 1 };
             }
         },
     };
-    match compute(args, &loaded, density.as_ref()) {
+    match compute(&loaded, &args.value, &args.from, &args.to, density.as_ref()) {
         Ok(outcome) => {
             let text = if args.json {
                 match render_json(&outcome) {
@@ -253,11 +268,11 @@ fn run_convert(
                     Err(e) => return fail(args, &e, out, err),
                 }
             } else {
-                render_text(&outcome, color)
+                render_text(&outcome, args.exact, color)
             };
             let _ = writeln!(out, "{text}");
             if !args.json {
-                match (outcome.density, &args.density) {
+                match (outcome.density.as_ref(), &args.density) {
                     (Some(b), _) => {
                         let _ = writeln!(err, "{}", density_note(b));
                     }
@@ -280,7 +295,8 @@ fn run_convert(
 mod tests {
     use super::*;
     use crate::color::colorize_diagnostics;
-    use crate::json::{f64_text, json_string, pretty_json};
+    use crate::json::pretty_json;
+    use dimvexa_ops::json::{f64_text, json_string};
 
     fn run_str(args: &[&str]) -> (u8, String, String) {
         let (mut out, mut err) = (Vec::new(), Vec::new());

@@ -20,7 +20,8 @@ PyPI and npm (`docs/releasing.md`).
    `bindings/wasm/Cargo.toml` and the Excel manifest `bindings/excel/manifest.xml`
    (`<Version>` = the version plus `.0`), then refresh the root `Cargo.lock` (`cargo update --workspace`) and both bindings' `Cargo.lock` (`cargo update
    --workspace` in `bindings/wasm` and `bindings/python`; a stale lock fails the release build,
-   which uses `--locked`). All versions must be equal: `scripts/check-versions.sh`. Check the
+   which uses `--locked`) and the benchmark runner's `benchmarks/runners/dimvexa-rs/Cargo.lock`
+   (`cargo update --workspace` there; `benchmarks/run_all.sh` builds it with `--locked`). All versions must be equal: `scripts/check-versions.sh`. Check the
    locks with `cargo metadata --locked --format-version 1 --manifest-path bindings/<x>/Cargo.toml`;
    for Python run it from `bindings/python` (`cd bindings/python && cargo metadata --locked
    --format-version 1`), because the `[patch.crates-io]` of its `.cargo/config.toml`, which
@@ -31,8 +32,8 @@ PyPI and npm (`docs/releasing.md`).
    invented.
 4. Data: if tables changed, `cargo xtask update-data-hash` has been run.
 5. Packaging: `cargo package --list -p <crate> --locked` for dimvexa-core, dimvexa-data,
-   dimvexa-config, dimvexa, dimvexa-cli, dimvexa-calc, dimvexa-units; `cargo publish --dry-run -p dimvexa-core
-   --locked`. The workflow publishes in dependency order (core, data, config, dimvexa, calc, units, cli; `scripts/check-versions.sh` checks it), and
+   dimvexa-config, dimvexa, dimvexa-calc, dimvexa-units, dimvexa-ops, dimvexa-mcp, dimvexa-cli; `cargo publish --dry-run -p dimvexa-core
+   --locked`. The workflow publishes in dependency order (core, data, config, dimvexa, calc, units, ops, mcp, cli; `scripts/check-versions.sh` checks it), and
    skips versions that are already on a registry.
 6. Public API diff: `cargo semver-checks` once a baseline release exists (`api-change` skill).
 7. Benchmarks and `docs/precision.md` still match the code (`benchmarks`, `precision` skills):

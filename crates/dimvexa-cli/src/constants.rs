@@ -3,29 +3,12 @@
 // Private module: `pub` here is crate-visible, and the two visibility lints disagree about it.
 #![allow(unreachable_pub)]
 
-use crate::json::{configs_json, json_error, json_string, schema_id, warnings_json};
 use crate::load::{load, print_warnings, report_load_error};
 use crate::units::cell;
 use dimvexa_config::Constant;
+use dimvexa_ops::constants::constants_json;
+use dimvexa_ops::json::json_error;
 use std::io::Write;
-
-/// The JSON object of a constant: everything a reader needs to judge the number.
-pub fn constant_json(c: &Constant) -> String {
-    format!(
-        "{{\"id\":{},\"name\":{},\"value\":{},\"unit\":{},\"exactness\":{},\"codata\":{},\"conditions\":{},\"source\":{},\"note\":{},\"file\":{},\"line\":{}}}",
-        json_string(&c.id),
-        json_string(&c.name),
-        json_string(&c.value.to_fraction_string()),
-        json_string(&c.unit),
-        json_string(c.exactness.name()),
-        json_string(&c.codata),
-        json_string(&c.conditions),
-        json_string(&c.source),
-        json_string(&c.note),
-        json_string(&c.origin),
-        c.line
-    )
-}
 
 /// One tab-separated row of the `constants` listing.
 pub fn constant_row(c: &Constant) -> String {
@@ -84,16 +67,7 @@ pub fn run_constants(
         }
     };
     if json {
-        let items: Vec<String> = shown.iter().map(|c| constant_json(c)).collect();
-        let _ = writeln!(
-            out,
-            "{{\"schema\":{},\"ok\":true,\"data_version\":{},\"constants\":[{}],\"config\":{},\"warnings\":{}}}",
-            json_string(&schema_id("constants")),
-            json_string(&dimvexa::data_version()),
-            items.join(","),
-            configs_json(&loaded.configs),
-            warnings_json(&loaded.lib.warnings),
-        );
+        let _ = writeln!(out, "{}", constants_json(&shown, &loaded));
     } else {
         let _ = writeln!(
             out,

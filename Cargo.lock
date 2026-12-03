@@ -4,7 +4,7 @@ version = 4
 
 [[package]]
 name = "dimvexa"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "dimvexa-core",
  "dimvexa-data",
@@ -12,7 +12,7 @@ dependencies = [
 
 [[package]]
 name = "dimvexa-calc"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "dimvexa",
  "dimvexa-config",
@@ -22,49 +22,72 @@ dependencies = [
 
 [[package]]
 name = "dimvexa-cli"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "dimvexa",
  "dimvexa-calc",
  "dimvexa-config",
  "dimvexa-core",
  "dimvexa-data",
+ "dimvexa-mcp",
+ "dimvexa-ops",
  "dimvexa-units",
 ]
 
 [[package]]
 name = "dimvexa-config"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "dimvexa-core",
 ]
 
 [[package]]
 name = "dimvexa-core"
-version = "0.12.1"
+version = "0.13.0"
 
 [[package]]
 name = "dimvexa-data"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "dimvexa-core",
 ]
 
 [[package]]
+name = "dimvexa-mcp"
+version = "0.13.0"
+dependencies = [
+ "dimvexa",
+ "dimvexa-calc",
+ "dimvexa-config",
+ "dimvexa-ops",
+]
+
+[[package]]
+name = "dimvexa-ops"
+version = "0.13.0"
+dependencies = [
+ "dimvexa",
+ "dimvexa-calc",
+ "dimvexa-config",
+]
+
+[[package]]
 name = "dimvexa-testkit"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "dimvexa",
  "dimvexa-calc",
  "dimvexa-config",
  "dimvexa-core",
  "dimvexa-data",
+ "dimvexa-mcp",
+ "dimvexa-ops",
  "dimvexa-units",
 ]
 
 [[package]]
 name = "dimvexa-units"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "dimvexa-core",
  "dimvexa-data",
@@ -72,7 +95,8 @@ dependencies = [
 
 [[package]]
 name = "xtask"
-version = "0.12.1"
+version = "0.13.0"
 dependencies = [
  "dimvexa-core",
+ "dimvexa-ops",
 ]
