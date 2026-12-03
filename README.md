@@ -144,9 +144,21 @@ an error that lists the candidates, never a guess. A config is passed with each 
 stores nothing and reads and writes no file. More in the [user guide](docs/guide.md#an-llm-client-dimvexa-mcp)
 and [ADR-034](docs/adr/034-mcp-server.md).
 
-For Claude Code, [`integrations/claude/skills/unit-conversion`](integrations/claude/skills/unit-conversion/SKILL.md)
-is a skill that makes the agent use this server (or the CLI) instead of converting from memory.
-Copy the folder into `.claude/skills/` of your project or `~/.claude/skills/`.
+### Skill for Claude
+
+The [`unit-conversion` skill](integrations/claude/skills/unit-conversion/SKILL.md) makes the
+agent convert with Dimvexa (this MCP server if connected, otherwise the CLI) instead of from
+memory, and never guess an ambiguous unit. To install it for all your projects in Claude Code:
+
+```console
+$ mkdir -p ~/.claude/skills/unit-conversion
+$ curl -fsSL -o ~/.claude/skills/unit-conversion/SKILL.md \
+    https://raw.githubusercontent.com/welworx/dimvexa/main/integrations/claude/skills/unit-conversion/SKILL.md
+```
+
+For one project only, use `.claude/skills/unit-conversion/` inside it instead, and commit it to
+share it with your team. Claude loads it when you ask for a unit conversion; the skill needs the
+`dimvexa` CLI or the MCP server above to do the work.
 
 ## Benchmarked against
 
