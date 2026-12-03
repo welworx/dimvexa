@@ -121,6 +121,29 @@ The [user guide](docs/guide.md) has the full unit list, configs and densities, u
 own, the angle limitations and self-update. The Python and WASM bindings have their own
 READMEs in [`bindings/`](bindings); an Excel add-in is an early spike ([docs](docs/excel.md)).
 
+## Use it from an LLM client: `dimvexa mcp`
+
+`dimvexa mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server on standard
+input and output, so an LLM client converts units with exact, cited factors instead of guessing.
+Install the CLI (see [Install](#install)), then register it with your client:
+
+```console
+$ claude mcp add dimvexa -- dimvexa mcp
+```
+
+Any other MCP client that starts a stdio server takes the same command (`dimvexa`, argument
+`mcp`); for a JSON config file that is:
+
+```json
+{ "mcpServers": { "dimvexa": { "command": "dimvexa", "args": ["mcp"] } } }
+```
+
+It has eight read-only tools: `convert`, `convert_batch`, `find_unit`, `describe_unit`,
+`list_profiles`, `validate_config`, `calc` and `version`. An ambiguous symbol (`gal`, `ton`) is
+an error that lists the candidates, never a guess. A config is passed with each call; the server
+stores nothing and reads and writes no file. More in the [user guide](docs/guide.md#an-llm-client-dimvexa-mcp)
+and [ADR-034](docs/adr/034-mcp-server.md).
+
 ## Benchmarked against
 
 **The aim is to be the most accurate and the fastest unit-conversion library.** That is the goal
