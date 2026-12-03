@@ -31,8 +31,43 @@ env:
   RUST_BACKTRACE: "1"
 
 jobs:
+  # Decides whether the build and test jobs are needed. A pull request that changes only Markdown
+  # outside the crates and the bindings, and other than README.md, docs/guide.md and
+  # docs/known-limitations.md (tests in dimvexa-cli read those three) runs the cheap
+  # jobs and `cargo xtask ci check-docs`, and skips the rest. Everything else, and every push to
+  # main, merge-queue run or manual run, runs in full. `ci-success` lists the skippable jobs.
+  changes:
+    name: changes (docs only?)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      docs_only: ${{ steps.diff.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare with the base branch
+        id: diff
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          docs_only=false
+          if [ "$EVENT" = "pull_request" ]; then
+            files=$(git diff --name-only --no-renames "$BASE_SHA...$HEAD_SHA")
+            echo "$files"
+            if [ -n "$files" ] && ! echo "$files" | grep -qvE '\.md$' \
+               && ! echo "$files" | grep -qE '^(crates|bindings)/|^(README|docs/guide|docs/known-limitations)\.md$'; then
+              docs_only=true
+            fi
+          fi
+          echo "docs_only=$docs_only" | tee -a "$GITHUB_OUTPUT"
+
   check:
     name: check (fmt, clippy, tests, docs, data, example)
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -47,9 +82,18 @@ jobs:
           rustup default "$v"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: cargo xtask ci (includes check-docs)
-        run: cargo xtask ci
+        env:
+          DOCS_ONLY: ${{ needs.changes.outputs.docs_only }}
+        run: |
+          if [ "$DOCS_ONLY" = "true" ]; then
+            cargo xtask ci check-docs
+          else
+            cargo xtask ci
+          fi
 
   test-os:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     name: test (${{ matrix.os }})
     strategy:
       fail-fast: false
@@ -72,6 +116,8 @@ jobs:
         run: cargo xtask ci test doctest example
 
   msrv:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     name: msrv (1.85)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -93,6 +139,8 @@ jobs:
       - run: cargo test --workspace --all-features --locked --profile ci
 
   wasm:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     name: wasm32 build of the core
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -138,6 +186,8 @@ jobs:
       - run: taplo fmt --check
 
   package:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     name: package (self-contained crates)
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -208,9 +258,9 @@ jobs:
         run: |
           "$(go env GOPATH)/bin/gitleaks" git --redact --no-banner .
 
-  # The only check branch protection needs. A needed job must have succeeded; "skipped" is
-  # accepted only for jobs listed in ALLOW_SKIPPED (none today).
   excel:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
     name: excel add-in (version, build, test, package)
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -256,24 +306,26 @@ jobs:
           path: excel-out/*.zip
           if-no-files-found: error
 
+  # The only check branch protection needs. A needed job must have succeeded; "skipped" is
+  # accepted only for jobs listed in ALLOW_SKIPPED (the jobs a Markdown-only change skips).
   ci-success:
     name: ci-success
     if: always()
-    needs: [check, test-os, msrv, wasm, deny, text, package, excel, workflows, gitleaks]
+    needs: [changes, check, test-os, msrv, wasm, deny, text, package, excel, workflows, gitleaks]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Require every needed job to have succeeded
         env:
           NEEDS: ${{ toJSON(needs) }}
-          ALLOW_SKIPPED: ""
+          ALLOW_SKIPPED: "test-os,msrv,wasm,package,excel"
         run: |
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           bad=$(echo "$NEEDS" | jq -r --arg allow "$ALLOW_SKIPPED" '
             ($allow | split(",")) as $ok
             | to_entries[]
             | select(.value.result != "success"
-                     and (.value.result != "skipped" or ([.key] | inside($ok) | not)))
+                     and (.value.result != "skipped" or (.key as $k | $ok | index($k) == null)))
             | "\(.key)=\(.value.result)"')
           if [ -n "$bad" ]; then
             echo "::error::not successful: $bad"

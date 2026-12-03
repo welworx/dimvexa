@@ -7,6 +7,9 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ## [Unreleased]
 
+### Added
+- `integrations/claude/skills/unit-conversion`: a Claude skill for end users that converts with the MCP server or the CLI instead of from memory; README sections on the MCP setup and on installing the skill.
+
 ## [0.13.0] - 2026-12-02
 
 ### Added
