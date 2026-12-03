@@ -144,6 +144,10 @@ an error that lists the candidates, never a guess. A config is passed with each 
 stores nothing and reads and writes no file. More in the [user guide](docs/guide.md#an-llm-client-dimvexa-mcp)
 and [ADR-034](docs/adr/034-mcp-server.md).
 
+For Claude Code, [`integrations/claude/skills/unit-conversion`](integrations/claude/skills/unit-conversion/SKILL.md)
+is a skill that makes the agent use this server (or the CLI) instead of converting from memory.
+Copy the folder into `.claude/skills/` of your project or `~/.claude/skills/`.
+
 ## Benchmarked against
 
 **The aim is to be the most accurate and the fastest unit-conversion library.** That is the goal
