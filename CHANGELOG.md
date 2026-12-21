@@ -12,7 +12,7 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 A correctness release after a review of 0.13.0: six results were wrong, or marked exact when they were not, when operations were combined. Each has a regression test.
 
 ### Fixed
-- `dimvexa-calc`: adding or subtracting a unit with an offset that is not a temperature scale (a gauge pressure from a config file) is `refused`. `2 barg_site - 2 barg_site` was `1.01325 bar` and marked exact; convert to a unit without an offset first.
+- `dimvexa-calc`: sum and difference with a unit that has an offset but is not a temperature (a gauge pressure from a config file) follow the point and difference rules of temperatures. `2 barg_site - 2 barg_site` was `1.01325 bar` and marked exact; it is `0 bar` now. Point - point is a difference in a unit without an offset of the same scale (`3 barg_site - 1 barg_site` is `2 bar`), point +- difference is a point (`2 barg_site + 1 bar` is `3 barg_site`), and point + point or difference - point is `refused`. A weight with an offset in `weighted_mean` is `refused`.
 - `dimvexa-calc`: the root of an approximate zero is an approximate zero. `sqrt((1e20 + sqrt(2)) - 1e20)` was an exact `0`.
 - `dimvexa-calc`: `min` and `max` with an approximate operand are approximate (ADR-029 amended, awaiting the owner's confirmation); the exception for a wide gap is gone, because an approximate number has no error bound. `max(1, (1e20 + sqrt(2)) - 1e20)` was an exact `1`. Two exact numbers stay exact.
 - `dimvexa-core`: a temperature difference times a plain number stays a temperature difference (`50 % * 20 delta_degC`), so it no longer converts to `degC` (it was `-263.15 degC`). A reciprocal (`1/delta_K`) is not a difference.
@@ -22,6 +22,7 @@ A correctness release after a review of 0.13.0: six results were wrong, or marke
 - `docs/schemas/dimvexa.mcp-batch-1.schema.json`: `convert_batch` with `detail: full` returns `dimvexa.convert/3` documents as items; the schema now allows them (it allowed only compact items).
 
 ### Added
+- CI job `bindings`: builds and tests the Python and WASM bindings on every pull request, and `scripts/validate-schemas.py` validates real CLI and MCP output against `docs/schemas` with an independent validator (`jsonschema`).
 - `integrations/claude/skills/unit-conversion`: a Claude skill for end users that converts with the MCP server or the CLI instead of from memory; README sections on the MCP setup and on installing the skill.
 
 ## [0.13.0] - 2026-12-02

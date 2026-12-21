@@ -150,6 +150,9 @@ impl<'r> Calc<'r> {
     /// ```
     pub fn add(&self, a: &Quantity, b: &Quantity) -> Result<Quantity> {
         same_dim(a, b)?;
+        if has_offset(a) || has_offset(b) {
+            return self.offset_arithmetic(a, b, Op::Add);
+        }
         match (is_point(a), is_point(b)) {
             // `5 K + 20 degC`: the kelvin value can only be the rise.
             (true, true) if !reads_as_rise(a, b)? && reads_as_rise(b, a)? => {
@@ -189,6 +192,9 @@ impl<'r> Calc<'r> {
     /// ```
     pub fn sub(&self, a: &Quantity, b: &Quantity) -> Result<Quantity> {
         same_dim(a, b)?;
+        if has_offset(a) || has_offset(b) {
+            return self.offset_arithmetic(a, b, Op::Sub);
+        }
         match (is_point(a), is_point(b)) {
             (true, true) => self.point_minus_point(a, b),
             (true, false) => point_plus(a, b, Op::Sub),
@@ -472,6 +478,51 @@ impl<'r> Calc<'r> {
         Ok(Quantity::new(sum.checked_div(total)?, v0.unit().clone()))
     }
 
+    /// Sum or difference when an operand is a point on an offset scale that is not a
+    /// temperature (a gauge pressure from a config file). A unit with an offset is a point, a
+    /// unit without one is a difference, as for temperatures: point - point is a difference
+    /// (`2 barg - 2 barg = 0 bar`), point +- difference is a point, and the rest is refused.
+    fn offset_arithmetic(self, a: &Quantity, b: &Quantity, op: Op) -> Result<Quantity> {
+        let refuse = |what: &str| {
+            Err(Error::Refused {
+                reason: format!("{} of '{}' and '{}': {what}", op.name(), a.unit(), b.unit()),
+                suggestions: Vec::new(),
+            })
+        };
+        match (has_offset(a), has_offset(b), op) {
+            (true, true, Op::Add) => refuse("two points on an offset scale cannot be added"),
+            (true, true, Op::Sub) => {
+                let b = b.to_unit(a.unit())?;
+                let value = add_values(a.value(), b.value().checked_neg()?)?;
+                let unit = self.scale_without_offset(a)?;
+                Ok(Quantity::new(value, unit))
+            }
+            (true, false, _) => offset_point_plus(a, b, op),
+            (false, true, Op::Add) => offset_point_plus(b, a, op),
+            (false, true, Op::Sub) => {
+                refuse("a difference minus a point is not defined (convert the point first)")
+            }
+            (false, false, _) => linear(a, b, op),
+        }
+    }
+
+    /// A registered unit with the factor of `q`'s unit and no offset: the unit of a difference of
+    /// two points of that scale (`bar` for a gauge pressure in bar).
+    fn scale_without_offset(self, q: &Quantity) -> Result<UnitExpr> {
+        let unit = q.unit();
+        for s in self.reg.units_of(unit.dim(), Kind::Plain) {
+            if s.unit.offset().is_zero() && s.unit.factor().checked_eq(unit.factor())? {
+                return self.reg.parse(&s.spelling);
+            }
+        }
+        Err(Error::Refused {
+            reason: format!(
+                "no unit without an offset has the scale of '{unit}', so the difference of two of its points has no unit to be written in; convert both to a unit without an offset first"
+            ),
+            suggestions: Vec::new(),
+        })
+    }
+
     fn point_minus_point(self, a: &Quantity, b: &Quantity) -> Result<Quantity> {
         // `20 degC - 5 K`: cooling by 5 K (SI writes differences in kelvin) or the difference
         // to the state 5 K? Both are physics, so neither is guessed.
@@ -558,6 +609,26 @@ fn refuse_offset(q: &Quantity, operation: &'static str) -> Result<()> {
     })
 }
 
+/// A point on an offset scale that is not a temperature (see `offset_arithmetic`).
+fn has_offset(q: &Quantity) -> bool {
+    !q.unit().offset().is_zero() && q.unit().kind() != Kind::AbsoluteTemperature
+}
+
+/// `point + difference` or `point - difference`, in the unit of the point. The difference is a
+/// unit without an offset, converted by the ratio of the factors.
+fn offset_point_plus(point: &Quantity, diff: &Quantity, op: Op) -> Result<Quantity> {
+    let ratio = diff.unit().factor().checked_div(point.unit().factor())?;
+    let delta = diff.value().checked_mul(ratio)?;
+    let delta = match op {
+        Op::Add => delta,
+        Op::Sub => delta.checked_neg()?,
+    };
+    Ok(Quantity::new(
+        add_values(point.value(), delta)?,
+        point.unit().clone(),
+    ))
+}
+
 fn refuse_point(a: &Quantity, operation: &'static str) -> Result<()> {
     if is_point(a) {
         Err(Error::KindMismatch {
@@ -633,8 +704,6 @@ fn value_in_unit_of(b: &Quantity, a: &Quantity) -> Result<Ratio> {
 
 /// Sum or difference of two quantities without temperature points, in the unit of `a`.
 fn linear(a: &Quantity, b: &Quantity, op: Op) -> Result<Quantity> {
-    refuse_offset(a, op.name())?;
-    refuse_offset(b, op.name())?;
     let b = value_in_unit_of(b, a)?;
     let b = match op {
         Op::Add => b,

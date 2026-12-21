@@ -32,11 +32,24 @@ fn ambient() -> String {
 }
 
 #[test]
-fn a_gauge_pressure_difference_is_refused_not_offset_twice() {
-    // it printed 1.01325 bar, marked exact
+fn gauge_pressures_follow_point_and_difference_rules() {
+    // it printed 1.01325 bar, marked exact: the offset was applied twice
     let cfg = ambient();
-    for expr in ["2 barg_site - 2 barg_site", "2 barg_site + 1 bar"] {
-        let r = dimvexa(&["calc", expr, "--config", &cfg, "--to", "bar"]);
+    let calc = |expr: &str| dimvexa(&["calc", expr, "--config", &cfg]);
+    let ok = |expr: &str, want: &str| {
+        let r = calc(expr);
+        assert_eq!(r.code, 0, "{expr}: {}", r.stderr);
+        assert_eq!(r.stdout.trim(), want, "{expr}");
+    };
+    ok("2 barg_site - 2 barg_site", "0 bar");
+    ok("3 barg_site - 1 barg_site", "2 bar");
+    ok("2 barg_site + 1 bar", "3 barg_site");
+    ok("1 bar + 2 barg_site", "3 barg_site");
+    ok("2 barg_site - 1 bar", "1 barg_site");
+    ok("2 barg_site - 2 barg_site + 5 bar", "5 bar");
+    // two points cannot be added, and a difference minus a point is not defined
+    for expr in ["2 barg_site + 2 barg_site", "1 bar - 2 barg_site"] {
+        let r = calc(expr);
         assert_eq!(r.code, 1, "{expr}: {}", r.stdout);
         assert!(r.stderr.contains("refused"), "{}", r.stderr);
     }
