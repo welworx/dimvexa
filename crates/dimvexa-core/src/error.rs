@@ -305,10 +305,14 @@ impl fmt::Display for Error {
                     )?;
                 }
                 if !suggestions.is_empty() {
+                    let (point, interval) = if *from == Kind::Interval || *to == Kind::Interval {
+                        ("a point or an absolute value", "an interval")
+                    } else {
+                        ("a temperature point", "a temperature difference")
+                    };
                     write!(
                         f,
-                        " (a temperature point and a temperature difference are different kinds; \
-                         for a difference use {})",
+                        " ({point} and {interval} are different kinds; for a difference use {})",
                         suggestions.join(" or ")
                     )?;
                 }

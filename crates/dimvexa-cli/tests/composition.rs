@@ -32,7 +32,7 @@ fn ambient() -> String {
 }
 
 #[test]
-fn gauge_pressures_follow_point_and_difference_rules() {
+fn gauge_pressures_follow_point_and_interval_rules() {
     // it printed 1.01325 bar, marked exact: the offset was applied twice
     let cfg = ambient();
     let calc = |expr: &str| dimvexa(&["calc", expr, "--config", &cfg]);
@@ -41,21 +41,37 @@ fn gauge_pressures_follow_point_and_difference_rules() {
         assert_eq!(r.code, 0, "{expr}: {}", r.stderr);
         assert_eq!(r.stdout.trim(), want, "{expr}");
     };
-    ok("2 barg_site - 2 barg_site", "0 bar");
-    ok("3 barg_site - 1 barg_site", "2 bar");
+    ok("2 barg_site - 2 barg_site", "0 delta_bar");
+    ok("3 barg_site - 1 barg_site", "2 delta_bar");
+    ok("2 barg_site + 1 delta_bar", "3 barg_site");
+    ok("1 delta_bar + 2 barg_site", "3 barg_site");
+    ok("2 barg_site - 1 delta_bar", "1 barg_site");
     ok("2 barg_site + 1 bar", "3 barg_site");
-    ok("1 bar + 2 barg_site", "3 barg_site");
-    ok("2 barg_site - 1 bar", "1 barg_site");
-    ok("2 barg_site - 2 barg_site + 5 bar", "5 bar");
-    // two points cannot be added, and a difference minus a point is not defined
-    for expr in ["2 barg_site + 2 barg_site", "1 bar - 2 barg_site"] {
+    // two points, a step minus a point, and a point minus an absolute value are refused
+    for (expr, code) in [
+        ("2 barg_site + 2 barg_site", "refused"),
+        ("1 delta_bar - 2 barg_site", "refused"),
+        ("2 barg_site - 1 bar", "refused"),
+        ("1 bar + 1 delta_bar", "kind_mismatch"),
+    ] {
         let r = calc(expr);
         assert_eq!(r.code, 1, "{expr}: {}", r.stdout);
-        assert!(r.stderr.contains("refused"), "{}", r.stderr);
+        assert!(r.stderr.contains(code), "{expr}: {}", r.stderr);
     }
-    // a plain conversion of the same unit is unaffected
+    // the original report: the difference converts to nothing absolute
+    let r = dimvexa(&[
+        "calc",
+        "2 barg_site - 2 barg_site",
+        "--config",
+        &cfg,
+        "--to",
+        "bar",
+    ]);
+    assert_eq!(r.code, 1, "{}", r.stdout);
+    assert!(r.stderr.contains("kind_mismatch"), "{}", r.stderr);
+    // a plain conversion of the point is unaffected
     let r = dimvexa(&["convert", "2", "barg_site", "bar", "--config", &cfg]);
-    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(r.stdout.trim(), "3.01325 bar", "{}", r.stderr);
 }
 
 #[test]
@@ -120,4 +136,29 @@ fn a_tiny_value_is_never_a_row_of_zeros() {
         r.stdout
     );
     assert!(!r.stdout.contains("0.000000000000000"), "{}", r.stdout);
+}
+
+/// The guide's gauge example shows `calc` commands: each is run and its output must be the one
+/// printed (the `convert` ones and the TOML are checked in `cli.rs`).
+#[test]
+fn the_guide_shows_the_real_output_of_the_gauge_calculations() {
+    let root = format!("{}/../..", env!("CARGO_MANIFEST_DIR"));
+    let guide = std::fs::read_to_string(format!("{root}/docs/guide.md")).unwrap();
+    for expr in [
+        "3 barg_site - 1 barg_site",
+        "2 barg_site + 1 delta_bar",
+        "2 barg_site - 2 barg_site",
+    ] {
+        let out = Command::new(env!("CARGO_BIN_EXE_dimvexa"))
+            .current_dir(&root)
+            .args(["calc", expr, "--config", "examples/configs/ambient.toml"])
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{expr}");
+        let shown = format!(
+            "$ dimvexa calc \"{expr}\" --config examples/configs/ambient.toml\n{}",
+            String::from_utf8(out.stdout).unwrap()
+        );
+        assert!(guide.contains(&shown), "the guide does not show:\n{shown}");
+    }
 }

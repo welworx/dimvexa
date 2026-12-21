@@ -52,10 +52,12 @@
 mod approx;
 mod constant;
 mod conversion;
+mod difference;
 mod dim;
 mod error;
 mod expr;
 mod kind;
+mod out_of_scope;
 mod prefix;
 mod quantity;
 mod ratio;
