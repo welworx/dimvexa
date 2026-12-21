@@ -6,5 +6,4 @@ crates/dimvexa-calc/src/math.rs | 2325 | math/ directory: number (Approx, Number
 crates/dimvexa-config/src/lib.rs | 1852 | parse (TOML subset), unit (finish_unit, define_unit), constant, density, bundled, apply, load; lib.rs keeps the public re-exports
 crates/dimvexa-core/src/ratio.rs | 1836 | ratio/ directory: mod (type, checked arithmetic), exponents (ten and pi), float (to_f64, from_f64), parse, format, tests
 crates/dimvexa-calc/src/formula.rs | 1590 | formula/ directory: lexer, normalise, parser, evaluator, function table
-crates/dimvexa-calc/tests/math.rs | 1402 | split by function group: arithmetic, roots, extremes, logs, trig, prefixes
 crates/dimvexa-core/src/registry.rs | 1044 | registry/ directory: mod (type, register), resolve, suggestions, out_of_scope, tests

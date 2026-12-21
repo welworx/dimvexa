@@ -493,7 +493,7 @@ exist. From then on:
 | every factor order gives one value | `a2_every_order_of_the_factors_gives_the_same_value` (`engineering/number_range.rs`) |
 | hostile exponents stay bounded | `a_decimal_exponent_is_kept_up_to_the_cap_and_refused_beyond_it` (`hostile_inputs.rs`) |
 | the new form of `6.62607015e-34` | `a_power_of_ten_that_does_not_fit_stays_in_the_exponent` (`ratio.rs`) |
-| the exact roots are complete | `the_root_of_a_perfect_power_is_always_exact`, `a_perfect_square_hidden_in_the_stored_power_of_ten_is_still_exact` (`crates/dimvexa-calc/tests/math.rs`) |
+| the exact roots are complete | `the_root_of_a_perfect_power_is_always_exact`, `a_perfect_square_hidden_in_the_stored_power_of_ten_is_still_exact` (`crates/dimvexa-calc/tests/math_roots.rs`) |
 | real engineering equations | `crates/dimvexa-testkit/tests/engineering/` (one file per field) |
 
 ## 11. Glossary and references
