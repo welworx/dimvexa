@@ -111,6 +111,22 @@
                   }
                 },
                 "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "description": "With `detail: full`: the complete dimvexa.convert/3 document of the item, a success or an error (validate it with docs/schemas/dimvexa.convert-3.schema.json).",
+                "required": [
+                  "schema",
+                  "ok"
+                ],
+                "properties": {
+                  "schema": {
+                    "const": "dimvexa.convert/3"
+                  },
+                  "ok": {
+                    "type": "boolean"
+                  }
+                }
               }
             ]
           }

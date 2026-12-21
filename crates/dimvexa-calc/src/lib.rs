@@ -461,6 +461,7 @@ impl<'r> Calc<'r> {
             same_dim(v0, v)?;
             same_dim(w0, w)?;
             refuse_point(w, "weighted mean (a temperature point is not a weight)")?;
+            refuse_offset(w, "weighted mean")?;
             let (v, w) = (value_in_unit_of(v, v0)?, value_in_unit_of(w, w0)?);
             sum = add_values(sum, w.checked_mul(v)?)?;
             total = add_values(total, w)?;
@@ -540,6 +541,23 @@ fn kind_mismatch(a: &Quantity, b: &Quantity, operation: &'static str) -> Error {
     }
 }
 
+/// A unit with an offset that is not a temperature scale (a gauge pressure from a config file)
+/// has points and differences like a temperature, but the library has no rule for them. Adding
+/// or subtracting its values as plain numbers is wrong (`2 barg_site - 2 barg_site` would be
+/// 1.01325 bar), so it is refused until the value is converted to a unit without an offset.
+fn refuse_offset(q: &Quantity, operation: &'static str) -> Result<()> {
+    if q.unit().offset().is_zero() {
+        return Ok(());
+    }
+    Err(Error::Refused {
+        reason: format!(
+            "{operation} with '{}', a unit with an offset, is ambiguous (a point or a difference?); convert it to a unit without an offset first",
+            q.unit()
+        ),
+        suggestions: Vec::new(),
+    })
+}
+
 fn refuse_point(a: &Quantity, operation: &'static str) -> Result<()> {
     if is_point(a) {
         Err(Error::KindMismatch {
@@ -615,6 +633,8 @@ fn value_in_unit_of(b: &Quantity, a: &Quantity) -> Result<Ratio> {
 
 /// Sum or difference of two quantities without temperature points, in the unit of `a`.
 fn linear(a: &Quantity, b: &Quantity, op: Op) -> Result<Quantity> {
+    refuse_offset(a, op.name())?;
+    refuse_offset(b, op.name())?;
     let b = value_in_unit_of(b, a)?;
     let b = match op {
         Op::Add => b,

@@ -80,11 +80,16 @@ a `Quantity` holding the rational value of an `f64`: nothing would show that it 
   in the equation helper) and `log(x, base)`. A logarithm is exact only for an integer result, so
   `log(2, 4)` is an approximate `0.5`.
 * `min` and `max` compare across units and return the winner itself, in its own unit (the left
-  one on a tie), so an exact winner stays exact: `max(10, 0.12343)` is exactly `10`, and so is
-  `max(10, sqrt(2))`. Only an exact winner that is closer than one part in a billion to an
-  approximate loser is returned as approximate, because a rounding error could have decided
-  the choice (KL-33 gives no error bound; the threshold is about 10^7 ulps). An approximate
-  winner is approximate. A temperature point is allowed in the exact tier
+  one on a tie), so an exact winner stays exact when both numbers are exact: `max(10, 0.12343)`
+  is exactly `10`. As soon as one number is approximate the result is approximate, even when
+  the exact one wins by a wide margin: an approximate number has no error bound (KL-33), and a
+  cancellation (`(1e20 + sqrt(2)) - 1e20` comes out as `0`) can be wrong by any amount, so no
+  gap proves that the choice was right. `max(10, sqrt(2))` is therefore `10`, labelled
+  approximate. (Amended in 0.13.1 after a review finding: until 0.13.0 an exact winner more
+  than one part in a billion away from an approximate loser stayed exact, and
+  `max(1, (1e20 + sqrt(2)) - 1e20)` answered an exact `1`. The amendment awaits the owner's
+  confirmation.) An approximate winner is approximate. The root of an approximate zero is an
+  approximate zero, never an exact one. A temperature point is allowed in the exact tier
   (`min(20 degC, 70 degF)`), not in the approximate one. `abs` and negation of a temperature
   point stay refused with `kind_mismatch` and the delta unit as suggestion (ADR-027 decision 3,
   confirmed by the owner, 2026-11-17: `abs(-5 degC)` is not `5 degC`); `abs(-5 delta_degC)` and

@@ -436,7 +436,7 @@ JSON), so it is never silent. The constants of the configs in effect are names t
 #### Exact, or approximate and labelled
 
 Every step is exact while it can be (this is what `exact` in the JSON says): `sqrt(9 m2)` is `3 m`, `8^(1/3)` is `2`, `sin(30 deg)` is
-`0.5`, `log10(1000)` is `3`, `ln(1)` is `0`, `max(10, sqrt(2))` is exactly `10`. When the
+`0.5`, `log10(1000)` is `3`, `ln(1)` is `0`, `max(10, 0.5)` is exactly `10`. When the
 mathematics is not exact (`sqrt(2)`, `sin(1 rad)`), the result is an `f64` with `≈` in front, and
 so is everything computed from it afterwards; an exact step that fails (an overflow) is never
 answered with an approximate number.

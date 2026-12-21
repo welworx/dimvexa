@@ -2,7 +2,7 @@
 //! Prepared conversions: parse and compose once, then apply many times.
 
 use crate::error::{Error, Result};
-use crate::kind::Shape;
+use crate::kind::{Kind, Shape};
 use crate::ratio::Ratio;
 use crate::unit::UnitExpr;
 
@@ -124,10 +124,9 @@ impl Conversion {
         let shift_f64 = shift.to_f64()?;
         // Second part of the shift (shift - shift_f64, rounded): makes the shift accurate to
         // about 106 bits, so an inexact shift such as 273.15 no longer limits the result.
-        let shift_lo_f64 = Ratio::from_f64(shift_f64)
-            .and_then(|hi| shift.checked_sub(hi))
-            .and_then(Ratio::to_f64)
-            .unwrap_or(0.0);
+        // When the correction cannot be formed exactly, the 2 ulp bound cannot be kept: refuse
+        // instead of dropping it (a missing correction used to become 0.0 silently).
+        let shift_lo_f64 = shift.checked_sub(Ratio::from_f64(shift_f64)?)?.to_f64()?;
         Ok(Self {
             shape,
             factor,
@@ -191,8 +190,13 @@ impl Conversion {
                 suggestions: Vec::new(),
             });
         }
-        // An angular unit converts to a plain one (`deg` to `1`, `rad/s` to `1/s`).
-        if from.kind() != to.kind() && !from.kind().is_angular() && !to.kind().is_angular() {
+        // An angular unit converts to a plain one (`deg` to `1`, `rad/s` to `1/s`), and to
+        // nothing else: an angle times a temperature interval is not a temperature point.
+        let angular_to_plain = |a: Kind, b: Kind| a.is_angular() && b == Kind::Plain;
+        if from.kind() != to.kind()
+            && !angular_to_plain(from.kind(), to.kind())
+            && !angular_to_plain(to.kind(), from.kind())
+        {
             // A point and an interval cannot be converted into each other. Recommend the
             // delta unit of whichever side is the temperature point.
             let mut suggestions: Vec<String> = Vec::new();
@@ -593,6 +597,22 @@ mod tests {
         assert_eq!(lin.apply_exact(Ratio::PI).unwrap().pi_exp(), 1);
     }
 
+    #[test]
+    fn affine_whose_correction_cannot_be_formed_is_refused() {
+        // shift = offset / factor is close to 0.5 but not a dyadic fraction: the correction
+        // `shift - shift_f64` needs a denominator beyond i128. It used to become 0.0
+        // silently and broke the 2 ulp bound (11 % off for x = -0.5).
+        let offset = r(
+            500_000_000_000_000_100_000_000,
+            1_000_000_000_000_000_000_000_001,
+        );
+        let e = Conversion::affine(Ratio::ONE, offset).unwrap_err();
+        assert_eq!(e.code(), "overflow");
+        // the shipped scales still prepare
+        assert!(Conversion::affine(r(9, 5), r(32, 1)).is_ok());
+        assert!(Conversion::affine(Ratio::ONE, r(5463, 20)).is_ok());
+    }
+
     /// The reduced path as it was before `exact_f64_unreduced`: the reference for it.
     fn exact_f64_reference(c: &Conversion, x: f64) -> Result<f64> {
         if !x.is_finite() {
@@ -624,11 +644,8 @@ mod tests {
             Conversion::affine(r(5, 9), r(-160, 9)).unwrap(),
             Conversion::affine(r(9, 5), r(32, 1)).unwrap(),
             Conversion::affine(r(1, 1), r(-546_300, 2_000)).unwrap(),
-            Conversion::affine(
-                r(1_000_000_000_000_000_000, 3),
-                r(1, 1_000_000_000_000_000_000),
-            )
-            .unwrap(),
+            Conversion::affine(r(1_000_000_000_000_000_000, 3), r(1_000_000_000_000_000, 1))
+                .unwrap(),
         ];
         let mut state = 0x2545_f491_4f6c_dd1d_u64;
         let mut next = move || {

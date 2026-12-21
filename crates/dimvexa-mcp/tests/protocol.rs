@@ -346,3 +346,15 @@ fn a_config_does_not_survive_its_call_in_any_tool() {
         assert!(failed, "{tool} without it still knows mt: {r}");
     }
 }
+
+#[test]
+fn a_tiny_result_is_never_shown_as_zero() {
+    // 1 eV is 1.602176634e-19 J: 15 digits cut off were all zeros
+    for detail in ["result", "compact"] {
+        let text = call(&format!(
+            r#"{{"value":"1","from":"eV","to":"J","detail":"{detail}"}}"#
+        ));
+        assert!(text.contains("1.602176634e-19 J"), "{detail}: {text}");
+        assert!(!text.contains("0.000000000000000"), "{detail}: {text}");
+    }
+}

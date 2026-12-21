@@ -581,7 +581,23 @@ impl UnitExpr {
             }
             (true, false) => Ok((self.kind, self.kind_exp)),
             (false, true) => Ok((other.kind, other_exp)),
-            (false, false) => Ok((Kind::Plain, 0)),
+            // A temperature interval scaled by a plain number (`50 % * 20 delta_degC`) is still
+            // an interval; the kind must not fall back to plain, or the result would read as
+            // a computed temperature in kelvin. A reciprocal (`1 / delta_K`) is not an interval.
+            (false, false) => {
+                let scaled = |t: &Self, n: &Self| {
+                    t.kind == Kind::TemperatureDifference
+                        && n.kind == Kind::Plain
+                        && n.dim().is_dimensionless()
+                };
+                Ok(
+                    if scaled(self, other) || (sign == 1 && scaled(other, self)) {
+                        (Kind::TemperatureDifference, 0)
+                    } else {
+                        (Kind::Plain, 0)
+                    },
+                )
+            }
         }
     }
 

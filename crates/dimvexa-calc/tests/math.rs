@@ -567,7 +567,7 @@ fn min_and_max_of_temperatures_and_mixed_dimensions() {
 }
 
 #[test]
-fn an_exact_winner_stays_exact_when_the_choice_is_clear() {
+fn an_exact_winner_stays_exact_only_against_an_exact_loser() {
     let reg = reg();
     let m = Math::new(&reg);
     // both exact: exact, whatever the values are
@@ -583,18 +583,19 @@ fn an_exact_winner_stays_exact_when_the_choice_is_clear() {
             .to_string(),
         "0.12343 1"
     );
-    // an approximate loser far below: the exact winner is returned unchanged, exact
+    // an approximate loser far below: the choice is clear, but an approximate number has no
+    // error bound, so the result is approximate (it was exact until 0.13.0)
     let root = m.sqrt(&n(&reg, "2")).unwrap(); // 1.414...
     let high = m.max(&n(&reg, "10"), &root).unwrap();
-    assert!(high.is_exact(), "{high}");
-    assert_eq!(high.to_string(), "10 1");
+    assert!(!high.is_exact(), "{high}");
+    assert_eq!(m.to_f64_in(&high, "1").unwrap(), 10.0);
     let low = m.min(&root, &n(&reg, "10")).unwrap();
     assert!(!low.is_exact());
     // with units: the winner keeps its own unit
     let r = m.sqrt(&n(&reg, "2 m^2")).unwrap();
     let high = m.max(&r, &n(&reg, "1.5 km")).unwrap();
-    assert!(high.is_exact(), "{high}");
-    assert_eq!(high.to_string(), "1.5 km");
+    assert!(!high.is_exact(), "{high}");
+    assert_eq!(m.to_f64_in(&high, "km").unwrap(), 1.5);
 }
 
 #[test]

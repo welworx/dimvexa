@@ -714,7 +714,13 @@ impl<'r> Math<'r> {
             if num < 0 {
                 return Err(Error::DivisionByZero);
             }
-            return Ok(Number::Exact(Quantity::new(Ratio::ZERO, unit)));
+            // Only an exact zero has an exact root. An approximate zero may be the remainder
+            // of a cancellation (`(1e20 + sqrt(2)) - 1e20`), and its root can be far from 0:
+            // the result stays approximate instead of being promoted to an exact 0.
+            return Ok(match si {
+                Si::Exact(_) => Number::Exact(Quantity::new(Ratio::ZERO, unit)),
+                Si::Approx(_) => Number::Approx(Approx { value: 0.0, unit }),
+            });
         }
         let value = match si {
             Si::Exact(r) => {
@@ -866,10 +872,9 @@ impl<'r> Math<'r> {
     }
 
     /// The smaller of two numbers of one dimension, compared across units; the result is the
-    /// winner itself, in its own unit (the left one on a tie), so it stays exact when it is exact
-    /// (`max(10, 0.12343)` is exactly `10`, and so is `max(10, sqrt(2))`). The one exception is
-    /// an exact winner against an approximate number that is closer than one part in a billion:
-    /// then the choice cannot be certified and the result is approximate.
+    /// winner itself, in its own unit (the left one on a tie), so it stays exact when both
+    /// numbers are exact (`max(10, 0.12343)` is exactly `10`). With an approximate number the
+    /// result is approximate: it has no error bound, so no gap certifies the choice.
     ///
     /// # Errors
     ///
@@ -927,9 +932,11 @@ impl<'r> Math<'r> {
         } else {
             (x.clone(), a)
         };
-        // The winner is one of the operands, so an exact winner can stay exact, but only when an
-        // approximate loser cannot have changed the choice: the gap must be far above the error
-        // of a few approximate steps (KL-33 gives no bound; `DECISIVE` is about 10^7 ulps).
+        // The winner is one of the operands. An exact winner stays exact only when both operands
+        // are exact (they differ by a power of pi and the `f64`s order them, far apart). With an
+        // approximate operand the choice itself is approximate: the error of that operand is
+        // not bounded, so no gap can show that it did not change the winner
+        // (`max(1, (1e20 + sqrt(2)) - 1e20)` is sqrt(2), not 1).
         let scale = x.value.abs().max(in_x.abs());
         let gap = if scale > 0.0 {
             (x.value - in_x).abs() / scale
@@ -937,7 +944,13 @@ impl<'r> Math<'r> {
             0.0
         };
         Ok(match winner_number {
-            Number::Exact(_) if gap > DECISIVE => winner_number.clone(),
+            Number::Exact(_)
+                if gap > DECISIVE
+                    && matches!(a, Number::Exact(_))
+                    && matches!(b, Number::Exact(_)) =>
+            {
+                winner_number.clone()
+            }
             _ => Number::Approx(winner),
         })
     }
@@ -1956,8 +1969,8 @@ fn is_one_unit(expr: &dimvexa_core::Expr) -> bool {
     }
 }
 
-/// How far apart two values must be, relative to the larger, for `min` and `max` to keep an
-/// exact winner when the loser is approximate.
+/// How far apart two exact values with different powers of pi must be, relative to the larger,
+/// for `min` and `max` to order them by their `f64`s and keep the exact winner.
 const DECISIVE: f64 = 1e-9;
 
 /// The base of a logarithm.

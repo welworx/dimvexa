@@ -845,24 +845,27 @@ mod tests {
     }
 
     #[test]
-    fn a_vanishing_value_is_cut_off_and_marked_in_every_detail() {
-        // 1/(2^127 - 1): the decimal shows 15 zeros, the marker and the fraction say why
+    fn a_vanishing_value_is_never_shown_as_zero_in_any_detail() {
+        // 1/(2^127 - 1): 15 digits cut off would show only zeros, so the decimal is the value
+        // rounded to f64 (scientific notation), marked, and the fraction is the whole value
         let cfg = r#"[[unit]]\nid = \"tiny\"\nbase = \"m\"\nfactor = \"1/170141183460469231731687303715884105727\"\nexactness = \"defined\"\nsource = \"test\"\n"#;
         let items = r#"[{"value":"1","from":"in","to":"mm"},{"value":"1","from":"tiny","to":"m"}]"#;
         let (lines, _) = batch(&format!(
             r#"{{"items":{items},"config":"{cfg}","detail":"result"}}"#
         ));
         assert!(
-            lines.contains("1 tiny = 0.000000000000000 m   [cut off after 15 digits]"),
+            lines.contains("1 tiny = 5.877471754111438e-39 m   [rounded]"),
             "{lines}"
         );
+        assert!(!lines.contains("0.000000000000000"), "{lines}");
         let (json, is_error) = batch(&format!(r#"{{"items":{items},"config":"{cfg}"}}"#));
         assert!(!is_error);
         assert!(
             json.contains("1/170141183460469231731687303715884105727"),
             "{json}"
         );
-        assert!(json.contains("cut off and not rounded"), "{json}");
+        assert!(json.contains("5.877471754111438e-39 m"), "{json}");
+        assert!(json.contains("rounded once to f64"), "{json}");
     }
 
     #[test]

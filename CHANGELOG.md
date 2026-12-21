@@ -7,6 +7,20 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-21
+
+A correctness release after a review of 0.13.0: six results were wrong, or marked exact when they were not, when operations were combined. Each has a regression test.
+
+### Fixed
+- `dimvexa-calc`: adding or subtracting a unit with an offset that is not a temperature scale (a gauge pressure from a config file) is `refused`. `2 barg_site - 2 barg_site` was `1.01325 bar` and marked exact; convert to a unit without an offset first.
+- `dimvexa-calc`: the root of an approximate zero is an approximate zero. `sqrt((1e20 + sqrt(2)) - 1e20)` was an exact `0`.
+- `dimvexa-calc`: `min` and `max` with an approximate operand are approximate (ADR-029 amended, awaiting the owner's confirmation); the exception for a wide gap is gone, because an approximate number has no error bound. `max(1, (1e20 + sqrt(2)) - 1e20)` was an exact `1`. Two exact numbers stay exact.
+- `dimvexa-core`: a temperature difference times a plain number stays a temperature difference (`50 % * 20 delta_degC`), so it no longer converts to `degC` (it was `-263.15 degC`). A reciprocal (`1/delta_K`) is not a difference.
+- `dimvexa-core`: an angular kind converts to a plain number and to nothing else. `convert 1 'rad*delta_K' degC` was `-272.15 degC`; it is `kind_mismatch`.
+- `dimvexa-core`: `Conversion::affine` returns `overflow` when the correction that keeps the 2 ulp bound cannot be formed exactly. It was replaced by `0.0` silently, and a custom conversion could be 11 % off for an input next to its zero point. The shipped conversions are not affected.
+- `dimvexa-ops`, `dimvexa-mcp`: a value whose first 15 decimal digits are all zero (`1 eV` is `1.602176634e-19 J`) shows the value rounded to `f64`, marked `rounded`, instead of `0.000000000000000`. This also changes `output.value` of `dimvexa.convert/3`, which was the same row of zeros.
+- `docs/schemas/dimvexa.mcp-batch-1.schema.json`: `convert_batch` with `detail: full` returns `dimvexa.convert/3` documents as items; the schema now allows them (it allowed only compact items).
+
 ### Added
 - `integrations/claude/skills/unit-conversion`: a Claude skill for end users that converts with the MCP server or the CLI instead of from memory; README sections on the MCP setup and on installing the skill.
 
