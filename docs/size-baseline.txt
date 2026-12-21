@@ -1,6 +1,6 @@
 # Rust files above the limit of 1000 lines when `cargo xtask check-size` was introduced.
-# Format: path | ceiling | what the file is split into (docs/refactor-plan.md has the order).
-# A ceiling only goes down: the file may not grow. Remove the entry when the file is within 1000.
+# Format: path | ceiling | what the file is split into (docs/refactor-plan.md has the order). The ceiling equals the current length: lower it when the file shrinks.
+# A file may not grow; when it shrinks, lower the ceiling to its length. Remove the entry when the file is within 1000.
 crates/dimvexa-cli/tests/cli.rs | 5083 | split by command: convert, calc, units, configs, constants, help, update, mcp, one file per concern with a shared tests/support module
 crates/dimvexa-calc/src/math.rs | 2325 | math/ directory: number (Approx, Number), arithmetic, convert, roots, extremes, whole, prefixes, hyperbolic, logs, trig, helpers
 crates/dimvexa-config/src/lib.rs | 2044 | parse (TOML subset), unit (finish_unit, define_unit), constant, density, bundled, apply, load; lib.rs keeps the public re-exports

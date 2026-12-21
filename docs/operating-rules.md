@@ -8,7 +8,7 @@ lost time is minutes, not hours.
 ## Every implementer (human or agent)
 
 1. **Commit early.** After `cargo xtask ci` is green, commit. Finished work is never left uncommitted.
-2. **No tool call longer than about 100 seconds.** `cargo xtask ci` on a cold build, `bench-impact`,
+2. **For an agent: no tool call longer than about 100 seconds** (a person at a terminal may wait). `cargo xtask ci` on a cold build, `bench-impact`,
    a wheel build and fuzzing go through `scripts/dev/bg.sh` and are polled with
    `scripts/dev/wait.sh`:
 
@@ -18,9 +18,11 @@ lost time is minutes, not hours.
    scripts/dev/status.sh         # first thing after any restart
    ```
 
-   A job without an `rc=` line and without a live process died: rerun it.
-3. **Never `git commit --no-verify`.** Rerun the commit instead. A commit that skipped the hook is
-   not verified.
+   A job without an `rc=` line and without a live process died: rerun it. The log is in
+   `/tmp/dimvexa-run-<checkout name>/` (override with `DIMVEXA_RUN_DIR`); `bg.sh` needs `setsid` and
+   limits cargo to 2 jobs unless `CARGO_BUILD_JOBS` is set.
+3. **An agent never uses `git commit --no-verify`** (the hook's header allows a person to, once, because CI
+   runs every check anyway). Rerun the commit instead; a commit that skipped the hook is not verified.
 4. **Verify the final commit.** Report which commit each result (`cargo xtask ci`, `bench-impact`,
    the bindings tests) belongs to; a result of an earlier tree does not count.
 5. **Finish means commit and report**: the commit hash, what ran, the exit status and what did not run.

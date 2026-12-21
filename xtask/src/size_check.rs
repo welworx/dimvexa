@@ -4,8 +4,10 @@
 //! A long file hides several concerns in one place, and the review of 0.13.0 found that rules
 //! spread over such files (temperature kinds, approximation) drifted apart. The limit is
 //! [`MAX_LINES`]. The files that were already longer when the limit was introduced are listed
-//! in `docs/size-baseline.txt` with a ceiling; a ceiling only ever goes down (the file may not
-//! grow), and an entry is removed once its file is under the limit.
+//! in `docs/size-baseline.txt` with a ceiling equal to their current length. A file may not grow,
+//! and when it shrinks the ceiling must be lowered to the new length in the same change, so a
+//! ceiling can only go down (a raised one shows in the diff of the baseline). An entry is removed
+//! once its file is within the limit.
 //!
 //! Baseline format, one file per line: `path | ceiling | what the file is split into`.
 
@@ -17,7 +19,15 @@ use std::path::{Path, PathBuf};
 pub const MAX_LINES: usize = 1000;
 
 const BASELINE: &str = "docs/size-baseline.txt";
-const ROOTS: [&str; 3] = ["crates", "xtask", "bindings"];
+const ROOTS: [&str; 7] = [
+    "crates",
+    "xtask",
+    "bindings",
+    "benchmarks",
+    "examples",
+    "extras",
+    "fuzz",
+];
 const SKIP_DIRS: [&str; 5] = ["target", "node_modules", "pkg", "dist", ".git"];
 
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -59,7 +69,9 @@ fn baseline(root: &Path, errors: &mut Vec<String>) -> BTreeMap<String, usize> {
         };
         match ceiling.parse::<usize>() {
             Ok(c) if c > MAX_LINES && !plan.is_empty() => {
-                map.insert(path.to_string(), c);
+                if map.insert(path.to_string(), c).is_some() {
+                    errors.push(format!("{BASELINE}:{}: {path} is listed twice", i.saturating_add(1)));
+                }
             }
             _ => errors.push(format!(
                 "{BASELINE}:{}: the ceiling must be a number above {MAX_LINES} and the plan not empty",
@@ -68,6 +80,18 @@ fn baseline(root: &Path, errors: &mut Vec<String>) -> BTreeMap<String, usize> {
         }
     }
     map
+}
+
+/// The lines of a file, counted on bytes so a file that is not valid UTF-8 still counts.
+fn count_lines(path: &Path) -> usize {
+    fs::read(path).map_or(0, |b| {
+        let segments = b.split(|&c| c == b'\n').count();
+        if b.last().is_some_and(|&c| c != b'\n') {
+            segments
+        } else {
+            segments.saturating_sub(1)
+        }
+    })
 }
 
 /// Every problem found, empty when the tree is within the limit.
@@ -85,7 +109,7 @@ pub fn run(root: &Path) -> Vec<String> {
             .unwrap_or(&path)
             .to_string_lossy()
             .replace('\\', "/");
-        let lines = fs::read_to_string(&path).map_or(0, |t| t.lines().count());
+        let lines = count_lines(&path);
         match base.get(&rel) {
             Some(&ceiling) => {
                 seen.push(rel.clone());
@@ -96,6 +120,10 @@ pub fn run(root: &Path) -> Vec<String> {
                 } else if lines <= MAX_LINES {
                     errors.push(format!(
                         "{rel} has {lines} lines, within the limit: remove it from {BASELINE}"
+                    ));
+                } else if lines < ceiling {
+                    errors.push(format!(
+                        "{rel} shrank to {lines} lines: lower its ceiling in {BASELINE} to {lines}, so it cannot grow back"
                     ));
                 }
             }
@@ -111,4 +139,58 @@ pub fn run(root: &Path) -> Vec<String> {
         }
     }
     errors
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tree(files: &[(&str, usize)], baseline: &str) -> PathBuf {
+        static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+        let id = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let dir = std::env::temp_dir().join(format!("dimvexa-size-{}-{id}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir_all(dir.join("crates")).unwrap();
+        fs::create_dir_all(dir.join("docs")).unwrap();
+        for (name, lines) in files {
+            fs::write(dir.join("crates").join(name), "x\n".repeat(*lines)).unwrap();
+        }
+        fs::write(dir.join(BASELINE), baseline).unwrap();
+        dir
+    }
+
+    #[test]
+    fn a_file_within_the_limit_passes() {
+        let d = tree(&[("a.rs", 1000)], "");
+        assert_eq!(run(&d), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_new_file_above_the_limit_fails() {
+        let d = tree(&[("b.rs", 1001)], "");
+        assert!(run(&d)[0].contains("above the limit"));
+    }
+
+    #[test]
+    fn a_listed_file_may_not_grow_and_must_lower_its_ceiling() {
+        let d = tree(&[("c.rs", 1500)], "crates/c.rs | 1400 | split\n");
+        assert!(run(&d)[0].contains("above its ceiling"));
+        let d = tree(&[("d.rs", 1100)], "crates/d.rs | 1400 | split\n");
+        assert!(run(&d)[0].contains("lower its ceiling"));
+        let d = tree(&[("e.rs", 1400)], "crates/e.rs | 1400 | split\n");
+        assert_eq!(run(&d), Vec::<String>::new());
+    }
+
+    #[test]
+    fn a_stale_duplicate_or_missing_entry_fails() {
+        let d = tree(&[("f.rs", 900)], "crates/f.rs | 1400 | split\n");
+        assert!(run(&d)[0].contains("remove it"));
+        let d = tree(&[], "crates/g.rs | 1400 | split\n");
+        assert!(run(&d)[0].contains("does not exist"));
+        let d = tree(
+            &[("h.rs", 1400)],
+            "crates/h.rs | 1400 | a\ncrates/h.rs | 1400 | b\n",
+        );
+        assert!(run(&d).iter().any(|e| e.contains("listed twice")));
+    }
 }

@@ -71,7 +71,7 @@ reviewing the diff is the only guard, so look for it.
    Reviewed. Skill: `benchmarks`.
 
 9. A Rust file has at most 1000 lines; the ones that were longer are in `docs/size-baseline.txt` with
-   a ceiling that only goes down, so a change moves code out of them and never adds to them. Split
+   a ceiling equal to its length, so a change moves code out of them and never adds to them. Split
    by concern, see `docs/refactor-plan.md`. Enforced by `cargo xtask check-size` (stage `size`).
    Long commands (a cold `cargo xtask ci`, benchmarks, wheel builds) run through
    `scripts/dev/bg.sh` and `wait.sh`; `docs/operating-rules.md` has this and the orchestrator rules.
