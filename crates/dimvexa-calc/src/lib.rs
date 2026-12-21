@@ -150,6 +150,9 @@ impl<'r> Calc<'r> {
     /// ```
     pub fn add(&self, a: &Quantity, b: &Quantity) -> Result<Quantity> {
         same_dim(a, b)?;
+        if has_offset(a) || has_offset(b) {
+            return self.offset_arithmetic(a, b, Op::Add);
+        }
         match (is_point(a), is_point(b)) {
             // `5 K + 20 degC`: the kelvin value can only be the rise.
             (true, true) if !reads_as_rise(a, b)? && reads_as_rise(b, a)? => {
@@ -189,6 +192,9 @@ impl<'r> Calc<'r> {
     /// ```
     pub fn sub(&self, a: &Quantity, b: &Quantity) -> Result<Quantity> {
         same_dim(a, b)?;
+        if has_offset(a) || has_offset(b) {
+            return self.offset_arithmetic(a, b, Op::Sub);
+        }
         match (is_point(a), is_point(b)) {
             (true, true) => self.point_minus_point(a, b),
             (true, false) => point_plus(a, b, Op::Sub),
@@ -461,6 +467,7 @@ impl<'r> Calc<'r> {
             same_dim(v0, v)?;
             same_dim(w0, w)?;
             refuse_point(w, "weighted mean (a temperature point is not a weight)")?;
+            refuse_offset(w, "weighted mean")?;
             let (v, w) = (value_in_unit_of(v, v0)?, value_in_unit_of(w, w0)?);
             sum = add_values(sum, w.checked_mul(v)?)?;
             total = add_values(total, w)?;
@@ -469,6 +476,63 @@ impl<'r> Calc<'r> {
             return Err(Error::DivisionByZero);
         }
         Ok(Quantity::new(sum.checked_div(total)?, v0.unit().clone()))
+    }
+
+    /// Sum or difference when an operand is a point on an offset scale that is not a
+    /// temperature (a gauge pressure from a config file). A unit with an offset is a point, a
+    /// unit of kind interval (`delta_bar`, ADR-036) is a difference, as for temperatures:
+    /// point - point is a difference (`2 barg - 2 barg = 0 delta_bar`), point +- interval is a
+    /// point, and the rest is refused or, for a plain unit, read as a rise (see `point_with`).
+    fn offset_arithmetic(self, a: &Quantity, b: &Quantity, op: Op) -> Result<Quantity> {
+        let refuse = |what: &str, suggestions: Vec<String>| {
+            Err(Error::Refused {
+                reason: format!("{} of '{}' and '{}': {what}", op.name(), a.unit(), b.unit()),
+                suggestions,
+            })
+        };
+        match (has_offset(a), has_offset(b), op) {
+            (true, true, Op::Add) => {
+                refuse("two points on an offset scale cannot be added", Vec::new())
+            }
+            (true, true, Op::Sub) => {
+                let b = b.to_unit(a.unit())?;
+                let value = add_values(a.value(), b.value().checked_neg()?)?;
+                Ok(Quantity::new(value, self.difference_unit(a)?))
+            }
+            (true, false, _) => point_with(a, b, op),
+            (false, true, Op::Add) => point_with(b, a, op),
+            (false, true, Op::Sub) => refuse(
+                "a difference minus a point is not defined (convert the point first)",
+                Vec::new(),
+            ),
+            (false, false, _) => linear(a, b, op),
+        }
+    }
+
+    /// The unit the difference of two points of `q`'s scale is written in: the declared interval
+    /// unit (`delta_bar`), else a registered unit without an offset of the same size.
+    fn difference_unit(self, q: &Quantity) -> Result<UnitExpr> {
+        if let Some(d) = q.unit().difference_symbol() {
+            return self.reg.parse(d);
+        }
+        self.scale_without_offset(q)
+    }
+
+    /// A registered unit with the factor of `q`'s unit and no offset: the unit of a difference of
+    /// two points of that scale when none was declared (`bar` for a gauge pressure in bar).
+    fn scale_without_offset(self, q: &Quantity) -> Result<UnitExpr> {
+        let unit = q.unit();
+        for s in self.reg.units_of(unit.dim(), Kind::Plain) {
+            if s.unit.offset().is_zero() && s.unit.factor().checked_eq(unit.factor())? {
+                return self.reg.parse(&s.spelling);
+            }
+        }
+        Err(Error::Refused {
+            reason: format!(
+                "no unit without an offset has the scale of '{unit}', so the difference of two of its points has no unit to be written in; convert both to a unit without an offset first"
+            ),
+            suggestions: Vec::new(),
+        })
     }
 
     fn point_minus_point(self, a: &Quantity, b: &Quantity) -> Result<Quantity> {
@@ -538,6 +602,64 @@ fn kind_mismatch(a: &Quantity, b: &Quantity, operation: &'static str) -> Error {
         operation,
         suggestions: difference_hints(&[b, a]),
     }
+}
+
+/// A unit with an offset that is not a temperature scale (a gauge pressure from a config file)
+/// has points and differences like a temperature, but the library has no rule for them. Adding
+/// or subtracting its values as plain numbers is wrong (`2 barg_site - 2 barg_site` would be
+/// 1.01325 bar), so it is refused until the value is converted to a unit without an offset.
+fn refuse_offset(q: &Quantity, operation: &'static str) -> Result<()> {
+    if q.unit().offset().is_zero() {
+        return Ok(());
+    }
+    Err(Error::Refused {
+        reason: format!(
+            "{operation} with '{}', a unit with an offset, is ambiguous (a point or a difference?); convert it to a unit without an offset first",
+            q.unit()
+        ),
+        suggestions: Vec::new(),
+    })
+}
+
+/// A point on an offset scale that is not a temperature (see `offset_arithmetic`).
+fn has_offset(q: &Quantity) -> bool {
+    !q.unit().offset().is_zero() && q.unit().kind() != Kind::AbsoluteTemperature
+}
+
+/// `point + other` or `point - other` for a point on an offset scale, in the unit of the point.
+///
+/// An interval unit (`delta_bar`) is a step and always fits. A plain unit (`bar`) is also an
+/// absolute value, so as for `20 degC + 5 K` it reads as a step in a sum, and as for
+/// `20 degC - 5 K` a subtraction is ambiguous (cooling by it, or the difference of two states)
+/// when the point has a declared interval unit to write the step in: that is refused. Without a
+/// declared interval unit there is no way to write the step, so the plain unit stays a step.
+fn point_with(point: &Quantity, other: &Quantity, op: Op) -> Result<Quantity> {
+    let interval = other.unit().kind() == Kind::Interval;
+    if !interval && op == Op::Sub {
+        if let Some(d) = point.unit().difference_symbol() {
+            return Err(Error::Refused {
+                reason: format!(
+                    "subtraction of '{}' from '{}': a step or an absolute value? write {d} to \
+                     lower the point by a step, or convert the point to '{}' for a difference of \
+                     states",
+                    other.unit(),
+                    point.unit(),
+                    other.unit()
+                ),
+                suggestions: vec![d.to_string()],
+            });
+        }
+    }
+    let ratio = other.unit().factor().checked_div(point.unit().factor())?;
+    let delta = other.value().checked_mul(ratio)?;
+    let delta = match op {
+        Op::Add => delta,
+        Op::Sub => delta.checked_neg()?,
+    };
+    Ok(Quantity::new(
+        add_values(point.value(), delta)?,
+        point.unit().clone(),
+    ))
 }
 
 fn refuse_point(a: &Quantity, operation: &'static str) -> Result<()> {

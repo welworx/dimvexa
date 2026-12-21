@@ -29,6 +29,10 @@ pub enum Kind {
     AbsoluteTemperature,
     /// An interval between two temperatures (`delta_K`, `delta_degC`, ...).
     TemperatureDifference,
+    /// An interval between two points of an offset scale that is not a temperature
+    /// (`delta_bar` between two gauge readings, ADR-036). It converts to another interval and to
+    /// nothing else: an absolute `bar` is a state, not an amount to add.
+    Interval,
     /// A plane angle (`rad`, `deg`, `arcmin`, ...). Angle stays dimensionless (ADR-007), but it
     /// does not convert to a cycle count (ADR-020): `rad/s` and `Hz` differ by a factor 2 pi.
     Angle,
@@ -53,6 +57,7 @@ impl Kind {
             Self::Plain => "plain",
             Self::AbsoluteTemperature => "absolute_temperature",
             Self::TemperatureDifference => "temperature_difference",
+            Self::Interval => "interval",
             Self::Angle => "angle",
             Self::Cycle => "cycle",
         }
@@ -65,6 +70,7 @@ impl Kind {
             "plain" => Some(Self::Plain),
             "absolute_temperature" => Some(Self::AbsoluteTemperature),
             "temperature_difference" => Some(Self::TemperatureDifference),
+            "interval" => Some(Self::Interval),
             "angle" => Some(Self::Angle),
             "cycle" => Some(Self::Cycle),
             _ => None,

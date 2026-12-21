@@ -32,6 +32,7 @@ Each unit has a `Kind` on top of its dimension.
 
 | Kind family | Members | Rules |
 |---|---|---|
+| Interval of an offset scale | `Interval` (ADR-036) | a step between two points of a scale of your own (`delta_bar` next to `barg_site`); converts to another interval only. Same rules as temperature: point - point = interval, point + interval = point, point + point is an error |
 | Temperature | `AbsTemperature`, `TempDifference` | abs − abs = diff; abs + diff = abs; abs + abs is an error. Temperature inside compound units (kJ/(kg·K)) is always the difference kind |
 | Pressure | none (`Pa`, `bar` and `psi` are plain) | a plain pressure unit does not say whether it is absolute, gauge or a difference. dimvexa ships no gauge units (ADR-023): the caller states the ambient pressure with a config unit that has an `offset` (ADR-022) |
 | Composition | `MassFraction`, `MoleFraction`, `VolumeFraction`, concentrations | not convertible to each other without composition data. `%` and `ppm` are plain numbers (ADR-033): the basis (mass, volume, mole) belongs to the quantity, not to a unit symbol |

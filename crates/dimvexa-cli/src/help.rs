@@ -258,8 +258,8 @@ A config adds names, units and constants to the strict default tables; apply one
 to a conversion with --config. A density (a constant of a density unit, the
 mass <-> volume number) comes only from a config or your own number; use it
 with --const. A config unit may have an offset: an affine scale of your own,
-such as a gauge reading with your ambient pressure. See also: dimvexa constants
---help.
+such as a gauge reading with your ambient pressure, and a step unit of kind
+interval for it (delta_bar). See also: dimvexa constants --help.
 
 Examples:
   dimvexa configs

@@ -436,7 +436,7 @@ JSON), so it is never silent. The constants of the configs in effect are names t
 #### Exact, or approximate and labelled
 
 Every step is exact while it can be (this is what `exact` in the JSON says): `sqrt(9 m2)` is `3 m`, `8^(1/3)` is `2`, `sin(30 deg)` is
-`0.5`, `log10(1000)` is `3`, `ln(1)` is `0`, `max(10, sqrt(2))` is exactly `10`. When the
+`0.5`, `log10(1000)` is `3`, `ln(1)` is `0`, `max(10, 0.5)` is exactly `10`. When the
 mathematics is not exact (`sqrt(2)`, `sin(1 rad)`), the result is an `f64` with `≈` in front, and
 so is everything computed from it afterwards; an exact step that fails (an overflow) is never
 answered with an approximate number.
@@ -608,6 +608,9 @@ Rules for your units:
   prefixes (`g`, not `kg`), and the unit itself needs `prefixes = "si"`.
 - A unit may carry an `offset` of its own (ADR-022), see the next example. It needs a plain
   base and `prefixes = "none"`, and it cannot be part of a compound unit.
+- `kind = "interval"` (optional, ADR-036) makes a unit the step between two points of such a scale
+  (`delta_bar`); it needs a plain base and no offset. `difference = "delta_bar"` on the unit with
+  the offset links the two (the interval unit comes first in the file and has the same factor).
 - If the base is `measured`, so is the new unit, whatever you state.
 - A unit may say `status = "legacy"` (ADR-026) for a retired or superseded unit you keep for old data;
   its `note` must then say why (the word `legacy`). `current` is the default. It is shown by
@@ -632,13 +635,31 @@ cannot be part of a compound unit.
 #
 #   dimvexa convert 2 barg_site bar --config examples/configs/ambient.toml
 #   dimvexa convert 3.01325 bar barg_site --config examples/configs/ambient.toml
+#   dimvexa calc "3 barg_site - 1 barg_site" --config examples/configs/ambient.toml   # 2 delta_bar
+#   dimvexa calc "2 barg_site + 1 delta_bar" --config examples/configs/ambient.toml   # 3 barg_site
+#
+# A gauge reading is a point and `delta_bar` is a step between two points (ADR-036), as `degC` and
+# `delta_degC` are for temperature. `bar` is an absolute pressure, so `2 barg_site - 1 bar` is
+# refused (a step or a state?); write `delta_bar` for the step.
 #
 # `offset` is the value of the unit's zero point in the `base` unit. It needs a plain base (bar,
 # psi, Pa: not an angle, cycle or temperature unit) and prefixes = "none", and the unit cannot be
 # used in a compound unit such as barg_site/s.
 
 [[unit]]
+id = "delta_bar"
+name = "Pressure difference in bar"
+base = "bar"
+kind = "interval"
+factor = "1"
+exactness = "defined"
+prefixes = "none"
+source = "SI Brochure, 9th ed. (2019): a difference of two pressures is a pressure; this unit only keeps it apart from an absolute pressure in bar"
+note = "a step between two gauge readings, the same size as 1 bar"
+
+[[unit]]
 id = "barg_site"
+difference = "delta_bar"
 symbol = "bar_g"
 name = "Gauge pressure in bar at the site ambient pressure"
 base = "bar"
@@ -656,6 +677,26 @@ $ dimvexa convert 2 barg_site bar --config examples/configs/ambient.toml
 $ dimvexa convert 3.01325 bar barg_site --config examples/configs/ambient.toml
 2 barg_site
 ```
+
+A gauge reading is a point on a scale with a made-up zero, like `20 degC`, and `delta_bar` (a unit
+with `kind = "interval"`, ADR-036) is a step between two points, like `delta_degC`. `difference =
+"delta_bar"` on `barg_site` links the two. `bar` is an absolute pressure, so it is neither:
+
+```console
+$ dimvexa calc "3 barg_site - 1 barg_site" --config examples/configs/ambient.toml
+2 delta_bar
+$ dimvexa calc "2 barg_site + 1 delta_bar" --config examples/configs/ambient.toml
+3 barg_site
+$ dimvexa calc "2 barg_site - 2 barg_site" --config examples/configs/ambient.toml
+0 delta_bar
+```
+
+Two gauge readings cannot be added (`2 barg_site + 2 barg_site` is refused), a step is not a
+point (`1 delta_bar - 2 barg_site` is refused), and `2 barg_site - 1 bar` is refused because the
+`1 bar` could be a step or an absolute pressure, as `20 degC - 5 K` is: write `delta_bar`. A step
+converts only to another step: `delta_bar` to `bar` is `kind_mismatch`, and a step in kPa needs
+its own `kind = "interval"` unit (`delta_kpa`) of the right factor. Without `kind` and
+`difference` in the config, `bar` stays the step, as in 0.13.1.
 
 ## Angles and pi
 

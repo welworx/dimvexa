@@ -104,11 +104,21 @@ pub enum Digits {
 /// let loaded = dimvexa_ops::load::load(&[])?;
 /// let o = compute(&loaded, "1", "in", "yd", None)?;
 /// assert_eq!(decimal(&o)?, ("0.027777777777777".to_string(), Digits::CutOff));
+/// // a tiny value is never shown as zero
+/// let ev = compute(&loaded, "1", "eV", "J", None)?;
+/// assert_eq!(decimal(&ev)?, ("1.602176634e-19".to_string(), Digits::FromF64));
 /// # Ok::<(), dimvexa::Error>(())
 /// ```
 pub fn decimal(o: &Outcome) -> Result<(String, Digits), Error> {
     match o.exact.to_decimal(15) {
         Ok((text, true)) => Ok((text, Digits::Whole)),
+        // 15 digits cut off a tiny value (`1 eV` is 1.6e-19 J) leave only zeros: show the
+        // value rounded to f64 instead of a nonzero value that reads as zero.
+        Ok((text, false))
+            if !o.exact.is_zero() && !text.bytes().any(|b| matches!(b, b'1'..=b'9')) =>
+        {
+            Ok((f64_text(o.approx), Digits::FromF64))
+        }
         Ok((text, false)) => Ok((text, Digits::CutOff)),
         Err(_) if o.exact.pi_exp() != 0 || o.exact.ten_exp() != 0 => {
             Ok((f64_text(o.approx), Digits::FromF64))

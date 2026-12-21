@@ -88,6 +88,9 @@ pub struct Unit {
     namespace: String,
     source: String,
     note: String,
+    /// The interval unit that goes with this unit of an offset scale (`delta_bar` for
+    /// `barg_site`, ADR-036); `None` for most units.
+    difference: Option<String>,
 }
 
 impl Unit {
@@ -155,6 +158,7 @@ impl Unit {
             namespace: "std".to_string(),
             source: String::new(),
             note: String::new(),
+            difference: None,
         })
     }
 
@@ -281,6 +285,20 @@ impl Unit {
     pub const fn with_status(mut self, status: Status) -> Self {
         self.status = status;
         self
+    }
+
+    /// Names the interval unit that goes with this unit of an offset scale (ADR-036): `delta_bar`
+    /// for `barg_site`. The registry checks that it exists and has the same dimension and factor.
+    #[must_use]
+    pub fn with_difference_unit(mut self, difference: &str) -> Self {
+        self.difference = Some(difference.to_string());
+        self
+    }
+
+    /// The interval unit declared with [`with_difference_unit`](Self::with_difference_unit).
+    #[must_use]
+    pub fn difference_unit(&self) -> Option<&str> {
+        self.difference.as_deref()
     }
 
     /// Sets the namespace.
@@ -581,7 +599,22 @@ impl UnitExpr {
             }
             (true, false) => Ok((self.kind, self.kind_exp)),
             (false, true) => Ok((other.kind, other_exp)),
-            (false, false) => Ok((Kind::Plain, 0)),
+            // An interval scaled by a plain number (`50 % * 20 delta_degC`) is still an
+            // interval; the kind must not fall back to plain, or the result would read as a
+            // computed temperature in kelvin. A reciprocal (`1 / delta_K`) is not an interval.
+            (false, false) => {
+                let interval = |k: Kind| matches!(k, Kind::TemperatureDifference | Kind::Interval);
+                let scaled = |t: &Self, n: &Self| {
+                    interval(t.kind) && n.kind == Kind::Plain && n.dim().is_dimensionless()
+                };
+                Ok(if scaled(self, other) {
+                    (self.kind, 0)
+                } else if sign == 1 && scaled(other, self) {
+                    (other.kind, 0)
+                } else {
+                    (Kind::Plain, 0)
+                })
+            }
         }
     }
 

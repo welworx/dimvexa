@@ -24,6 +24,7 @@ const COMMANDS: &[&str] = &[
     "validate-data",
     "update-data-hash",
     "check-docs",
+    "check-size",
     "bench-check",
     "bench-impact",
     "bench-matrix",

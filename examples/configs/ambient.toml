@@ -7,13 +7,31 @@
 #
 #   dimvexa convert 2 barg_site bar --config examples/configs/ambient.toml
 #   dimvexa convert 3.01325 bar barg_site --config examples/configs/ambient.toml
+#   dimvexa calc "3 barg_site - 1 barg_site" --config examples/configs/ambient.toml   # 2 delta_bar
+#   dimvexa calc "2 barg_site + 1 delta_bar" --config examples/configs/ambient.toml   # 3 barg_site
+#
+# A gauge reading is a point and `delta_bar` is a step between two points (ADR-036), as `degC` and
+# `delta_degC` are for temperature. `bar` is an absolute pressure, so `2 barg_site - 1 bar` is
+# refused (a step or a state?); write `delta_bar` for the step.
 #
 # `offset` is the value of the unit's zero point in the `base` unit. It needs a plain base (bar,
 # psi, Pa: not an angle, cycle or temperature unit) and prefixes = "none", and the unit cannot be
 # used in a compound unit such as barg_site/s.
 
 [[unit]]
+id = "delta_bar"
+name = "Pressure difference in bar"
+base = "bar"
+kind = "interval"
+factor = "1"
+exactness = "defined"
+prefixes = "none"
+source = "SI Brochure, 9th ed. (2019): a difference of two pressures is a pressure; this unit only keeps it apart from an absolute pressure in bar"
+note = "a step between two gauge readings, the same size as 1 bar"
+
+[[unit]]
 id = "barg_site"
+difference = "delta_bar"
 symbol = "bar_g"
 name = "Gauge pressure in bar at the site ambient pressure"
 base = "bar"

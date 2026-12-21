@@ -2,7 +2,8 @@
 
 Status: Accepted (owner decision in conversation, 2026-11-15)
 
-Amends [ADR-013](013-references.md). Follows [ADR-021](021-drop-gas-volumes.md) and
+Amends [ADR-013](013-references.md); [ADR-036](036-interval-units.md) adds the step unit
+(`delta_bar`) for a gauge unit of your own. Follows [ADR-021](021-drop-gas-volumes.md) and
 [ADR-022](022-config-unit-offset.md).
 
 ## Context

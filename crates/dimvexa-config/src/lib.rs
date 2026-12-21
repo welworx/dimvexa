@@ -49,6 +49,13 @@
     html_favicon_url = "https://raw.githubusercontent.com/welworx/dimvexa/main/docs/brand/icon-32.png"
 )]
 
+mod bundled;
+mod interval;
+mod parse;
+
+pub use bundled::{BUNDLED, Bundled, bundled, is_path};
+use parse::{Header, parse_key, parse_string, section_header, split_entry, strip_comment};
+
 use dimvexa_core::{
     ConstantDef, Conversion, Dim, Error, Exactness, Kind, PrefixFamily, PrefixMode, Ratio,
     Registry, Result, Status, Unit, UnitExpr, is_valid_symbol,
@@ -99,6 +106,10 @@ pub struct ConfigUnit {
     /// (ADR-022): `value in base = factor * x + offset`. A non-zero offset makes an affine
     /// scale of your own, for example a gauge reading with your ambient pressure.
     pub offset: Ratio,
+    /// `Kind::Plain` (the default) or `Kind::Interval` (`kind = "interval"`, ADR-036).
+    pub kind: Kind,
+    /// For a unit with an offset: the interval unit that goes with it (`delta_bar`), or empty.
+    pub difference: String,
     /// Whether the definition is exact by definition or a measurement.
     pub exactness: Exactness,
     /// Current (the default) or legacy (ADR-026); a legacy unit's note says why.
@@ -348,6 +359,8 @@ impl TableKind {
                 "base",
                 "factor",
                 "offset",
+                "kind",
+                "difference",
                 "exactness",
                 "status",
                 "source",
@@ -575,7 +588,12 @@ fn finish_unit(
     if units.iter().any(|u| u.id == id) {
         return Err(format!("'{id}' is defined twice"));
     }
+    let kind = interval::kind_of(p)?;
+    let difference = p.get("difference").unwrap_or_default().to_string();
+    interval::check_keys(kind, &offset, &difference)?;
     units.push(ConfigUnit {
+        kind,
+        difference,
         id,
         symbol,
         name,
@@ -976,109 +994,6 @@ fn density_direction(from: Dim, to: Dim) -> Option<Direction> {
     }
 }
 
-/// A config that ships inside the binary (ADR-014): same format, same checks as a user file.
-///
-/// # Examples
-///
-/// ```
-/// use dimvexa_config::{bundled, is_path};
-/// let us = bundled("us-customary").expect("shipped");
-/// let cfg = us.config()?;
-/// assert_eq!(cfg.origin(), "bundled:us-customary");
-/// assert!(cfg.mappings().iter().any(|m| m.name == "ton" && m.target == "ton_short"));
-/// assert!(!is_path("us-customary") && is_path("./us") && is_path("mine.toml"));
-/// # Ok::<(), dimvexa_core::Error>(())
-/// ```
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Bundled {
-    /// The name given to `--config`, for example `us`.
-    pub name: &'static str,
-    /// The config text, as it is in `crates/dimvexa-config/configs/`.
-    pub text: &'static str,
-}
-
-impl Bundled {
-    /// The parsed config; its origin is `bundled:NAME`.
-    ///
-    /// # Errors
-    ///
-    /// [`Error::InvalidDefinition`] if the shipped text is malformed (a test keeps this from
-    /// happening).
-    pub fn config(&self) -> Result<Config> {
-        Config::parse(self.text, &format!("bundled:{}", self.name))
-    }
-}
-
-/// The configs that ship with dimvexa, in listing order.
-pub const BUNDLED: &[Bundled] = &[
-    Bundled {
-        name: "us-customary",
-        text: include_str!("../configs/us-customary.toml"),
-    },
-    Bundled {
-        name: "us-survey",
-        text: include_str!("../configs/us-survey.toml"),
-    },
-    Bundled {
-        name: "imperial",
-        text: include_str!("../configs/imperial.toml"),
-    },
-    Bundled {
-        name: "metric-trade",
-        text: include_str!("../configs/metric-trade.toml"),
-    },
-    Bundled {
-        name: "year-julian",
-        text: include_str!("../configs/year-julian.toml"),
-    },
-    Bundled {
-        name: "year-civil",
-        text: include_str!("../configs/year-civil.toml"),
-    },
-    Bundled {
-        name: "water",
-        text: include_str!("../configs/water.toml"),
-    },
-];
-
-/// The shipped config called `name`, if there is one.
-///
-/// # Examples
-///
-/// ```
-/// use dimvexa_config::{BUNDLED, bundled};
-/// assert!(bundled("imperial").is_some() && bundled("nope").is_none());
-/// assert!(BUNDLED.iter().all(|b| bundled(b.name) == Some(b)));
-/// ```
-#[must_use]
-pub fn bundled(name: &str) -> Option<&'static Bundled> {
-    BUNDLED.iter().find(|b| b.name == name)
-}
-
-/// Whether a `--config` value is a file path.
-///
-/// A path contains `/` or `\`, or ends in `.toml` in any letter case. Any other value is the
-/// name of a shipped config; a local file called `us` is written `./us`.
-///
-/// # Examples
-///
-/// ```
-/// use dimvexa_config::is_path;
-/// assert!(is_path("./us") && is_path("mine.toml") && is_path("dir/mine") && is_path(".toml"));
-/// assert!(!is_path("us-customary") && !is_path("metric-trade"));
-/// ```
-#[must_use]
-pub fn is_path(spec: &str) -> bool {
-    let bytes = spec.as_bytes();
-    spec.contains('/')
-        || spec.contains('\\')
-        || bytes
-            .len()
-            .checked_sub(5)
-            .and_then(|start| bytes.get(start..))
-            .is_some_and(|tail| tail.eq_ignore_ascii_case(b".toml"))
-}
-
 /// Where the number at the start of `t` ends: digits, `.`, `+`, `-` and `/`, and an exponent
 /// (`e` or `E`, then an optional sign, then a digit) only when it is followed by a digit, so the
 /// `e` of a unit such as `eV` stays in the unit.
@@ -1171,26 +1086,7 @@ fn define_unit(reg: &mut Registry, u: &ConfigUnit) -> Result<()> {
             u.base
         )));
     }
-    if !u.offset.is_zero() {
-        if base.kind() != Kind::Plain {
-            return Err(bad(format!(
-                "base '{}' is of kind {}; only a plain unit can take an offset (an angle, cycle or temperature-difference \
-                 unit cannot be shifted: use the plain unit it is measured in)",
-                u.base,
-                base.kind()
-            )));
-        }
-        if u.prefixes != PrefixMode::None {
-            return Err(bad(
-                "a unit with an offset cannot take prefixes; use prefixes = \"none\"".to_string(),
-            ));
-        }
-        if u.offset.has_exponents() {
-            return Err(bad(
-                "an offset must be a plain fraction or decimal (no power of ten or pi)".to_string(),
-            ));
-        }
-    }
+    interval::check_offset(u, &base).map_err(bad)?;
     let factor = base
         .factor()
         .checked_mul(u.factor)
@@ -1217,7 +1113,12 @@ fn define_unit(reg: &mut Registry, u: &ConfigUnit) -> Result<()> {
     }
     check_autoprefix_below(reg, u, &base, &bad)?;
     let wrap = |e| at(&u.origin, u.line, e);
-    let mut unit = Unit::new(&u.id, base.dim(), base.kind(), factor, offset).map_err(wrap)?;
+    interval::check_difference(reg, u, base.dim(), factor).map_err(bad)?;
+    let kind = interval::kind_for(u, &base).map_err(bad)?;
+    let mut unit = Unit::new(&u.id, base.dim(), kind, factor, offset).map_err(wrap)?;
+    if !u.difference.is_empty() {
+        unit = unit.with_difference_unit(&u.difference);
+    }
     if let Some(symbol) = &u.symbol {
         unit = unit
             .with_aliases(&[symbol.as_str()])
@@ -1333,99 +1234,6 @@ pub fn apply(reg: &mut Registry, configs: &[Config]) -> Result<Applied> {
     }
     *reg = staged;
     Ok(Applied { units, mappings })
-}
-
-/// A section header: `[name]` or `[[name]]`, with the name trimmed.
-enum Header<'a> {
-    Single(&'a str),
-    Double(&'a str),
-}
-
-/// Reads a header line; `None` if it is not exactly a header (text after it, missing bracket).
-fn section_header(content: &str) -> Option<Header<'_>> {
-    if let Some(inner) = content.strip_prefix("[[") {
-        return Some(Header::Double(inner.strip_suffix("]]")?.trim()));
-    }
-    Some(Header::Single(
-        content.strip_prefix('[')?.strip_suffix(']')?.trim(),
-    ))
-}
-
-/// Splits `key = value` at the first `=` outside a quoted key.
-fn split_entry(content: &str) -> Option<(&str, &str)> {
-    if content.starts_with('"') {
-        let (mut escaped, mut close) = (false, None);
-        for (i, c) in content.char_indices().skip(1) {
-            match c {
-                _ if escaped => escaped = false,
-                '\\' => escaped = true,
-                '"' => {
-                    close = Some(i);
-                    break;
-                }
-                _ => {}
-            }
-        }
-        let end = close?.checked_add(1)?;
-        let (key, rest) = (content.get(..end)?, content.get(end..)?);
-        return Some((key, rest.trim_start().strip_prefix('=')?));
-    }
-    content.split_once('=')
-}
-
-/// Removes a `#` comment that is not inside a quoted string.
-fn strip_comment(line: &str) -> &str {
-    let (mut quoted, mut escaped) = (false, false);
-    for (i, c) in line.char_indices() {
-        match c {
-            _ if escaped => escaped = false,
-            '\\' if quoted => escaped = true,
-            '"' => quoted = !quoted,
-            '#' if !quoted => return line.get(..i).unwrap_or(line),
-            _ => {}
-        }
-    }
-    line
-}
-
-fn parse_key(key: &str) -> core::result::Result<String, String> {
-    if key.starts_with('"') {
-        return parse_string(key);
-    }
-    let bare = !key.is_empty()
-        && key
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '_' | '-'));
-    if bare {
-        Ok(key.to_string())
-    } else {
-        Err(format!(
-            "'{key}' is not a bare name (letters, digits, '_', '-'); quote it: \"{key}\""
-        ))
-    }
-}
-
-fn parse_string(text: &str) -> core::result::Result<String, String> {
-    let inner = text
-        .strip_prefix('"')
-        .and_then(|t| t.strip_suffix('"'))
-        .filter(|t| !t.is_empty() || text.len() == 2)
-        .ok_or_else(|| format!("expected a quoted string, got '{text}'"))?;
-    let mut out = String::with_capacity(inner.len());
-    let mut chars = inner.chars();
-    while let Some(c) = chars.next() {
-        match c {
-            '"' => return Err("unescaped quote inside a string".to_string()),
-            '\\' => match chars.next() {
-                Some('"') => out.push('"'),
-                Some('\\') => out.push('\\'),
-                Some(other) => return Err(format!("unsupported escape '\\{other}'")),
-                None => return Err("dangling backslash".to_string()),
-            },
-            c => out.push(c),
-        }
-    }
-    Ok(out)
 }
 
 /// FNV-1a, 64 bit. Not a security hash: it only identifies a config in an output.

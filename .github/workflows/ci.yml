@@ -306,19 +306,72 @@ jobs:
           path: excel-out/*.zip
           if-no-files-found: error
 
+  bindings:
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    name: python and wasm bindings, schemas of real output
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "24"
+      - name: Install the pinned toolchain
+        run: |
+          v=$(sed -n 's/^channel *= *"\(.*\)"/\1/p' rust-toolchain.toml)
+          rustup toolchain install "$v" --profile minimal --no-self-update
+          rustup default "$v"
+          echo "RUSTUP_TOOLCHAIN=$v" >> "$GITHUB_ENV"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            .
+            bindings/python
+            bindings/wasm
+      - name: One version everywhere
+        run: scripts/check-versions.sh
+      - name: Python binding (build, pytest)
+        working-directory: bindings/python
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install "maturin>=1.7,<2" numpy pytest
+          VIRTUAL_ENV="$RUNNER_TEMP/venv" PATH="$RUNNER_TEMP/venv/bin:$PATH" maturin develop --release --locked
+          "$RUNNER_TEMP/venv/bin/pytest" -q tests
+      - name: Install wasm-bindgen-cli (the version pinned in bindings/wasm/Cargo.toml)
+        run: |
+          want=$(sed -n 's/^wasm-bindgen = "=\(.*\)"/\1/p' bindings/wasm/Cargo.toml)
+          cargo install wasm-bindgen-cli --version "$want" --locked
+      - name: WASM binding (build, node tests)
+        run: |
+          bindings/wasm/build.sh
+          node bindings/wasm/test/wasm.test.js
+      # The tests of the repository check the JSON with a small validator of their own. This
+      # step uses an independent one (jsonschema, Draft 2020-12) on real CLI and MCP output.
+      - name: Real output against the published JSON schemas
+        run: |
+          "$RUNNER_TEMP/venv/bin/pip" install jsonschema
+          cargo build --locked -p dimvexa-cli
+          "$RUNNER_TEMP/venv/bin/python" scripts/validate-schemas.py
+
   # The only check branch protection needs. A needed job must have succeeded; "skipped" is
   # accepted only for jobs listed in ALLOW_SKIPPED (the jobs a Markdown-only change skips).
   ci-success:
     name: ci-success
     if: always()
-    needs: [changes, check, test-os, msrv, wasm, deny, text, package, excel, workflows, gitleaks]
+    needs: [changes, check, test-os, msrv, wasm, deny, text, package, excel, bindings, workflows, gitleaks]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Require every needed job to have succeeded
         env:
           NEEDS: ${{ toJSON(needs) }}
-          ALLOW_SKIPPED: "test-os,msrv,wasm,package,excel"
+          ALLOW_SKIPPED: "test-os,msrv,wasm,package,excel,bindings"
         run: |
           echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
           bad=$(echo "$NEEDS" | jq -r --arg allow "$ALLOW_SKIPPED" '

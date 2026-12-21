@@ -317,6 +317,7 @@ pub fn check_units_schema(v: &V) {
                 "plain",
                 "absolute_temperature",
                 "temperature_difference",
+                "interval",
                 "angle",
                 "cycle",
             ]

@@ -57,11 +57,11 @@ else
   echo "pre-commit: taplo is not installed, so TOML format was NOT checked (cargo install taplo-cli --locked)." >&2
 fi
 
-# --- 4. Rust: format, lints and the MSRV (what `cargo xtask ci fmt clippy msrv` runs) ---------
+# --- 4. Rust: format, lints and the MSRV (what `cargo xtask ci fmt clippy msrv size` runs) ---------
 if git diff --cached --quiet --diff-filter=ACMR -- '*.rs' 'Cargo.toml' '*/Cargo.toml' 'Cargo.lock'; then
   :
 elif command -v cargo >/dev/null 2>&1; then
-  cargo xtask ci fmt clippy msrv || fail=1
+  cargo xtask ci fmt clippy msrv size || fail=1
 else
   echo "pre-commit: cargo is not installed, so fmt, clippy and the MSRV build were NOT checked." >&2
 fi

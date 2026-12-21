@@ -75,55 +75,6 @@ pub struct UnitSpelling<'a> {
     pub prefix: Option<Prefix>,
 }
 
-/// Gas volumes at stated reference conditions (normal, standard, ...). They are not units of
-/// this library (ADR-021): relating them to an actual volume, to another reference state or to
-/// a mass or an amount needs an equation of state or a gas model (ADR-001).
-const OUT_OF_SCOPE_GAS_VOLUMES: [&str; 17] = [
-    "Nm3", "Nm\u{b3}", "Sm3", "Sm\u{b3}", "scf", "Mscf", "MMscf", "Bscf", "Tscf", "scfd", "scfm",
-    "scfh", "Mscfd", "MMscfd", "MMSCFD", "NM3", "SCF",
-];
-
-/// Gauge pressure units, with or without an SI prefix (`psig`, `barg`, `kPag`). They are not
-/// units of this library (ADR-023): a gauge reading is measured from an ambient pressure that
-/// only the caller knows.
-const OUT_OF_SCOPE_GAUGE_PRESSURES: [&str; 3] = ["psig", "barg", "Pag"];
-
-fn is_gauge_pressure_name(symbol: &str) -> bool {
-    OUT_OF_SCOPE_GAUGE_PRESSURES
-        .iter()
-        .any(|g| symbol == *g || all_prefixes().any(|p| symbol.strip_prefix(p.symbol) == Some(*g)))
-}
-
-/// The error for a name that is not implemented on purpose (ADR-021, ADR-023), and why.
-fn out_of_scope(symbol: &str) -> Option<Error> {
-    if is_gauge_pressure_name(symbol) {
-        return Some(Error::Refused {
-            reason: format!(
-                "'{symbol}' is not implemented: a gauge pressure is measured from the ambient \
-                 pressure, which varies with altitude and weather, so it cannot become an \
-                 absolute pressure without a number only you know (ADR-023). Define your own \
-                 gauge unit with an offset in a config (examples/configs/ambient.toml), then \
-                 convert it to bar, psi or Pa"
-            ),
-            suggestions: Vec::new(),
-        });
-    }
-    if !OUT_OF_SCOPE_GAS_VOLUMES.contains(&symbol) {
-        return None;
-    }
-    Some(Error::Refused {
-        reason: format!(
-            "'{symbol}' is not implemented: it is a gas volume at stated reference conditions, \
-             and relating it to an actual volume, to another reference state or to a mass or \
-             an amount of gas needs an equation of state or a gas model, which dimvexa does not \
-             include and will not (ADR-001, ADR-021). Do that step in an engineering tool with \
-             your own gas model and conditions, then convert the resulting actual volume here \
-             (m3, L, ft3, ...)"
-        ),
-        suggestions: Vec::new(),
-    })
-}
-
 impl Registry {
     /// An empty registry.
     #[must_use]
@@ -232,7 +183,7 @@ impl Registry {
         }
         // A name that is only "not implemented" (ADR-021) is free for a config to define.
         self.ambiguous.contains_key(name)
-            || out_of_scope(name).is_some()
+            || Self::out_of_scope(name).is_some()
             || matches!(self.resolve_symbol(name), Err(Error::UnknownUnit { .. }))
     }
 
@@ -420,19 +371,7 @@ impl Registry {
         if !unit.source().is_empty() {
             sources.insert(0, unit.source().to_string());
         }
-        // The temperature-difference unit of the same scale, if one is registered. Only a
-        // plain (unprefixed) absolute temperature has one; its factor must agree.
-        let difference = if prefix.is_none() && unit.kind() == Kind::AbsoluteTemperature {
-            self.get(&format!("delta_{}", unit.id()))
-                .filter(|d| {
-                    d.kind() == Kind::TemperatureDifference
-                        && d.dim() == unit.dim()
-                        && d.factor() == unit.factor()
-                })
-                .map(|d| d.id().to_string())
-        } else {
-            None
-        };
+        let difference = self.difference_of(unit, prefix.is_none());
         Ok(UnitExpr::from_parts(
             Expr::Unit(text.to_string()),
             unit.dim(),
@@ -547,7 +486,7 @@ impl Registry {
                         candidates: cands.iter().map(|c| format!("{}{c}", p.symbol)).collect(),
                     });
                 }
-                if let Some(e) = out_of_scope(symbol) {
+                if let Some(e) = Self::out_of_scope(symbol) {
                     return Err(e);
                 }
                 Err(Error::UnknownUnit {
@@ -582,7 +521,7 @@ impl Registry {
                 if let Expr::Unit(s) = &**a {
                     let joined = format!("{s}{n}");
                     if self.get(&joined).is_none() && self.resolve_symbol(s).is_err() {
-                        if let Some(e) = out_of_scope(&joined) {
+                        if let Some(e) = Self::out_of_scope(&joined) {
                             return Err(e);
                         }
                     }
