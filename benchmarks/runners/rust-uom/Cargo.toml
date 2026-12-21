@@ -11,7 +11,7 @@ publish = false
 [workspace]
 
 [dependencies]
-uom = "0.36"
+uom = "0.38"
 
 [profile.release]
 debug = 1
