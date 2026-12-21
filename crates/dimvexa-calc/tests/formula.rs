@@ -6,6 +6,23 @@
 use dimvexa::registry;
 use dimvexa_calc::{Formula, MAX_EQUATION_CHARS};
 
+#[test]
+fn composition_angular_kinds_only_bridge_to_plain_units() {
+    let reg = registry().unwrap();
+    for mixed in ["rad*delta_K", "delta_K*Hz*s"] {
+        for target in ["degC", "delta_K"] {
+            for (from, to) in [(mixed, target), (target, mixed)] {
+                assert_eq!(
+                    reg.conversion(from, to).unwrap_err().code(),
+                    "kind_mismatch"
+                );
+            }
+        }
+    }
+    assert!(reg.conversion("rad/s", "1/s").is_ok());
+    assert!(reg.conversion("1/s", "Hz").is_ok());
+}
+
 fn close(got: f64, want: f64) {
     assert!(
         ((got - want) / want).abs() < 1e-14,
