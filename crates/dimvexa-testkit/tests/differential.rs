@@ -42,6 +42,40 @@ use dimvexa_testkit::generators::{edge_f64, spread_f64};
 use dimvexa_testkit::rng::Rng;
 use dimvexa_testkit::ulp::ulp_distance;
 
+#[test]
+fn composition_custom_shifts_keep_the_affine_bound_or_fail_preparation() {
+    // With x = -1/2, b = (d/2 + n)/(d+1), the answer is (2n-1)/(2d+2).
+    // Some shifts fit i128 even though subtracting the rounded high part does not.
+    for power in 17..=30 {
+        let d = 10_i128.pow(power);
+        let n = 10_i128.pow(power - 16);
+        for sign in [1, -1] {
+            let b = Ratio::new(sign * (d / 2 + n), d + 1).unwrap();
+            let want = Ratio::new(sign * (2 * n - 1), 2 * d + 2)
+                .unwrap()
+                .to_f64()
+                .unwrap();
+            let x = if sign == 1 { -0.5 } else { 0.5 };
+            match Conversion::affine(Ratio::ONE, b) {
+                Ok(c) => {
+                    assert_eq!(c.apply_exact_f64(x).unwrap(), want);
+                    assert!(
+                        ulp_distance(c.apply(x), want).unwrap() <= AFFINE_MAX_ULP,
+                        "shift {b}"
+                    );
+                }
+                Err(e) => {
+                    assert_eq!(e.code(), "overflow");
+                    assert!(
+                        b.checked_sub(Ratio::from_f64(b.to_f64().unwrap()).unwrap())
+                            .is_err()
+                    );
+                }
+            }
+        }
+    }
+}
+
 /// The documented bounds, in ulps (`docs/precision.md`).
 const LINEAR_MAX_ULP: u64 = 1;
 const AFFINE_MAX_ULP: u64 = 2;
