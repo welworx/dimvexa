@@ -139,7 +139,7 @@ fn a_tiny_value_is_never_a_row_of_zeros() {
 }
 
 /// The guide's gauge example shows `calc` commands: each is run and its output must be the one
-/// printed (the `convert` ones and the TOML are checked in `cli.rs`).
+/// printed (the `convert` ones and the TOML are checked in the `cli_*.rs` files).
 #[test]
 fn the_guide_shows_the_real_output_of_the_gauge_calculations() {
     let root = format!("{}/../..", env!("CARGO_MANIFEST_DIR"));

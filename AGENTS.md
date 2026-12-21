@@ -56,7 +56,7 @@ reviewing the diff is the only guard, so look for it.
    validate-data` (sources, exactness, vectors, banned sources); that nothing was copied is
    reviewed. Skill: `add-unit`.
 4. Ambiguity, overflow and unsupported requests are errors with a stable code, never guesses.
-   Enforced by `Error::ALL_CODES` and the tests in `crates/dimvexa-cli/tests/cli.rs`,
+   Enforced by `Error::ALL_CODES` and the tests in `crates/dimvexa-cli/tests/cli_errors.rs`,
    `overflow_census.rs` and `hostile_inputs.rs`.
 5. Fast path accuracy is a documented contract: linear at most 1 ulp, affine at most 2 ulp
    (`docs/precision.md`), enforced by `crates/dimvexa-testkit/tests/differential.rs`. Do not
@@ -130,7 +130,7 @@ committed.
 | `xtask` | `ci`, `check-docs`, `check-size`, `validate-data`, `update-data-hash`, `bench-check`, `bench-impact`, `bench-release`, `bench-matrix` |
 | `bindings/` | `python`, `wasm`, `excel`: thin wrappers with no conversion logic; versions equal (`scripts/check-versions.sh`) |
 | `skills/` | the agent skills (`.claude/skills` is a symlink to it) |
-| `docs/` | `operating-rules.md`, `refactor-plan.md`, `size-baseline.txt`, `guide.md` (CLI user guide; its examples are tested in `crates/dimvexa-cli/tests/cli.rs`), `PLAN.md`, `DESIGN.md`, `adr/`, `excel.md`, `brand/` (logo, icons, design guidelines), `precision.md`, `benchmarks/`, `ci-pinning.md`, `schemas/` |
+| `docs/` | `operating-rules.md`, `refactor-plan.md`, `size-baseline.txt`, `guide.md` (CLI user guide; its examples are tested in `crates/dimvexa-cli/tests/cli_*.rs`), `PLAN.md`, `DESIGN.md`, `adr/`, `excel.md`, `brand/` (logo, icons, design guidelines), `precision.md`, `benchmarks/`, `ci-pinning.md`, `schemas/` |
 | `.github/` | workflows (pinned actions, see `docs/ci-pinning.md`), issue forms, PR template |
 | `extras/`, `fuzz/` | network-only tooling; separate workspaces, never built offline |
 | `benchmarks/` | cross-library comparison: corpus, runners, report generator (own workspaces; competitors need network) |
@@ -183,7 +183,7 @@ Read the matching skill in `skills/<name>/SKILL.md` (`.claude/skills` is a symli
   exit code or error behaviour updates, in the same change: the overview (`HELP`) and the page
   of that command (`HELP_CONVERT`, `HELP_UNITS`, `HELP_CONFIGS`, `HELP_CONSTANTS`, `HELP_UPDATE`, `HELP_MCP`) in
   `crates/dimvexa-cli/src/help.rs`, its `Examples:` and `docs/guide.md`. A new command also needs a
-  page, an entry in `HELP_PAGES` in `crates/dimvexa-cli/tests/cli.rs` and a line in the overview.
+  page, an entry in `HELP_PAGES` in `crates/dimvexa-cli/tests/cli_help.rs` and a line in the overview.
   Help lines stay within 80 columns and every example must run as typed from an empty
   directory (tests enforce both); colour wraps text only (`colorize_text`) and a test checks that
   stripping it gives the plain text; regenerate the `help*.txt` snapshots and read the diff.
