@@ -1,7 +1,7 @@
 # ADR-036: An interval kind for scales of your own, and a `difference` link from a unit with an offset
 
-Status: Proposed (asked for by the owner in conversation, 2026-12-21: "add delta_bar"; awaiting
-the owner's acceptance)
+Status: Accepted (asked for by the owner in conversation, 2026-12-21: "add delta_bar"; confirmed by the
+owner, 2026-12-22)
 
 Relates to [ADR-022](022-config-unit-offset.md) (a config unit may have an offset),
 [ADR-023](023-drop-gauge-pressure.md) and [ADR-027](027-calc-crate.md) (temperature points and

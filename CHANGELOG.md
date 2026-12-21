@@ -8,7 +8,7 @@ Commits. Releases are published by `.github/workflows/release.yml` (see `docs/re
 ## [Unreleased]
 
 ### Added
-- Interval units for scales of your own (ADR-036, `Proposed`): a config `[[unit]]` takes `kind = "interval"` (a step between two points, `delta_bar`) and `difference = "delta_bar"` on its unit with an offset (`barg_site`). `Kind::Interval`, `ConfigUnit::kind` and `difference`, `Unit::with_difference_unit` and `difference_unit` are new, and `quantity_kind` can be `interval`. `dimvexa-calc` then treats the gauge unit like a temperature: `3 barg_site - 1 barg_site` is `2 delta_bar`, `2 barg_site + 1 delta_bar` is `3 barg_site`, and `2 barg_site - 1 bar` is `refused` (a step or an absolute pressure? write `delta_bar`), as `20 degC - 5 K` is. A config without the keys behaves as in 0.13.1. `examples/configs/ambient.toml` defines `delta_bar`.
+- Interval units for scales of your own (ADR-036): a config `[[unit]]` takes `kind = "interval"` (a step between two points, `delta_bar`) and `difference = "delta_bar"` on its unit with an offset (`barg_site`). `Kind::Interval`, `ConfigUnit::kind` and `difference`, `Unit::with_difference_unit` and `difference_unit` are new, and `quantity_kind` can be `interval`. `dimvexa-calc` then treats the gauge unit like a temperature: `3 barg_site - 1 barg_site` is `2 delta_bar`, `2 barg_site + 1 delta_bar` is `3 barg_site`, and `2 barg_site - 1 bar` is `refused` (a step or an absolute pressure? write `delta_bar`), as `20 degC - 5 K` is. A config without the keys behaves as in 0.13.1. `examples/configs/ambient.toml` defines `delta_bar`.
 
 ## [0.13.1] - 2026-12-21
 
