@@ -26,6 +26,7 @@ mod bench_release;
 mod chains;
 mod ci;
 mod docs_check;
+mod size_check;
 mod validate;
 
 use std::path::PathBuf;
@@ -88,6 +89,19 @@ fn main() -> ExitCode {
                 ExitCode::FAILURE
             }
         }
+        "check-size" => {
+            let errors = size_check::run(&root);
+            for e in &errors {
+                eprintln!("error: {e}");
+            }
+            if errors.is_empty() {
+                println!("check-size: ok");
+                ExitCode::SUCCESS
+            } else {
+                eprintln!("check-size: {} problem(s)", errors.len());
+                ExitCode::FAILURE
+            }
+        }
         "update-data-hash" => match validate::update_hash(&root) {
             Ok(msg) => {
                 println!("{msg}");
@@ -100,7 +114,7 @@ fn main() -> ExitCode {
         },
         _ => {
             eprintln!(
-                "usage: cargo xtask <ci [STAGE...] | check-docs | bench-check | bench-impact | bench-release | bench-matrix | validate-data | update-data-hash>"
+                "usage: cargo xtask <ci [STAGE...] | check-docs | check-size | bench-check | bench-impact | bench-release | bench-matrix | validate-data | update-data-hash>"
             );
             ExitCode::from(2)
         }

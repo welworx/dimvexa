@@ -26,6 +26,7 @@ typos && taplo fmt --check     # spelling and TOML format of the whole tree: the
                                # TOML format`; not part of `cargo xtask ci`, so run it yourself
 cargo test --workspace         # quick loop
 cargo xtask check-docs         # docs, skills, ADRs, workflows and manifests stay consistent
+cargo xtask check-size         # no Rust file above 1000 lines; docs/size-baseline.txt lists the old ones (only goes down)
 cargo xtask validate-data      # after touching the unit tables
 cargo xtask update-data-hash   # after a data change; commit the new data_version.toml
 cargo xtask bench-impact       # once per change: skips if no hot-path file changed, else A/B against
@@ -68,6 +69,12 @@ reviewing the diff is the only guard, so look for it.
 8. No performance or accuracy claim against another library ("fastest", "most accurate") without a
    link to a dated benchmark run (`docs/benchmarking.md`). Never invent competitor numbers.
    Reviewed. Skill: `benchmarks`.
+
+9. A Rust file has at most 1000 lines; the ones that were longer are in `docs/size-baseline.txt` with
+   a ceiling that only goes down, so a change moves code out of them and never adds to them. Split
+   by concern, see `docs/refactor-plan.md`. Enforced by `cargo xtask check-size` (stage `size`).
+   Long commands (a cold `cargo xtask ci`, benchmarks, wheel builds) run through
+   `scripts/dev/bg.sh` and `wait.sh`; `docs/operating-rules.md` has this and the orchestrator rules.
 
 ## Before every commit (a checklist, not a suggestion)
 
@@ -120,10 +127,10 @@ committed.
 | `crates/dimvexa-cli` | `dimvexa convert`, `calc`, `units`, `configs`, `constants`, `update` (self-update, ADR-015), `mcp` (the MCP server on stdin and stdout, ADR-034: `mcp.rs` only hands the streams to `dimvexa-mcp`); no conversion logic of its own, and no JSON document of its own (they are in `dimvexa-ops`); one module per concern in `src/` (`args`, `help`, `json` (the `--pretty` printer), `color`, `load`, `convert`, `calc`, `units`, `configs`, `constants`, `update`); snapshots in `tests/snapshots` |
 | `crates/dimvexa-mcp` | MCP server for LLM clients (ADR-034): `serve`, `handle_line`; JSON-RPC over stdio lines, a strict capped JSON reader (`json.rs`), arguments checked from one table that also gives the input schema (`spec.rs`), the eight tools (`convert.rs` with `convert_batch`, `units.rs` with `find_unit` and `describe_unit`, `profiles.rs` with `list_profiles` and `validate_config`, `calc.rs`, `version.rs`; `tools.rs` lists them); read-only, config per call, no conversion logic and no JSON document of an operation of its own (`dimvexa-ops`); tests in `tests/protocol.rs` and `crates/dimvexa-testkit/tests/hostile_inputs.rs`; not re-exported by the facade |
 | `crates/dimvexa-testkit` | test helpers; differential, exact-path, property, overflow and zero-allocation tests |
-| `xtask` | `ci`, `check-docs`, `validate-data`, `update-data-hash`, `bench-check`, `bench-impact`, `bench-release`, `bench-matrix` |
+| `xtask` | `ci`, `check-docs`, `check-size`, `validate-data`, `update-data-hash`, `bench-check`, `bench-impact`, `bench-release`, `bench-matrix` |
 | `bindings/` | `python`, `wasm`, `excel`: thin wrappers with no conversion logic; versions equal (`scripts/check-versions.sh`) |
 | `skills/` | the agent skills (`.claude/skills` is a symlink to it) |
-| `docs/` | `guide.md` (CLI user guide; its examples are tested in `crates/dimvexa-cli/tests/cli.rs`), `PLAN.md`, `DESIGN.md`, `adr/`, `excel.md`, `brand/` (logo, icons, design guidelines), `precision.md`, `benchmarks/`, `ci-pinning.md`, `schemas/` |
+| `docs/` | `operating-rules.md`, `refactor-plan.md`, `size-baseline.txt`, `guide.md` (CLI user guide; its examples are tested in `crates/dimvexa-cli/tests/cli.rs`), `PLAN.md`, `DESIGN.md`, `adr/`, `excel.md`, `brand/` (logo, icons, design guidelines), `precision.md`, `benchmarks/`, `ci-pinning.md`, `schemas/` |
 | `.github/` | workflows (pinned actions, see `docs/ci-pinning.md`), issue forms, PR template |
 | `extras/`, `fuzz/` | network-only tooling; separate workspaces, never built offline |
 | `benchmarks/` | cross-library comparison: corpus, runners, report generator (own workspaces; competitors need network) |

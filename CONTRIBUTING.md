@@ -20,7 +20,7 @@ cargo run -p dimvexa-cli -- convert 10 m/s km/h
 
 `cargo xtask ci` is the single entry point. The GitHub workflow runs the same command, with
 warnings as errors, so a green run on your machine is a green run in CI. Its stages are:
-`fmt`, `clippy`, `msrv`, `test`, `doctest`, `docs`, `data`, `package`, `example` and `check-docs`
+`fmt`, `clippy`, `msrv`, `test`, `doctest`, `docs`, `data`, `package`, `example`, `size` (no Rust file above 1000 lines, `docs/size-baseline.txt`) and `check-docs`
 (this page and `AGENTS.md` are checked: the commands and files they name must exist).
 `msrv` compiles the workspace with the minimum supported Rust (1.85, installed by rustup on
 first use), because the pinned toolchain is newer and accepts code that CI's MSRV job rejects

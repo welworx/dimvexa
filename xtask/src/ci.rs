@@ -31,6 +31,8 @@ enum Kind {
     ValidateData,
     /// `cargo xtask check-docs`, in process.
     CheckDocs,
+    /// `cargo xtask check-size`, in process: no Rust file above 1000 lines.
+    CheckSize,
     /// `cargo check` on the minimum supported Rust version (`rust-version` in `Cargo.toml`), so
     /// that a newer language feature (let chains need 1.88, the MSRV is 1.85) cannot pass here
     /// on the pinned toolchain and fail in CI.
@@ -119,6 +121,11 @@ const STAGES: &[Stage] = &[
         kind: Kind::CheckDocs,
     },
     Stage {
+        name: "size",
+        about: "no Rust file above 1000 lines (docs/size-baseline.txt lists the old ones)",
+        kind: Kind::CheckSize,
+    },
+    Stage {
         name: "example",
         about: "the pool pump cookbook example runs",
         kind: Kind::Cargo(&[
@@ -160,6 +167,16 @@ fn run_stage(stage: &Stage, root: &Path, validate: &dyn Fn() -> bool) -> bool {
             }
             if errors.is_empty() {
                 println!("    docs, skills and workflows are consistent");
+            }
+            errors.is_empty()
+        }
+        Kind::CheckSize => {
+            let errors = crate::size_check::run(root);
+            for e in &errors {
+                eprintln!("    error: {e}");
+            }
+            if errors.is_empty() {
+                println!("    every Rust file is within the limit or its ceiling");
             }
             errors.is_empty()
         }
@@ -315,6 +332,7 @@ pub fn run(args: &[String], root: &Path, validate: &dyn Fn() -> bool) -> ExitCod
                         Kind::Cargo(c) => format!("cargo {}", c.join(" ")),
                         Kind::ValidateData => String::from("cargo xtask validate-data"),
                         Kind::CheckDocs => String::from("cargo xtask check-docs"),
+                        Kind::CheckSize => String::from("cargo xtask check-size"),
                         Kind::PackageList => String::from(
                             "cargo package --list -p dimvexa-data, then check the file list",
                         ),
