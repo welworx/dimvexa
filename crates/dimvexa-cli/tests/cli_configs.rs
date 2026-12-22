@@ -1,14 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
-//! Integration tests of the `dimvexa` binary: configs, densities and user units.
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::too_many_lines,
-    clippy::panic,
-    clippy::doc_markdown,
-    clippy::format_push_string,
-    clippy::indexing_slicing
-)]
+//! Integration tests of the `dimvexa` binary: configs and user units.
 
 mod support;
 
@@ -425,6 +416,8 @@ fn known_limitation_kl_16_prefixed_ambiguity_candidates_are_not_all_valid() {
     );
 }
 
+// ---- one --config for shipped names and paths, --const, `configs` (ADR-014) ----
+
 #[test]
 fn config_takes_a_shipped_name_or_a_path() {
     // A bare name is a shipped config; the result records it as bundled:NAME with a hash.
@@ -651,5 +644,3 @@ fn json_output_lists_what_a_later_config_replaced() {
         0
     );
 }
-
-// ----- dimvexa calc (ADR-030) ---------------------------------------------------------------

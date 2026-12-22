@@ -1,14 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Integration tests of the `dimvexa` binary: `dimvexa units`.
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::too_many_lines,
-    clippy::panic,
-    clippy::doc_markdown,
-    clippy::format_push_string,
-    clippy::indexing_slicing
-)]
 
 mod support;
 
@@ -540,5 +531,3 @@ fn units_names_a_prefixed_unit_from_its_two_parts() {
     }
     assert!(get("km/h").get("name").unwrap().is_null());
 }
-
-// ---- ADR-018 step 2: the constants table

@@ -13,7 +13,7 @@ description: Use when adding a test, a snapshot or a property check, or deciding
 | Engineering calculations as equations, open breaks as `ignore`d tests | `crates/dimvexa-testkit/tests/engineering/` (one file per field), helper `dimvexa_testkit::formula`, survey in `docs/engineering-survey.md` | `cargo test -p dimvexa-testkit --test engineering civil::` (one field; `-- --ignored` for the open ones) |
 | Overflow and allocation | `overflow_census.rs`, `zero_alloc.rs` in the same folder | same |
 | Golden vectors, table facts | `crates/dimvexa-data/tests/golden.rs` and `data/vectors/*.toml` | `cargo test -p dimvexa-data` |
-| CLI output | `crates/dimvexa-cli/tests/cli_*.rs` (one per command; helpers in `tests/support/`), snapshots in `tests/snapshots/` | `cargo test -p dimvexa-cli` |
+| CLI output | `crates/dimvexa-cli/tests/cli_*.rs` (one per command or topic; helpers in `tests/support/`), snapshots in `tests/snapshots/` | `cargo test -p dimvexa-cli` |
 | Doc examples | rustdoc code blocks | `cargo test --workspace --doc` |
 
 Rules. The enforcer is named where there is one; the rest are reviewed:

@@ -5,17 +5,7 @@
 //! then review the diff.
 // A test file that uses only some of them must not fail on the others. `unreachable_pub` and
 // `clippy::redundant_pub_crate` contradict each other for a helper module, so the first is off.
-#![allow(
-    dead_code,
-    unreachable_pub,
-    clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::too_many_lines,
-    clippy::panic,
-    clippy::doc_markdown,
-    clippy::format_push_string,
-    clippy::indexing_slicing
-)]
+#![allow(dead_code, unreachable_pub, clippy::unwrap_used, clippy::panic)]
 
 pub mod json;
 

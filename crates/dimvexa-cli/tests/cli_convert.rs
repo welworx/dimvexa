@@ -1,14 +1,5 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Integration tests of the `dimvexa` binary: `dimvexa convert` and the JSON output.
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::too_many_lines,
-    clippy::panic,
-    clippy::doc_markdown,
-    clippy::format_push_string,
-    clippy::indexing_slicing
-)]
 
 mod support;
 
@@ -389,8 +380,6 @@ fn a_value_with_a_bad_constant_or_operator_is_loud() {
         );
     }
 }
-
-// ---- one --config for shipped names and paths, --const, `configs` (ADR-014) ----
 
 /// ADR-020: an angle and a cycle cannot be mixed in one expression, and an angle cancels itself.
 #[test]

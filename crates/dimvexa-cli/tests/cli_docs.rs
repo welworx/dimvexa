@@ -1,14 +1,6 @@
 // SPDX-License-Identifier: MIT OR Apache-2.0
 //! Integration tests of the `dimvexa` binary: the guide, README, known limitations and schema files.
-#![allow(
-    clippy::unwrap_used,
-    clippy::expect_used,
-    clippy::too_many_lines,
-    clippy::panic,
-    clippy::doc_markdown,
-    clippy::format_push_string,
-    clippy::indexing_slicing
-)]
+#![allow(clippy::too_many_lines, clippy::unwrap_used)]
 
 mod support;
 
