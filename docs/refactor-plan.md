@@ -12,7 +12,8 @@ plan (an Opus agent reading the code) corrected rules 3, 5 and 8 and the order; 
 
 1. **No behaviour change.** A split moves code and nothing else: no renamed public item, no new
    logic, no edited test. The public API (`cargo doc`, the doc tests) and every snapshot stay
-   byte-identical. A bug found on the way gets its own commit with a regression test first.
+   byte-identical (except that rustdoc may list the methods of a type split across child
+   modules in a different order). A bug found on the way gets its own commit with a regression test first.
 2. **One file per commit**, in the order of the table: tests first, then library files from the
    leaves up. `cargo xtask ci` exits 0 on every commit, so any commit can be reverted alone.
 3. **Split by concern, not by line count, and plan the visibility.** A child module sees the

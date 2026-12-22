@@ -7,7 +7,7 @@ description: Use when adding a test, a snapshot or a property check, or deciding
 
 | Kind | Location | Run |
 |---|---|---|
-| Unit tests of one module | `#[cfg(test)] mod tests` in `crates/dimvexa-core/src/*.rs` | `cargo test -p dimvexa-core` |
+| Unit tests of one module | `#[cfg(test)] mod tests` in `crates/dimvexa-core/src/*.rs`, or `src/<module>/tests.rs` for a split module | `cargo test -p dimvexa-core` |
 | Laws and randomised checks | `crates/dimvexa-testkit/tests/properties.rs` (`DIMVEXA_PROP_SCALE`, `DIMVEXA_PROP_SEED`) | `cargo test -p dimvexa-testkit` |
 | Fast path vs exact path | `crates/dimvexa-testkit/tests/differential.rs`, `exact_f64.rs` | same |
 | Engineering calculations as equations, open breaks as `ignore`d tests | `crates/dimvexa-testkit/tests/engineering/` (one file per field), helper `dimvexa_testkit::formula`, survey in `docs/engineering-survey.md` | `cargo test -p dimvexa-testkit --test engineering civil::` (one field; `-- --ignored` for the open ones) |
