@@ -143,7 +143,7 @@ CI runs `cargo clippy --workspace --all-targets --all-features -- -D warnings`.
 - `taplo fmt --check` for TOML (including the unit tables).
 - `typos` for spelling in code, docs and data.
 - `cargo-deny` (licences allow-list: MIT, Apache-2.0, BSD-2/3, ISC, Unicode-3.0, Zlib; bans GPL/AGPL/LGPL; advisories; duplicate versions warn; sources restricted to crates.io).
-- `cargo-audit` (or deny advisories) on a daily schedule.
+- `cargo-audit` (or deny advisories) on a weekly schedule.
 - `cargo-machete` or `cargo-udeps` for unused dependencies.
 - `cargo-semver-checks` on every PR once the first release exists.
 - Dependency policy: every new dependency needs a justification in the PR. Core stays at a handful of dependencies. Prefer writing the 100 lines over adding a crate.
@@ -365,7 +365,7 @@ Principles: least-privilege `permissions`, pin third-party actions by commit SHA
 | File | Trigger | Jobs |
 |---|---|---|
 | `ci.yml` | PR, push to `main` | fmt, clippy, test matrix, doc, msrv, no-default-features, minimal-versions, wasm32 build, deny, typos, taplo, validate-data, semver-checks, coverage, iai-callgrind |
-| `nightly.yml` | cron daily | audit, `cargo update` + full test, nightly toolchain build, short fuzz |
+| `nightly.yml` | cron weekly | audit, `cargo update` + full test, nightly toolchain build, short fuzz |
 | `weekly.yml` | cron weekly | cargo-mutants, long fuzz, Criterion run with artifact upload |
 | `docs.yml` | push to `main` | build mdBook + rustdoc, deploy to GitHub Pages |
 | `release.yml` | push to `main` | release-plz: release PR with version bump and changelog; on merge, tag, publish to crates.io, create GitHub release |

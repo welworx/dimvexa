@@ -332,7 +332,7 @@ pub fn run(root: &Path) -> Result<Report, String> {
         if let Ok(Some(target)) = t.opt_str("autoprefix_below") {
             if !target.is_empty() {
                 below.push((
-                    at.clone(),
+                    at,
                     target.to_string(),
                     dim.clone(),
                     t.str("prefixes") != Ok("none"),
@@ -550,7 +550,7 @@ fn check_constants(
             {
                 errors.push(format!("{at}: the id is also a unit"));
             }
-            if !names.insert(name.clone()) {
+            if !names.insert(name) {
                 errors.push(format!("{at}: defined twice"));
             }
             for key in ["name", "value", "unit", "exactness", "conditions", "source"] {
