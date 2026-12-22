@@ -479,7 +479,7 @@ exist. From then on:
 
 | What | Where |
 |---|---|
-| the number type, parsing, multiplication, `to_f64` | `crates/dimvexa-core/src/ratio.rs` |
+| the number type, parsing, multiplication, `to_f64` | `crates/dimvexa-core/src/ratio/` (`mod.rs`, `parse.rs`, `arith.rs`, `float.rs`) |
 | bounds, the table, the division, the proof | `crates/dimvexa-core/src/approx.rs` |
 | 256-bit helper for the wide product | `crates/dimvexa-core/src/wide.rs` |
 | sums, comparisons, temperatures | `crates/dimvexa-calc/src/lib.rs` |
@@ -492,7 +492,7 @@ exist. From then on:
 | rounds like the standard library (independent oracle) | `decimals_with_a_far_exponent_round_like_the_standard_library` (`exact_f64.rs`, 194 000 random decimals) |
 | every factor order gives one value | `a2_every_order_of_the_factors_gives_the_same_value` (`engineering/number_range.rs`) |
 | hostile exponents stay bounded | `a_decimal_exponent_is_kept_up_to_the_cap_and_refused_beyond_it` (`hostile_inputs.rs`) |
-| the new form of `6.62607015e-34` | `a_power_of_ten_that_does_not_fit_stays_in_the_exponent` (`ratio.rs`) |
+| the new form of `6.62607015e-34` | `a_power_of_ten_that_does_not_fit_stays_in_the_exponent` (`ratio/tests.rs`) |
 | the exact roots are complete | `the_root_of_a_perfect_power_is_always_exact`, `a_perfect_square_hidden_in_the_stored_power_of_ten_is_still_exact` (`crates/dimvexa-calc/tests/math_roots.rs`) |
 | real engineering equations | `crates/dimvexa-testkit/tests/engineering/` (one file per field) |
 
