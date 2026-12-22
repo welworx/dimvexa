@@ -47,7 +47,7 @@ the long form.
 | Parsed expressions print and parse again identically | `hostile_inputs.rs`, `fuzz/fuzz_targets/parse_unit.rs` (network only) |
 | No overflow between shipped units | `crates/dimvexa-testkit/tests/overflow_census.rs` |
 | Fast path never allocates | `crates/dimvexa-testkit/tests/zero_alloc.rs` |
-| Error codes are stable | `crates/dimvexa-cli/tests/cli.rs` (`Error::ALL_CODES`) |
+| Error codes are stable | `crates/dimvexa-cli/tests/cli_errors.rs` (`Error::ALL_CODES`) |
 
 Rules without a check, stated so nobody assumes otherwise: the length, depth and exponent caps
 and the "no allocation in proportion to a named number" rule are reviewed by a person; the

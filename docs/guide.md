@@ -3,7 +3,7 @@
 The [README](../README.md) is the short tour. This guide covers the command-line tool in full:
 every unit, how to look one up, configs for names and densities, the angle limitations and
 self-update. Every command and output shown here is checked by the test suite
-(`crates/dimvexa-cli/tests/cli.rs`), so it is what the current version prints.
+(`crates/dimvexa-cli/tests/cli_*.rs`), so it is what the current version prints.
 
 - [Getting help](#getting-help)
 - [Colour](#colour)
