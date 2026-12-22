@@ -5,8 +5,8 @@ name: nightly
 
 on:
   schedule:
-    # 03:17 UTC every day; an off-peak, off-the-hour minute.
-    - cron: "17 3 * * *"
+    # Mondays 03:17 UTC; an off-peak, off-the-hour minute.
+    - cron: "17 3 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -32,7 +32,7 @@ jobs:
         with:
           # Pinned. Keep in step with .github/workflows/ci.yml.
           tool: cargo-deny@0.20.2
-      # The advisory database changes daily even when our lock file does not.
+      # The advisory database changes even when our lock file does not.
       - run: cargo deny --locked check advisories
 
   properties:
@@ -53,7 +53,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - name: Run the property and differential suites
         run: |
-          # A different seed every day; the seed is printed so that a failure can be replayed
+          # A different seed every run; the seed is printed so that a failure can be replayed
           # with DIMVEXA_PROP_SEED=<value> cargo test -p dimvexa-testkit.
           DIMVEXA_PROP_SEED=$(date -u +%Y%m%d)
           export DIMVEXA_PROP_SEED
