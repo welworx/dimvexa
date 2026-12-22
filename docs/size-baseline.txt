@@ -3,4 +3,3 @@
 # A file may not grow; when it shrinks, lower the ceiling to its length. Remove the entry when the file is within 1000.
 crates/dimvexa-calc/src/math.rs | 2325 | math/ directory: number (Approx, Number), arithmetic, convert, roots, extremes, whole, prefixes, hyperbolic, logs, trig, helpers
 crates/dimvexa-config/src/lib.rs | 1852 | parse (TOML subset), unit (finish_unit, define_unit), constant, density, bundled, apply, load; lib.rs keeps the public re-exports
-crates/dimvexa-calc/src/formula.rs | 1590 | formula/ directory: lexer, normalise, parser, evaluator, function table
